@@ -1,3 +1,15 @@
+import MilesCompletedChart from './charts/MilesCompletedChart';
+
 export default function MilesCompletedSingleCity() {
-  return <div>VIZ</div>;
+  return (
+    <div>
+      <MilesCompletedChart />
+      <div className="bg-gray-50 p-4 rounded-lg mt-4">
+        <span>
+          At this time last year, 7.8 miles of protected bike lanes had been
+          completed.
+        </span>
+      </div>
+    </div>
+  );
 }
