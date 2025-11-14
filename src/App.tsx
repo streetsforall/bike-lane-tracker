@@ -31,17 +31,18 @@ function App() {
 
       <Tabs.Root className="flex flex-col" defaultValue={tabs[0].id}>
         <Tabs.List
-          className="flex gap-2 shrink-0 justify-start border-b border-[#D9D9D9]"
+          className="flex gap-2 shrink-0 justify-start border-b border-gray-light"
           aria-label="Manage your account"
         >
           {tabs.map((tab) => (
             <Tabs.Trigger
-              className="group flex cursor-pointer select-none items-center gap-4 px-4 py-2 outline-none rounded-t-lg border border-b-0 border-[#D9D9D9] data-[state=active]:border-[3px] data-[state=active]:bg-[#fef1eb] data-[state=active]:border-[#F97A43] data-[state=active]:px-3.5 data-[state=active]:pt-1.5 data-[state=active]:pb-[5px]"
+              className="group flex cursor-pointer select-none items-center gap-4 px-4 py-2 rounded-t-lg border border-b-0 border-gray-light
+              data-[state=active]:bg-orange-light data-[state=active]:border-[3px] data-[state=active]:border-orange data-[state=active]:px-3.5 data-[state=active]:pt-1.5 data-[state=active]:pb-[5px]"
               value={tab.id}
             >
               <img
                 src={tab.icon}
-                className="grayscale group-data-[state=active]:grayscale-0 h-20"
+                className="h-20 grayscale group-data-[state=active]:grayscale-0"
               />
 
               <div className="flex flex-col items-start">
@@ -49,7 +50,7 @@ function App() {
                 <span className="leading-tight font-bold text-3xl">
                   {tab.stat}
                 </span>
-                <span className="leading-tight text-lg text-[#757575]">
+                <span className="leading-tight text-lg text-gray">
                   {tab.subtitle}
                 </span>
               </div>
