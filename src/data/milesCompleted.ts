@@ -1,4 +1,6 @@
-export const dummyCompletedPerYearData = [
+import type { MilesCompleted } from '../types/milesComplted';
+
+export const milesCompletedDummyData: MilesCompleted[] = [
   {
     year: 2021,
     city: 'San Francisco',
