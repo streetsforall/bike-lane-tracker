@@ -1,10 +1,14 @@
 import './App.css';
+import MilesCompletedSingleCity from './components/MilesCompletedSingleCity';
 
 function App() {
   return (
     <>
       <div>
         <h1>Bike Lane Tracker</h1>
+        <div>
+          <MilesCompletedSingleCity />
+        </div>
       </div>
     </>
   );
