@@ -5,7 +5,7 @@ function App() {
   return (
     <>
       <div>
-        <h1>Bike Lane Tracker</h1>
+        <h1 className="mb-2">Bike Lane Tracker</h1>
         <div>
           <MilesCompletedSingleCity />
         </div>
