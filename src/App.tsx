@@ -3,6 +3,8 @@ import './App.css';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 
+import MilesCompletedSingleCity from './components/MilesCompletedSingleCity';
+
 function App() {
   // TODO: Insert actual data/content
   const tabs = [
@@ -12,7 +14,7 @@ function App() {
       stat: '4.3 mi',
       subtitle: 'completed in 2025',
       icon: bikerIcon,
-      content: 'Protected Bike Lanes tab',
+      content: <MilesCompletedSingleCity />,
     },
     {
       id: 'bike-network',

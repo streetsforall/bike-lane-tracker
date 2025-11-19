@@ -8,11 +8,15 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import { type ChartDataset } from 'chart.js';
+import { type ChartDataset, type ChartOptions } from 'chart.js';
 
 import { Bar } from 'react-chartjs-2';
 import { milesCompletedDummyData } from '../data/milesCompleted';
 import type { MilesCompleted } from '../@types/milesComplted';
+
+const HARDCODE_MAX_MILES = 15;
+const BAR_PURLE_DARK = '#9C56B8';
+const BAR_PURLE_LIGHT = '#D5B7E1';
 
 ChartJS.register(
   CategoryScale,
@@ -24,15 +28,56 @@ ChartJS.register(
   Legend,
 );
 
-const options = {
+const options: ChartOptions<'bar'> = {
   responsive: true,
+  maintainAspectRatio: false,
+  events: [], // disable interactions
+  scales: {
+    x: {
+      grid: {
+        display: false,
+      },
+      ticks: {
+        font: {
+          size: 12,
+          weight: 'bold',
+        },
+      },
+    },
+    y: {
+      ticks: {
+        font: {
+          size: 12,
+          weight: 'bold',
+        },
+        stepSize: 5,
+        callback: function (value) {
+          return value + ' mi';
+        },
+      },
+      max: HARDCODE_MAX_MILES,
+    },
+  },
   plugins: {
     legend: {
+      display: false,
       position: 'top' as const,
     },
     title: {
       display: true,
-      text: 'Chart.js Bar Chart',
+      text: 'Miles Completed Per Year',
+      color: 'black',
+      align: 'start' as const,
+      font: {
+        size: 20,
+      },
+      padding: {
+        top: 0,
+        bottom: 20,
+      },
+    },
+    tooltip: {
+      enabled: false,
     },
   },
 };
@@ -42,6 +87,13 @@ const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
     label: 'Miles',
     data: milesCompletedDummyData,
     parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
+    backgroundColor: function (context) {
+      const index = context.dataIndex;
+      const isMostRecentYear = index === milesCompletedDummyData.length - 1;
+      return isMostRecentYear ? BAR_PURLE_DARK : BAR_PURLE_LIGHT;
+    },
+    borderRadius: 8,
+    borderWidth: 0,
   },
 ];
 
