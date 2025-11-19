@@ -1,5 +1,7 @@
 import MilesCompletedBarChart from './MilesCompletedBarChart';
 
+const HARDCODE_MILES_COMPLETED = 7.8;
+
 export default function MilesCompletedSingleCity() {
   return (
     <div>
@@ -7,9 +9,11 @@ export default function MilesCompletedSingleCity() {
         <MilesCompletedBarChart />
       </div>
 
-      <div className="bg-gray-50 p-4 rounded-lg mt-4">
+      <div className="bg-white-smoke p-4 rounded-lg mt-4">
         <span>
-          At this time last year, 7.8 miles of protected bike lanes had been
+          {/* TODO: Select Icon library. Using HTML info code as placeholder */}
+          <span className="text-xl mr-1">&#9432;</span> At this time last year,{' '}
+          {HARDCODE_MILES_COMPLETED} miles of protected bike lanes had been
           completed.
         </span>
       </div>
