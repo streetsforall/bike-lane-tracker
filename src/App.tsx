@@ -1,4 +1,5 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import '@fontsource-variable/inter';
 import './App.css';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
