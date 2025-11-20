@@ -50,6 +50,14 @@ const options: ChartOptions<'bar'> = {
       },
     },
     y: {
+      grid: {
+        color: (context) => {
+          // color the x-axis grid line black
+          return context.tick.value === 0
+            ? 'black'
+            : (ChartJS.defaults.borderColor as string);
+        },
+      },
       ticks: {
         font: {
           size: 12,
@@ -73,10 +81,9 @@ const options: ChartOptions<'bar'> = {
           : (ChartJS.defaults.color as string);
       },
       font: function (context) {
-        const isMostRecentYear = isLastIndex(context.dataIndex);
         return {
-          size: isMostRecentYear ? 16 : 12,
-          weight: isMostRecentYear ? 'bold' : 'normal',
+          size: isLastIndex(context.dataIndex) ? 16 : 12,
+          weight: 'bold',
         };
       },
       formatter: function (value) {
@@ -97,7 +104,7 @@ const options: ChartOptions<'bar'> = {
       },
       padding: {
         top: 0,
-        bottom: 20,
+        bottom: 24,
       },
     },
     tooltip: {
