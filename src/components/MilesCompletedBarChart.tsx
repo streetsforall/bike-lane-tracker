@@ -9,6 +9,7 @@ import {
   Legend,
 } from 'chart.js';
 import { type ChartDataset, type ChartOptions } from 'chart.js';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 import { Bar } from 'react-chartjs-2';
 import { milesCompletedDummyData } from '../data/milesCompleted';
@@ -26,7 +27,11 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
+  ChartDataLabels,
 );
+
+const isLastIndex = (index: number) =>
+  index === milesCompletedDummyData.length - 1;
 
 const options: ChartOptions<'bar'> = {
   responsive: true,
@@ -59,6 +64,25 @@ const options: ChartOptions<'bar'> = {
     },
   },
   plugins: {
+    datalabels: {
+      align: 'end',
+      anchor: 'end',
+      color: function (context) {
+        return isLastIndex(context.dataIndex)
+          ? 'black'
+          : (ChartJS.defaults.color as string);
+      },
+      font: function (context) {
+        const isMostRecentYear = isLastIndex(context.dataIndex);
+        return {
+          size: isMostRecentYear ? 16 : 12,
+          weight: isMostRecentYear ? 'bold' : 'normal',
+        };
+      },
+      formatter: function (value) {
+        return value.miles + ' mi';
+      },
+    },
     legend: {
       display: false,
       position: 'top' as const,
@@ -88,9 +112,7 @@ const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
     data: milesCompletedDummyData,
     parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
     backgroundColor: function (context) {
-      const index = context.dataIndex;
-      const isMostRecentYear = index === milesCompletedDummyData.length - 1;
-      return isMostRecentYear ? BAR_PURLE_DARK : BAR_PURLE_LIGHT;
+      return isLastIndex(context.dataIndex) ? BAR_PURLE_DARK : BAR_PURLE_LIGHT;
     },
     borderRadius: 8,
     borderWidth: 0,
