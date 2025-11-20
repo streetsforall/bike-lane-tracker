@@ -2,19 +2,14 @@
 
 @theme {
   --color-*: initial;
+  --color-black: #000000;
   --color-gray: #757575;
   --color-gray-light: #d9d9d9;
+  --color-gray-blue-light: #f2f2f7;
   --color-orange: #f97a43;
   --color-orange-light: #fef1eb;
-  --color-gray-blue-light: #f2f2f7;
-
-  /* chart.js colors */
-  --color-chart-black: rgba(0, 0, 0);
-  --color-chart-bg: rgba(0, 0, 0, 0.1);
-  --color-chart-border: rgba(0, 0, 0, 0.1);
-  --color-chart-font: #666666;
-  --color-chart-purple-dark: #9c56b8;
-  --color-chart-purple-light: #d5b7e1;
+  --color-purple-dark: #9c56b8;
+  --color-purple-light: #d5b7e1;
 
   --font-sans: 'Inter Variable', sans-serif;
 }

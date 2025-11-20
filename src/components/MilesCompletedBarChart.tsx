@@ -19,20 +19,20 @@ const HARDCODE_MAX_MILES = 15;
 
 // color variables from css
 const PURLE_DARK = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-chart-purple-dark',
+  '--color-purple-dark',
 );
 const PURLE_LIGHT = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-chart-purple-light',
+  '--color-purple-light',
 );
 const BLACK = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-chart-black',
+  '--color-black',
 );
 const DEFAULT_BORDER_COLOR = getComputedStyle(
   document.documentElement,
-).getPropertyValue('--color-chart-border');
+).getPropertyValue('--color-gray-light');
 const DEFAULT_FONT_COLOR = getComputedStyle(
   document.documentElement,
-).getPropertyValue('--color-chart-font');
+).getPropertyValue('--color-gray');
 
 // font variables from css
 const FONT_TYPE = getComputedStyle(document.documentElement).getPropertyValue(
