@@ -1,10 +1,10 @@
-import type { MilesCompleted } from '../@types/milesComplted';
+import type { MilesCompleted } from '../@types/milesCompleted';
 
 export const milesCompletedDummyData: MilesCompleted[] = [
   {
     year: 2021,
     city: 'San Francisco',
-    miles: 9.1,
+    miles: 9.9,
   },
   {
     year: 2022,

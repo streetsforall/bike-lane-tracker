@@ -13,11 +13,32 @@ import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 import { Bar } from 'react-chartjs-2';
 import { milesCompletedDummyData } from '../data/milesCompleted';
-import type { MilesCompleted } from '../@types/milesComplted';
+import type { MilesCompleted } from '../@types/milesCompleted';
 
 const HARDCODE_MAX_MILES = 15;
-const BAR_PURLE_DARK = '#9C56B8';
-const BAR_PURLE_LIGHT = '#D5B7E1';
+
+// color variables from css
+const PURLE_DARK = getComputedStyle(document.documentElement).getPropertyValue(
+  '--color-chart-purple-dark',
+);
+const PURLE_LIGHT = getComputedStyle(document.documentElement).getPropertyValue(
+  '--color-chart-purple-light',
+);
+const BLACK = getComputedStyle(document.documentElement).getPropertyValue(
+  '--color-chart-black',
+);
+const DEFAULT_BORDER_COLOR = getComputedStyle(
+  document.documentElement,
+).getPropertyValue('--color-chart-border');
+const DEFAULT_FONT_COLOR = getComputedStyle(
+  document.documentElement,
+).getPropertyValue('--color-chart-font');
+
+// font variables from css
+const FONT_TYPE = getComputedStyle(document.documentElement).getPropertyValue(
+  '--font-sans',
+);
+const LINE_HEIGHT = 1;
 
 ChartJS.register(
   CategoryScale,
@@ -29,6 +50,10 @@ ChartJS.register(
   Legend,
   ChartDataLabels,
 );
+
+// set chart font globally
+ChartJS.defaults.font.family = FONT_TYPE;
+ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
 const isLastIndex = (index: number) =>
   index === milesCompletedDummyData.length - 1;
@@ -43,25 +68,25 @@ const options: ChartOptions<'bar'> = {
         display: false,
       },
       ticks: {
+        color: BLACK,
         font: {
           size: 12,
-          weight: 'bold',
         },
+        padding: 0,
       },
     },
     y: {
       grid: {
         color: (context) => {
           // color the x-axis grid line black
-          return context.tick.value === 0
-            ? 'black'
-            : (ChartJS.defaults.borderColor as string);
+          return context.tick.value === 0 ? BLACK : DEFAULT_BORDER_COLOR;
         },
       },
       ticks: {
+        align: 'start',
+        color: BLACK,
         font: {
           size: 12,
-          weight: 'bold',
         },
         stepSize: 5,
         callback: function (value) {
@@ -76,9 +101,7 @@ const options: ChartOptions<'bar'> = {
       align: 'end',
       anchor: 'end',
       color: function (context) {
-        return isLastIndex(context.dataIndex)
-          ? 'black'
-          : (ChartJS.defaults.color as string);
+        return isLastIndex(context.dataIndex) ? BLACK : DEFAULT_FONT_COLOR;
       },
       font: function (context) {
         return {
@@ -95,17 +118,7 @@ const options: ChartOptions<'bar'> = {
       position: 'top' as const,
     },
     title: {
-      display: true,
-      text: 'Miles Completed Per Year',
-      color: 'black',
-      align: 'start' as const,
-      font: {
-        size: 20,
-      },
-      padding: {
-        top: 0,
-        bottom: 24,
-      },
+      display: false,
     },
     tooltip: {
       enabled: false,
@@ -119,7 +132,7 @@ const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
     data: milesCompletedDummyData,
     parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
     backgroundColor: function (context) {
-      return isLastIndex(context.dataIndex) ? BAR_PURLE_DARK : BAR_PURLE_LIGHT;
+      return isLastIndex(context.dataIndex) ? PURLE_DARK : PURLE_LIGHT;
     },
     borderRadius: 8,
     borderWidth: 0,
