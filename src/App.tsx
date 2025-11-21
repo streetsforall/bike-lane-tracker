@@ -4,6 +4,8 @@ import './App.css';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 
+import MilesCompletedSingleCity from './components/MilesCompletedSingleCity';
+
 function App() {
   // TODO: Insert actual data/content
   const tabs = [
@@ -13,7 +15,7 @@ function App() {
       stat: '4.3 mi',
       subtitle: 'completed in 2025',
       icon: bikerIcon,
-      content: 'Protected Bike Lanes tab',
+      content: <MilesCompletedSingleCity />,
     },
     {
       id: 'bike-network',
@@ -43,6 +45,7 @@ function App() {
                 className="group flex cursor-pointer select-none items-center gap-4 px-4 py-2 rounded-t-lg border border-b-0 border-gray-light
               data-[state=active]:bg-orange-light data-[state=active]:border-[3px] data-[state=active]:border-orange data-[state=active]:px-3.5 data-[state=active]:pt-1.5 data-[state=active]:pb-[5px]"
                 value={tab.id}
+                key={tab.id}
               >
                 <img
                   src={tab.icon}
@@ -66,7 +69,7 @@ function App() {
         {
           // Tab contents
           tabs.map((tab) => (
-            <Tabs.Content className="grow pt-12" value={tab.id}>
+            <Tabs.Content className="grow pt-12" value={tab.id} key={tab.id}>
               {tab.content}
             </Tabs.Content>
           ))
