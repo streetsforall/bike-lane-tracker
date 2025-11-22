@@ -4,8 +4,8 @@ const HARDCODE_MILES_COMPLETED = 7.8;
 
 export default function MilesCompletedSingleCity() {
   return (
-    <div>
-      <div className="mb-4">
+    <section>
+      <div className="mb-6">
         <span className="text-2xl font-bold">Miles Completed Per Year</span>
       </div>
 
@@ -21,6 +21,6 @@ export default function MilesCompletedSingleCity() {
           completed.
         </span>
       </div>
-    </div>
+    </section>
   );
 }
