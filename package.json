@@ -23,9 +23,11 @@
     "@tailwindcss/vite": "^4.1.17",
     "chart.js": "^4.0.0",
     "chartjs-plugin-datalabels": "^2.2.0",
+    "maplibre-gl": "^5.13.0",
     "react": "^19.2.0",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.2.0",
+    "react-map-gl": "^8.1.0",
     "tailwindcss": "^4.1.17"
   },
   "devDependencies": {

@@ -1,4 +1,5 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 
 function ProjectToggle() {
   // TODO: Insert actual data/content
@@ -6,7 +7,7 @@ function ProjectToggle() {
     {
       id: '2025',
       title: '2025 Projects',
-      content: '2025 Projects content',
+      content: <ProjectMapCurrentYear />,
     },
     {
       id: 'all-time',
