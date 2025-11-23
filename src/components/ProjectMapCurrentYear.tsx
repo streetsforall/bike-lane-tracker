@@ -66,8 +66,33 @@ function ProjectMap() {
   // Cast as GeoJSON
   const projects = projectData as GeoJSON.FeatureCollection;
 
+  // Map legend
+  const legend = [
+    { borderColorClass: 'border-purple-dark', label: 'Completed Project' },
+    { borderColorClass: 'border-green', label: 'Under Construction' },
+    { borderColorClass: 'border-blue', label: 'In Planning' },
+    { borderColorClass: 'border-orange', label: 'Stalled' },
+  ];
+
   return (
     <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
+      {/* Map legend */}
+      <div className="absolute left-4 bottom-4 z-10 bg-white p-2 text-sm rounded-lg">
+        <span className="block mb-1 text-gray">2025 Projects: Status</span>
+
+        <ul className="flex flex-col gap-3 p-2">
+          {legend.map((item) => (
+            <li key={item.borderColorClass} className="flex gap-2 items-center">
+              <div
+                className={`border-2 ${item.borderColorClass} rounded-full h-0 w-6`}
+              />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Map */}
       <Map
         ref={mapRef}
         initialViewState={{
