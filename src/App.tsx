@@ -3,8 +3,7 @@ import '@fontsource-variable/inter';
 import './App.css';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
-
-import MilesCompletedSingleCity from './components/MilesCompletedSingleCity';
+import ProtectedBikeLanesTab from './components/ProtectedBikeLanesTab';
 
 function App() {
   // TODO: Insert actual data/content
@@ -15,7 +14,7 @@ function App() {
       stat: '4.3 mi',
       subtitle: 'completed in 2025',
       icon: bikerIcon,
-      content: <MilesCompletedSingleCity />,
+      content: <ProtectedBikeLanesTab />,
     },
     {
       id: 'bike-network',
@@ -36,7 +35,7 @@ function App() {
       <Tabs.Root className="flex flex-col" defaultValue={tabs[0].id}>
         <Tabs.List
           className="flex gap-2 shrink-0 justify-start border-b border-gray-light"
-          aria-label="Manage your account"
+          aria-label="View"
         >
           {
             // Tabs
