@@ -22,27 +22,23 @@ function ProjectToggle() {
       </h2>
 
       <Tabs.Root className="flex flex-col" defaultValue={toggles[0].id}>
-        <div className="flex gap-2 items-center">
-          <span className="text-lg">View</span>
-
-          <Tabs.List
-            className="flex shrink-0 justify-start"
-            aria-label="Manage your account"
-          >
-            {
-              // Toggles
-              toggles.map((toggle) => (
-                <Tabs.Trigger
-                  className="group flex cursor-pointer select-none items-center gap-4 px-3 py-2 first:rounded-l-lg last:rounded-r-lg border not-first:border-l-0 border-gray-light leading-tight text-lg text-gray
+        <Tabs.List
+          className="flex shrink-0 justify-start"
+          aria-label="Projects"
+        >
+          {
+            // Toggles
+            toggles.map((toggle) => (
+              <Tabs.Trigger
+                className="group flex cursor-pointer select-none items-center gap-4 px-3 py-2 first:rounded-l-lg last:rounded-r-lg border not-first:border-l-0 border-gray-light leading-tight text-lg text-gray
                 data-[state=active]:bg-orange-light data-[state=active]:not-first:border-l data-[state=active]:border-orange data-[state=active]:not-first:-ml-[1px] data-[state=active]:text-gray-dark"
-                  value={toggle.id}
-                >
-                  {toggle.title}
-                </Tabs.Trigger>
-              ))
-            }
-          </Tabs.List>
-        </div>
+                value={toggle.id}
+              >
+                {toggle.title}
+              </Tabs.Trigger>
+            ))
+          }
+        </Tabs.List>
 
         {
           // Toggle contents

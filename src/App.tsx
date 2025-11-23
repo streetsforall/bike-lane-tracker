@@ -35,7 +35,7 @@ function App() {
       <Tabs.Root className="flex flex-col" defaultValue={tabs[0].id}>
         <Tabs.List
           className="flex gap-2 shrink-0 justify-start border-b border-gray-light"
-          aria-label="Manage your account"
+          aria-label="View"
         >
           {
             // Tabs
