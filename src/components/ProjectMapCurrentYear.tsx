@@ -5,6 +5,7 @@ import Map, {
   NavigationControl,
   type LineLayerSpecification,
   type MapRef,
+  type MapLayerMouseEvent,
 } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import projectData from '../data/projectsGeo.json';
@@ -26,6 +27,7 @@ const ORANGE = getComputedStyle(document.documentElement).getPropertyValue(
 
 function ProjectMap() {
   const mapRef = useRef<MapRef>(null);
+  const [hoveredId, setHoveredId] = useState<number | string>();
   const [projectsStyle, setprojectsStyle] = useState<LineLayerSpecification>({
     id: 'projects-line',
     type: 'line',
@@ -57,10 +59,76 @@ function ProjectMap() {
           ['global-state', 'orange'],
           'black',
         ],
-        'line-opacity': 1,
-        'line-width': 4,
+        'line-opacity': [
+          'case',
+          // If hovering over a feature
+          ['boolean', ['feature-state', 'hover'], false],
+          [
+            'case',
+            // And the current feature is the active one
+            ['boolean', ['feature-state', 'active'], false],
+            1,
+            0.25,
+          ],
+          1,
+        ],
+        'line-width': [
+          'case',
+          // If the current feature is the active one
+          ['boolean', ['feature-state', 'active'], false],
+          8,
+          4,
+        ],
       },
     });
+  };
+
+  const onHover = (event: MapLayerMouseEvent) => {
+    if (event.features?.length) {
+      // If hovering over a feature
+
+      // Fade all features
+      projects.features.forEach((feature) => {
+        mapRef.current?.setFeatureState(
+          { source: 'projects', id: feature.id },
+          { hover: true },
+        );
+      });
+
+      // Replace any previous feature
+      if (hoveredId) {
+        mapRef.current?.setFeatureState(
+          { source: 'projects', id: hoveredId },
+          { active: false },
+        );
+      }
+
+      // Activate hovered feature
+      setHoveredId(event.features[0].id);
+      mapRef.current?.setFeatureState(
+        { source: 'projects', id: event.features[0].id },
+        { active: true },
+      );
+    } else {
+      // Hovering over no features
+
+      // Unfade all features
+      projects.features.forEach((feature) => {
+        mapRef.current?.setFeatureState(
+          { source: 'projects', id: feature.id },
+          { hover: false },
+        );
+      });
+
+      // Clear active feature completely
+      if (hoveredId) {
+        mapRef.current?.setFeatureState(
+          { source: 'projects', id: hoveredId },
+          { active: false, hover: false },
+        );
+        setHoveredId(undefined);
+      }
+    }
   };
 
   // Cast as GeoJSON
@@ -104,6 +172,8 @@ function ProjectMap() {
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
         onLoad={onMapLoad}
+        onMouseMove={onHover}
+        interactiveLayerIds={['projects-line']}
       >
         <NavigationControl />
 

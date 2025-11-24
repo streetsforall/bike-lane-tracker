@@ -4,7 +4,8 @@
     {
       "type": "Feature",
       "properties": {
-        "status": "complete"
+        "status": "complete",
+        "name": "7th Avenue"
       },
       "geometry": {
         "coordinates": [
@@ -12,12 +13,14 @@
           [-122.46489546341101, 37.77434460421597]
         ],
         "type": "LineString"
-      }
+      },
+      "id": 0
     },
     {
       "type": "Feature",
       "properties": {
-        "status": "complete"
+        "status": "complete",
+        "name": "Arguello Safety Improvements"
       },
       "geometry": {
         "coordinates": [
@@ -32,12 +35,14 @@
           [-122.45686519213895, 37.784350078310766]
         ],
         "type": "LineString"
-      }
+      },
+      "id": 1
     },
     {
       "type": "Feature",
       "properties": {
-        "status": "planning"
+        "status": "planning",
+        "name": "Geary Boulevard"
       },
       "geometry": {
         "coordinates": [
@@ -47,12 +52,14 @@
           [-122.43901952799222, 37.78341774353643]
         ],
         "type": "LineString"
-      }
+      },
+      "id": 2
     },
     {
       "type": "Feature",
       "properties": {
-        "status": "construction"
+        "status": "construction",
+        "name": "Duboce Triangle"
       },
       "geometry": {
         "coordinates": [
@@ -62,12 +69,14 @@
           [-122.43097991831041, 37.76465187175155]
         ],
         "type": "LineString"
-      }
+      },
+      "id": 3
     },
     {
       "type": "Feature",
       "properties": {
-        "status": "stalled"
+        "status": "stalled",
+        "name": "Van Ness"
       },
       "geometry": {
         "coordinates": [
@@ -82,7 +91,8 @@
     {
       "type": "Feature",
       "properties": {
-        "status": "complete"
+        "status": "complete",
+        "name": "Sunset Dunes"
       },
       "geometry": {
         "coordinates": [
@@ -94,7 +104,8 @@
           [-122.50786986638792, 37.74558588924789]
         ],
         "type": "LineString"
-      }
+      },
+      "id": 5
     },
     {
       "type": "Feature",
