@@ -109,7 +109,15 @@ const options: ChartOptions<'bar'> = {
       align: 'start',
       display: true,
       labels: {
+        boxWidth: 20,
+        boxHeight: 20,
+        useBorderRadius: true,
+        borderRadius: 4,
         color: BLACK,
+        font: {
+          weight: 'bold',
+        },
+        padding: 10,
       },
       position: 'top' as const,
     },
