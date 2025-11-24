@@ -139,6 +139,6 @@ const data = {
   datasets: datasets,
 };
 
-export default function MilesCompletedBarChart() {
+export default function MilesCompletedSingleBarChart() {
   return <Bar options={options} data={data} />;
 }

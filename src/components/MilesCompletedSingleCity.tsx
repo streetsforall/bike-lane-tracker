@@ -1,4 +1,4 @@
-import MilesCompletedBarChart from './MilesCompletedBarChart';
+import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
 
 const HARDCODE_MILES_COMPLETED = 7.8;
 
@@ -10,7 +10,7 @@ export default function MilesCompletedSingleCity() {
       </div>
 
       <div className="h-64">
-        <MilesCompletedBarChart />
+        <MilesCompletedSingleBarChart />
       </div>
 
       <div className="bg-gray-blue-light p-4 rounded-lg mt-4">

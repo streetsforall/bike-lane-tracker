@@ -10,7 +10,6 @@ import {
 } from 'chart.js';
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
-
 import { Bar } from 'react-chartjs-2';
 import { milesCompletedDummyData } from '../data/milesCompleted';
 import type { MilesCompleted } from '../@types/milesCompleted';
@@ -143,6 +142,6 @@ const data = {
   datasets,
 };
 
-export default function MilesCompletedPeerBarChart() {
+export default function MilesCompletedMultiBarChart() {
   return <Bar options={options} data={data} />;
 }

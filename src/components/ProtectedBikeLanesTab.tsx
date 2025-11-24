@@ -1,5 +1,5 @@
 import MilesCompletedSingleCity from './MilesCompletedSingleCity';
-import MilesCompletedPeerCity from './MilesCompletedPeerCity';
+import MilesCompletedMultiCity from './MilesCompletedMultiCity';
 import ProjectToggle from './ProjectToggle';
 
 function ProtectedBikeLanesTab() {
@@ -7,7 +7,7 @@ function ProtectedBikeLanesTab() {
     <div className="flex flex-col gap-20">
       <MilesCompletedSingleCity />
 
-      <MilesCompletedPeerCity />
+      <MilesCompletedMultiCity />
 
       <ProjectToggle />
     </div>

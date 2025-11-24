@@ -1,4 +1,4 @@
-import MilesCompletedPeerBarChart from './MilesCompletedPeerBarChart';
+import MilesCompletedMultiBarChart from './MilesCompletedMultiBarChart';
 
 export default function MilesCompletedSingleCity() {
   return (
@@ -8,7 +8,7 @@ export default function MilesCompletedSingleCity() {
       </div>
 
       <div className="h-64">
-        <MilesCompletedPeerBarChart />
+        <MilesCompletedMultiBarChart />
       </div>
     </section>
   );
