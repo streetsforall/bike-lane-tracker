@@ -15,30 +15,21 @@ import { Bar } from 'react-chartjs-2';
 import { milesCompletedDummyData } from '../data/milesCompleted';
 import type { MilesCompleted } from '../@types/milesCompleted';
 
+const getPropertyFromCss = (variableName: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(variableName);
+
+// variables from css
+const PURLE_DARK = getPropertyFromCss('--color-purple-dark');
+const PURLE_LIGHT = getPropertyFromCss('--color-purple-light');
+const BLACK = getPropertyFromCss('--color-black');
+const DEFAULT_BORDER_COLOR = getPropertyFromCss('--color-gray-light');
+const DEFAULT_FONT_COLOR = getPropertyFromCss('--color-gray-dark');
+const FONT_TYPE = getPropertyFromCss('--font-sans');
+
+// chart config constants
 const HARDCODE_MAX_MILES = 15;
-
-// color variables from css
-const PURLE_DARK = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-purple-dark',
-);
-const PURLE_LIGHT = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-purple-light',
-);
-const BLACK = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-black',
-);
-const DEFAULT_BORDER_COLOR = getComputedStyle(
-  document.documentElement,
-).getPropertyValue('--color-gray-light');
-const DEFAULT_FONT_COLOR = getComputedStyle(
-  document.documentElement,
-).getPropertyValue('--color-gray');
-
-// font variables from css
-const FONT_TYPE = getComputedStyle(document.documentElement).getPropertyValue(
-  '--font-sans',
-);
 const LINE_HEIGHT = 1;
+const SINGLE_CITY = 'San Francisco';
 
 ChartJS.register(
   CategoryScale,
@@ -55,8 +46,12 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT_TYPE;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
+const sortedAndFilteredData = milesCompletedDummyData
+  .filter((entry) => entry.city === SINGLE_CITY)
+  .sort((a, b) => a.year - b.year);
+
 const isLastIndex = (index: number) =>
-  index === milesCompletedDummyData.length - 1;
+  index === sortedAndFilteredData.length - 1;
 
 const options: ChartOptions<'bar'> = {
   responsive: true,
@@ -129,7 +124,7 @@ const options: ChartOptions<'bar'> = {
 const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
   {
     label: 'Miles',
-    data: milesCompletedDummyData,
+    data: sortedAndFilteredData,
     parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
     backgroundColor: function (context) {
       return isLastIndex(context.dataIndex) ? PURLE_DARK : PURLE_LIGHT;
@@ -140,7 +135,7 @@ const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
 ];
 
 const data = {
-  labels: milesCompletedDummyData.map((entry) => entry.year.toString()),
+  labels: sortedAndFilteredData.map((entry) => entry.year.toString()),
   datasets: datasets,
 };
 
