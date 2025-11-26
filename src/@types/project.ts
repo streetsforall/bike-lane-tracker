@@ -4,8 +4,8 @@ export interface PopupInfo {
   name: string;
   status: Status;
   miles: number;
-  start: string;
-  end: string;
+  startDate: string;
+  endDate: string;
 }
 
 export const Status = {

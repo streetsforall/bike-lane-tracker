@@ -36,6 +36,32 @@ const dateOptions: Intl.DateTimeFormatOptions = {
 };
 const dateFormat = new Intl.DateTimeFormat('en-US', dateOptions);
 
+function MapLegend() {
+  const statuses = [
+    { borderColorClass: 'border-purple-dark', label: 'Completed Project' },
+    { borderColorClass: 'border-green', label: 'Under Construction' },
+    { borderColorClass: 'border-blue', label: 'In Planning' },
+    { borderColorClass: 'border-orange', label: 'Stalled' },
+  ];
+
+  return (
+    <div className="absolute left-4 bottom-4 z-10 bg-white p-2 text-sm rounded-lg">
+      <span className="block mb-1 text-gray">2025 Projects: Status</span>
+
+      <ul className="flex flex-col gap-3 p-2">
+        {statuses.map((status) => (
+          <li key={status.borderColorClass} className="flex gap-2 items-center">
+            <div
+              className={`border-2 ${status.borderColorClass} rounded-full h-0 w-6`}
+            />
+            {status.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ProjectMap() {
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();
@@ -86,8 +112,8 @@ function ProjectMap() {
     },
   };
 
+  // Hacky way to use color variables
   const onMapLoad = () => {
-    // Hacky way to use color variables
     mapRef.current?.setGlobalStateProperty('purple', PURPLE_DARK);
     mapRef.current?.setGlobalStateProperty('green', GREEN);
     mapRef.current?.setGlobalStateProperty('blue', BLUE);
@@ -141,13 +167,12 @@ function ProjectMap() {
           name: event.features[0].properties.name,
           status: event.features[0].properties.status,
           miles: event.features[0].properties.miles,
-          start: event.features[0].properties.start,
-          end: event.features[0].properties.end,
+          startDate: event.features[0].properties.start,
+          endDate: event.features[0].properties.end,
         });
       }
 
       // Activate hovered feature
-      console.log(event.features);
       setHoveredId(event.features[0].id);
       mapRef.current?.setFeatureState(
         { source: 'projects', id: event.features[0].id },
@@ -181,38 +206,15 @@ function ProjectMap() {
   // Cast as GeoJSON
   const projects = projectData as GeoJSON.FeatureCollection;
 
-  // Map legend
-  const legend = [
-    { borderColorClass: 'border-purple-dark', label: 'Completed Project' },
-    { borderColorClass: 'border-green', label: 'Under Construction' },
-    { borderColorClass: 'border-blue', label: 'In Planning' },
-    { borderColorClass: 'border-orange', label: 'Stalled' },
-  ];
-
   return (
     <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
-      {/* Map legend */}
-      <div className="absolute left-4 bottom-4 z-10 bg-white p-2 text-sm rounded-lg">
-        <span className="block mb-1 text-gray">2025 Projects: Status</span>
+      <MapLegend />
 
-        <ul className="flex flex-col gap-3 p-2">
-          {legend.map((item) => (
-            <li key={item.borderColorClass} className="flex gap-2 items-center">
-              <div
-                className={`border-2 ${item.borderColorClass} rounded-full h-0 w-6`}
-              />
-              {item.label}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Map */}
       <Map
         ref={mapRef}
         initialViewState={{
-          longitude: -122.416667,
-          latitude: 37.783333,
+          longitude: -122.435,
+          latitude: 37.775,
           zoom: 12,
         }}
         style={{ height: '100%', width: '100%' }}
@@ -252,12 +254,13 @@ function ProjectMap() {
               <li>Status: {Status[popupInfo.status]}</li>
               <li>
                 Start Date:{' '}
-                {popupInfo.start &&
-                  dateFormat.format(new Date(popupInfo.start))}
+                {popupInfo.startDate &&
+                  dateFormat.format(new Date(popupInfo.startDate))}
               </li>
               <li>
                 Completion Date:{' '}
-                {popupInfo.end && dateFormat.format(new Date(popupInfo.end))}
+                {popupInfo.endDate &&
+                  dateFormat.format(new Date(popupInfo.endDate))}
               </li>
             </ul>
           </Popup>
