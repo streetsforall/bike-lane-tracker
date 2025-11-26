@@ -8,6 +8,7 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
+import { Status, type PopupInfo } from '../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import projectData from '../data/projectsGeo.json';
 
@@ -34,25 +35,6 @@ const dateOptions: Intl.DateTimeFormatOptions = {
   day: 'numeric',
 };
 const dateFormat = new Intl.DateTimeFormat('en-US', dateOptions);
-
-// Types
-interface PopupInfo {
-  longitude: number;
-  latitude: number;
-  name: string;
-  status: Status;
-  miles: number;
-  start: string;
-  end: string;
-}
-
-const Status = {
-  complete: 'Completed',
-  construction: 'Under Construction',
-  planning: 'In Planning',
-  stalled: 'Stalled',
-} as const;
-type Status = keyof typeof Status;
 
 function ProjectMap() {
   const mapRef = useRef<MapRef>(null);
