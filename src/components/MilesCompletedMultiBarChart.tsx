@@ -6,7 +6,6 @@ import {
   BarController,
   Title,
   Tooltip,
-  Legend,
 } from 'chart.js';
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
@@ -42,7 +41,6 @@ ChartJS.register(
   BarController,
   Title,
   Tooltip,
-  Legend,
   ChartDataLabels,
 );
 
@@ -53,6 +51,24 @@ ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 const filteredData = milesCompletedDummyData
   .filter((entry) => entry.year >= 2023)
   .sort((a, b) => a.year - b.year);
+
+const datasets: ChartDataset<'bar', MilesCompleted[]>[] = Object.entries(
+  CITY_COLOR_MAP,
+).map(([city, color]) => ({
+  label: city,
+  data: filteredData.filter((entry) => entry.city === city),
+  parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
+  backgroundColor: color,
+  borderRadius: 8,
+  borderWidth: 0,
+}));
+
+const data = {
+  labels: Array.from(new Set(filteredData.map((entry) => entry.year))).sort(
+    (a, b) => a - b,
+  ),
+  datasets,
+};
 
 const options: ChartOptions<'bar'> = {
   responsive: true,
@@ -106,20 +122,7 @@ const options: ChartOptions<'bar'> = {
       },
     },
     legend: {
-      align: 'start',
-      display: true,
-      labels: {
-        boxWidth: 20,
-        boxHeight: 20,
-        useBorderRadius: true,
-        borderRadius: 4,
-        color: BLACK,
-        font: {
-          weight: 'bold',
-        },
-        padding: 10,
-      },
-      position: 'top' as const,
+      display: false,
     },
     title: {
       display: false,
@@ -130,26 +133,25 @@ const options: ChartOptions<'bar'> = {
   },
 };
 
-const datasets: ChartDataset<'bar', MilesCompleted[]>[] = Object.entries(
-  CITY_COLOR_MAP,
-).map(([city, color]) => ({
-  label: city,
-  data: filteredData.filter((entry) => entry.city === city),
-  parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
-  backgroundColor: color,
-  borderRadius: 8,
-  borderWidth: 0,
-}));
-
-const distinctYears = Array.from(
-  new Set(filteredData.map((entry) => entry.year)),
-).sort((a, b) => a - b);
-
-const data = {
-  labels: distinctYears,
-  datasets,
-};
-
 export default function MilesCompletedMultiBarChart() {
-  return <Bar options={options} data={data} />;
+  return (
+    <div>
+      {/* custom legend to match specs. Chart.js has limited padding options for legendItems */}
+      <div className="flex items-center gap-4 mb-6" aria-hidden>
+        {Object.entries(CITY_COLOR_MAP).map(([city, color]) => (
+          <div key={city} className="flex items-center gap-2">
+            <div
+              className="rounded-sm w-5 h-5 inline-block"
+              style={{ backgroundColor: String(color).trim() }}
+            />
+            <span className="font-bold text-xs">{city}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="h-64">
+        <Bar options={options} data={data} />
+      </div>
+    </div>
+  );
 }

@@ -9,7 +9,7 @@ export default function MilesCompletedSingleCity() {
         <span className="text-2xl font-bold">Miles Completed Per Year</span>
       </div>
 
-      <div className="h-64">
+      <div className="h-full">
         <MilesCompletedSingleBarChart />
       </div>
 

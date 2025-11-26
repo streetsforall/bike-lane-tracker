@@ -53,6 +53,24 @@ const sortedAndFilteredData = milesCompletedDummyData
 const isLastIndex = (index: number) =>
   index === sortedAndFilteredData.length - 1;
 
+const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
+  {
+    label: 'Miles',
+    data: sortedAndFilteredData,
+    parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
+    backgroundColor: function (context) {
+      return isLastIndex(context.dataIndex) ? PURLE_DARK : PURLE_LIGHT;
+    },
+    borderRadius: 8,
+    borderWidth: 0,
+  },
+];
+
+const data = {
+  labels: sortedAndFilteredData.map((entry) => entry.year.toString()),
+  datasets: datasets,
+};
+
 const options: ChartOptions<'bar'> = {
   responsive: true,
   maintainAspectRatio: false,
@@ -121,24 +139,10 @@ const options: ChartOptions<'bar'> = {
   },
 };
 
-const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
-  {
-    label: 'Miles',
-    data: sortedAndFilteredData,
-    parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
-    backgroundColor: function (context) {
-      return isLastIndex(context.dataIndex) ? PURLE_DARK : PURLE_LIGHT;
-    },
-    borderRadius: 8,
-    borderWidth: 0,
-  },
-];
-
-const data = {
-  labels: sortedAndFilteredData.map((entry) => entry.year.toString()),
-  datasets: datasets,
-};
-
 export default function MilesCompletedSingleBarChart() {
-  return <Bar options={options} data={data} />;
+  return (
+    <div className="h-64">
+      <Bar options={options} data={data} />
+    </div>
+  );
 }

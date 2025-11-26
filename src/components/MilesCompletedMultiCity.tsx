@@ -7,7 +7,7 @@ export default function MilesCompletedMultiCity() {
         <span className="text-2xl font-bold">Completed vs Peer Cities</span>
       </div>
 
-      <div className="h-64">
+      <div className="h-full">
         <MilesCompletedMultiBarChart />
       </div>
     </section>
