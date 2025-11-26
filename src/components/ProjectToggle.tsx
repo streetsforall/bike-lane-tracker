@@ -33,6 +33,7 @@ function ProjectToggle() {
                 className="group flex cursor-pointer select-none items-center gap-4 px-3 py-2 first:rounded-l-lg last:rounded-r-lg border not-first:border-l-0 border-gray-light leading-tight text-lg text-gray
                 data-[state=active]:bg-orange-light data-[state=active]:not-first:border-l data-[state=active]:border-orange data-[state=active]:not-first:-ml-[1px] data-[state=active]:text-gray-dark"
                 value={toggle.id}
+                key={toggle.id}
               >
                 {toggle.title}
               </Tabs.Trigger>
@@ -43,7 +44,11 @@ function ProjectToggle() {
         {
           // Toggle contents
           toggles.map((toggle) => (
-            <Tabs.Content className="grow pt-6" value={toggle.id}>
+            <Tabs.Content
+              className="grow pt-6"
+              value={toggle.id}
+              key={toggle.id}
+            >
               {toggle.content}
             </Tabs.Content>
           ))
