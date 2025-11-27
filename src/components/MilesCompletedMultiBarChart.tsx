@@ -28,6 +28,9 @@ const FONT_TYPE = getPropertyFromCss('--font-sans');
 const HARDCODE_MAX_MILES = 15;
 const LINE_HEIGHT = 1;
 
+const WINDOW_SIZE_SMALL = 640;
+const WINDOW_SIZE_MEDIUM = 748;
+
 const CITY_COLOR_MAP: Record<string, string> = {
   Austin: GREEN,
   Seattle: BLUE,
@@ -116,9 +119,21 @@ const options: ChartOptions<'bar'> = {
       formatter: function (value) {
         return value.miles + ' mi';
       },
-      font: {
-        size: 16,
-        weight: 'bold',
+      font: () => {
+        // rendering options based on window size (only fires when chart renders / resizes)
+        return {
+          size:
+            innerWidth < WINDOW_SIZE_SMALL
+              ? 10
+              : innerWidth < WINDOW_SIZE_MEDIUM
+                ? 14
+                : 16,
+          weight: 'bold',
+        };
+      },
+      rotation: () => {
+        // rendering options based on window size (only fires when chart renders / resizes)
+        return window.innerWidth < WINDOW_SIZE_SMALL ? 315 : 0;
       },
     },
     legend: {
