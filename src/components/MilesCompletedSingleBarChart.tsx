@@ -12,11 +12,12 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 
+// data
 import { milesCompletedDummyData } from '../data/milesCompleted';
 import type { MilesCompleted } from '../@types/milesCompleted';
 
-const getPropertyFromCss = (variableName: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(variableName);
+// utils
+import { getPropertyFromCss } from '../utils/styling';
 
 // variables from css
 const PURLE_DARK = getPropertyFromCss('--color-purple-dark');

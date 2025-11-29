@@ -10,11 +10,13 @@ import {
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
+
+// data
 import { milesCompletedDummyData } from '../data/milesCompleted';
 import type { MilesCompleted } from '../@types/milesCompleted';
 
-const getPropertyFromCss = (variableName: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(variableName);
+// utils
+import { getPropertyFromCss, convertRemToPixels } from '../utils/styling';
 
 // variables from css
 const PURLE_DARK = getPropertyFromCss('--color-purple-dark');
@@ -25,11 +27,15 @@ const DEFAULT_BORDER_COLOR = getPropertyFromCss('--color-gray-light');
 const FONT_TYPE = getPropertyFromCss('--font-sans');
 
 // chart config constants
-const HARDCODE_MAX_MILES = 15;
+const CHART_MIN_YEAR = 2023;
+const CHART_MAX_MILES = 15;
 const LINE_HEIGHT = 1;
-
-const WINDOW_SIZE_SMALL = 640;
-const WINDOW_SIZE_MEDIUM = 748;
+const WINDOW_SIZE_SMALL = convertRemToPixels(
+  Number(getPropertyFromCss('--breakpoint-sm').trim().replace('rem', '')),
+);
+const WINDOW_SIZE_MEDIUM = convertRemToPixels(
+  Number(getPropertyFromCss('--breakpoint-md').trim().replace('rem', '')),
+);
 
 const CITY_COLOR_MAP: Record<string, string> = {
   Austin: GREEN,
@@ -52,7 +58,7 @@ ChartJS.defaults.font.family = FONT_TYPE;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
 const filteredData = milesCompletedDummyData
-  .filter((entry) => entry.year >= 2023)
+  .filter((entry) => entry.year >= CHART_MIN_YEAR)
   .sort((a, b) => a.year - b.year);
 
 const datasets: ChartDataset<'bar', MilesCompleted[]>[] = Object.entries(
@@ -108,7 +114,7 @@ const options: ChartOptions<'bar'> = {
           return value + ' mi';
         },
       },
-      max: HARDCODE_MAX_MILES,
+      max: CHART_MAX_MILES,
     },
   },
   plugins: {
