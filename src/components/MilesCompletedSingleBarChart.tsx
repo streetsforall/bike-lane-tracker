@@ -11,26 +11,14 @@ import {
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
+import { COLORS, FONT, LINE_HEIGHT, SCALE_MAX_MILES } from '../constants/chart';
 
 // data
 import { milesCompletedDummyData } from '../data/milesCompleted';
 import type { MilesCompleted } from '../@types/milesCompleted';
+
+// props
 import type { SingleCityConfig } from '../@types/cityConfig';
-
-// utils
-import { getPropertyFromCss } from '../utils/styling';
-
-// variables from css
-const PURLE_DARK = getPropertyFromCss('--color-purple-dark');
-const PURLE_LIGHT = getPropertyFromCss('--color-purple-light');
-const BLACK = getPropertyFromCss('--color-black');
-const DEFAULT_BORDER_COLOR = getPropertyFromCss('--color-gray-light');
-const DEFAULT_FONT_COLOR = getPropertyFromCss('--color-gray-dark');
-const FONT_TYPE = getPropertyFromCss('--font-sans');
-
-// chart config constants
-const HARDCODE_MAX_MILES = 15;
-const LINE_HEIGHT = 1;
 
 ChartJS.register(
   CategoryScale,
@@ -44,7 +32,7 @@ ChartJS.register(
 );
 
 // set chart font globally
-ChartJS.defaults.font.family = FONT_TYPE;
+ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
 export default function MilesCompletedSingleBarChart({
@@ -63,7 +51,9 @@ export default function MilesCompletedSingleBarChart({
       data: sortedAndFilteredData,
       parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
       backgroundColor: function (context) {
-        return isLastIndex(context.dataIndex) ? PURLE_DARK : PURLE_LIGHT;
+        return isLastIndex(context.dataIndex)
+          ? COLORS.PURPLE_DARK
+          : COLORS.PURPLE_LIGHT;
       },
       borderRadius: 8,
       borderWidth: 0,
@@ -85,7 +75,7 @@ export default function MilesCompletedSingleBarChart({
           display: false,
         },
         ticks: {
-          color: BLACK,
+          color: COLORS.BLACK,
           font: {
             size: 12,
           },
@@ -96,12 +86,12 @@ export default function MilesCompletedSingleBarChart({
         grid: {
           color: (context) => {
             // color the x-axis grid line black
-            return context.tick.value === 0 ? BLACK : DEFAULT_BORDER_COLOR;
+            return context.tick.value === 0 ? COLORS.BLACK : COLORS.GRAY_LIGHT;
           },
         },
         ticks: {
           align: 'start',
-          color: BLACK,
+          color: COLORS.BLACK,
           font: {
             size: 12,
           },
@@ -110,7 +100,7 @@ export default function MilesCompletedSingleBarChart({
             return value + ' mi';
           },
         },
-        max: HARDCODE_MAX_MILES,
+        max: SCALE_MAX_MILES,
       },
     },
     plugins: {
@@ -118,7 +108,9 @@ export default function MilesCompletedSingleBarChart({
         align: 'end',
         anchor: 'end',
         color: function (context) {
-          return isLastIndex(context.dataIndex) ? BLACK : DEFAULT_FONT_COLOR;
+          return isLastIndex(context.dataIndex)
+            ? COLORS.BLACK
+            : COLORS.GRAY_DARK;
         },
         font: function (context) {
           return {
