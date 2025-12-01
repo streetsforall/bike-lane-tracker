@@ -144,9 +144,10 @@ function ProjectMap() {
       // If hovering over a feature
 
       // Fade all features
-      projects.features.forEach((feature) => {
+      // index is used by generateId below
+      projects.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
-          { source: 'projects', id: feature.id },
+          { source: 'projects', id: index },
           { hover: true },
         );
       });
@@ -182,21 +183,16 @@ function ProjectMap() {
       // Hovering over no features
 
       // Unfade all features
-      projects.features.forEach((feature) => {
+      // index is used by generateId below
+      projects.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
-          { source: 'projects', id: feature.id },
-          { hover: false },
+          { source: 'projects', id: index },
+          { active: false, hover: false },
         );
       });
 
-      // Clear active feature completely
-      if (hoveredId) {
-        mapRef.current?.setFeatureState(
-          { source: 'projects', id: hoveredId },
-          { active: false, hover: false },
-        );
-        setHoveredId(undefined);
-      }
+      // Clear active feature
+      setHoveredId(undefined);
 
       // Clear poupup
       setPopupInfo(undefined);
@@ -226,6 +222,7 @@ function ProjectMap() {
       >
         <NavigationControl />
 
+        {/* generateId uses each feature's array index as the id. Ideally we would use the id from the GeoJSON source, but this only works for integers. */}
         <Source
           id="projects"
           type="geojson"
@@ -257,11 +254,13 @@ function ProjectMap() {
                 {popupInfo.startDate &&
                   dateFormat.format(new Date(popupInfo.startDate))}
               </li>
-              <li>
-                Completion Date:{' '}
-                {popupInfo.endDate &&
-                  dateFormat.format(new Date(popupInfo.endDate))}
-              </li>
+              {popupInfo.endDate && (
+                <li>
+                  Completion Date:{' '}
+                  {popupInfo.endDate &&
+                    dateFormat.format(new Date(popupInfo.endDate))}
+                </li>
+              )}
             </ul>
           </Popup>
         )}
