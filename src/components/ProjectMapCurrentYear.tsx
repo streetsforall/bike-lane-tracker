@@ -8,6 +8,8 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
+import { formatDate } from '../utils/formatting';
+import { getPropertyFromCss } from '../utils/styling';
 import { Status, type PopupInfo } from '../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import projectData from '../data/projectsGeo.json';
@@ -15,26 +17,10 @@ import projectData from '../data/projectsGeo.json';
 // Config
 const mapStyle = import.meta.env.VITE_MAP_STYLE;
 
-const PURPLE_DARK = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-purple-dark',
-);
-const GREEN = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-green',
-);
-const BLUE = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-blue',
-);
-const ORANGE = getComputedStyle(document.documentElement).getPropertyValue(
-  '--color-orange',
-);
-
-// Date format
-const dateOptions: Intl.DateTimeFormatOptions = {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-};
-const dateFormat = new Intl.DateTimeFormat('en-US', dateOptions);
+const PURPLE_DARK = getPropertyFromCss('--color-purple-dark');
+const GREEN = getPropertyFromCss('--color-green');
+const BLUE = getPropertyFromCss('--color-blue');
+const ORANGE = getPropertyFromCss('--color-orange');
 
 function MapLegend() {
   const statuses = [
@@ -251,14 +237,12 @@ function ProjectMap() {
               <li>Status: {Status[popupInfo.status]}</li>
               <li>
                 Start Date:{' '}
-                {popupInfo.startDate &&
-                  dateFormat.format(new Date(popupInfo.startDate))}
+                {popupInfo.startDate && formatDate(popupInfo.startDate)}
               </li>
               {popupInfo.endDate && (
                 <li>
                   Completion Date:{' '}
-                  {popupInfo.endDate &&
-                    dateFormat.format(new Date(popupInfo.endDate))}
+                  {popupInfo.endDate && formatDate(popupInfo.endDate)}
                 </li>
               )}
             </ul>
