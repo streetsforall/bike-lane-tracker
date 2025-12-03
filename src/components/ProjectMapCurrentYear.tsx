@@ -182,14 +182,19 @@ function ProjectMap() {
         ref={mapRef}
         initialViewState={{
           longitude: -122.435,
-          latitude: 37.775,
-          zoom: 12,
+          latitude: 37.765,
+          zoom: 11.8,
         }}
-        style={{ height: '100%', width: '100%' }}
+        maxBounds={[
+          [-122.6926, 37.6239],
+          [-122.2088, 37.8894],
+        ]}
+        minZoom={11}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
         onMouseMove={onHover}
         interactiveLayerIds={['projects-line-invisible']}
+        style={{ height: '100%', width: '100%' }}
       >
         <NavigationControl />
 
