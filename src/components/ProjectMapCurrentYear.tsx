@@ -52,7 +52,8 @@ function ProjectMap() {
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
-  const [projectsStyle, setprojectsStyle] = useState<LineLayerSpecification>({
+
+  const projectsStyle: LineLayerSpecification = {
     id: 'projects-line',
     type: 'line',
     source: 'projects',
@@ -60,6 +61,18 @@ function ProjectMap() {
       'line-cap': 'round',
     },
     paint: {
+      'line-color': [
+        'case',
+        ['==', ['get', 'status'], 'complete'],
+        PURPLE_DARK,
+        ['==', ['get', 'status'], 'construction'],
+        GREEN,
+        ['==', ['get', 'status'], 'planning'],
+        BLUE,
+        ['==', ['get', 'status'], 'stalled'],
+        ORANGE,
+        'black',
+      ],
       'line-opacity': [
         'case',
         // If hovering over a feature
@@ -81,7 +94,7 @@ function ProjectMap() {
         4,
       ],
     },
-  });
+  };
 
   // Invisible layer with more forgiving hover detection for popups
   const projectsStyleInvisible: LineLayerSpecification = {
@@ -96,33 +109,6 @@ function ProjectMap() {
       'line-translate': [0, -8],
       'line-width': 16,
     },
-  };
-
-  // Hacky way to use color variables
-  const onMapLoad = () => {
-    mapRef.current?.setGlobalStateProperty('purple', PURPLE_DARK);
-    mapRef.current?.setGlobalStateProperty('green', GREEN);
-    mapRef.current?.setGlobalStateProperty('blue', BLUE);
-    mapRef.current?.setGlobalStateProperty('orange', ORANGE);
-
-    setprojectsStyle({
-      ...projectsStyle,
-      paint: {
-        ...projectsStyle.paint,
-        'line-color': [
-          'case',
-          ['==', ['get', 'status'], 'complete'],
-          ['global-state', 'purple'],
-          ['==', ['get', 'status'], 'construction'],
-          ['global-state', 'green'],
-          ['==', ['get', 'status'], 'planning'],
-          ['global-state', 'blue'],
-          ['==', ['get', 'status'], 'stalled'],
-          ['global-state', 'orange'],
-          'black',
-        ],
-      },
-    });
   };
 
   const onHover = (event: MapLayerMouseEvent) => {
@@ -202,7 +188,6 @@ function ProjectMap() {
         style={{ height: '100%', width: '100%' }}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
-        onLoad={onMapLoad}
         onMouseMove={onHover}
         interactiveLayerIds={['projects-line-invisible']}
       >
