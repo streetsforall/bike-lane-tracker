@@ -106,7 +106,6 @@ function ProjectMap() {
     },
     paint: {
       'line-opacity': 0,
-      'line-translate': [0, -8],
       'line-width': 16,
     },
   };
