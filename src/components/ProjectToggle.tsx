@@ -1,5 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
+import ProjecTableCurrentYear from './ProjectTableCurrentYear';
 
 function ProjectToggle() {
   // TODO: Insert actual data/content
@@ -7,7 +8,12 @@ function ProjectToggle() {
     {
       id: '2025',
       title: '2025 Projects',
-      content: <ProjectMapCurrentYear />,
+      content: (
+        <div className="flex flex-col gap-12">
+          <ProjectMapCurrentYear />
+          <ProjecTableCurrentYear />
+        </div>
+      ),
     },
     {
       id: 'all-time',
