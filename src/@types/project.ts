@@ -1,3 +1,5 @@
+import { type TableColumn } from './table';
+
 export interface Project extends GeoJSON.Feature {
   properties: ProjectProperties;
 }
@@ -29,7 +31,7 @@ export interface PopupInfo {
   endDate: string;
 }
 
-export interface TableColumn {
+export interface ProjectTableColumn extends TableColumn {
   id: keyof ProjectProperties;
   label: string;
 }
