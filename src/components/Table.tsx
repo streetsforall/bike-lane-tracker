@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { TableColumn, TableRow } from '../@types/table';
 
+/**
+ * A pre-styled table with sorting
+ * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
+ * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortKey` property available when the `content` isn't a simple primitive
+ */
 function Table({
   columns,
   data,
@@ -18,6 +23,7 @@ function Table({
     const order = field === sortField && sortOrder === 'asc' ? 'desc' : 'asc';
 
     const sorted = [...tableData].sort((a, b) => {
+      // Look for sortKey; fall back to content
       const aKey = a[field].sortKey || a[field].content;
       const bKey = b[field].sortKey || b[field].content;
 
@@ -88,7 +94,7 @@ function Table({
         </tr>
       </thead>
       <tbody>
-        {tableData.map((row: TableRow, index: number) => {
+        {tableData.map((row, index) => {
           return (
             <tr key={index}>
               {columns.map((column) => (

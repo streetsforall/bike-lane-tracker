@@ -5,7 +5,7 @@ import { formatDate } from '../utils/formatting';
 
 function ProjecTableCurrentYear() {
   // ids must match keys in table data
-  const columns: ProjectTableColumn[] = [
+  const tableColumns: ProjectTableColumn[] = [
     {
       id: 'name',
       label: 'Project Name',
@@ -83,7 +83,7 @@ function ProjecTableCurrentYear() {
     };
   });
 
-  return <Table columns={columns} data={tableData} />;
+  return <Table columns={tableColumns} data={tableData} />;
 }
 
 export default ProjecTableCurrentYear;
