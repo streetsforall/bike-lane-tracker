@@ -63,22 +63,22 @@ function ProjecTableCurrentYear() {
             {Status[status as Status]}
           </span>
         ),
-        sortKey: status,
+        sortValue: status,
       },
       street: {
         content: street,
       },
       miles: {
         content: `${miles} mi`,
-        sortKey: miles,
+        sortValue: miles,
       },
       start: {
         content: formatDate(start),
-        sortKey: start,
+        sortValue: start,
       },
       end: {
         content: end ? formatDate(end) : '-',
-        sortKey: end,
+        sortValue: end,
       },
     };
   });

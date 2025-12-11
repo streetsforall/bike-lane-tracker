@@ -5,7 +5,7 @@ import type { TableColumn, TableRow } from '../@types/table';
 /**
  * A pre-styled table with sorting
  * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
- * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortKey` property available when the `content` isn't a simple primitive
+ * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortValue` property available when the `content` isn't a simple primitive
  */
 function Table({
   columns,
@@ -23,9 +23,9 @@ function Table({
     const order = field === sortField && sortOrder === 'asc' ? 'desc' : 'asc';
 
     const sorted = [...tableData].sort((a, b) => {
-      // Look for sortKey; fall back to content
-      const aKey = a[field].sortKey || a[field].content;
-      const bKey = b[field].sortKey || b[field].content;
+      // Look for sortValue; fall back to content
+      const aKey = a[field].sortValue || a[field].content;
+      const bKey = b[field].sortValue || b[field].content;
 
       if (aKey === null || aKey === undefined) {
         return 1;
