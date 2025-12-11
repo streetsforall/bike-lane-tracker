@@ -52,18 +52,34 @@ function ProjecTableCurrentYear() {
     }
 
     return {
-      name,
-      status: (
-        <span
-          className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
-        >
-          {Status[status as Status]}
-        </span>
-      ),
-      street,
-      miles: `${miles} mi`,
-      start: formatDate(start),
-      end: end ? formatDate(end) : '-',
+      name: {
+        content: name,
+      },
+      status: {
+        content: (
+          <span
+            className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
+          >
+            {Status[status as Status]}
+          </span>
+        ),
+        sortKey: status,
+      },
+      street: {
+        content: street,
+      },
+      miles: {
+        content: `${miles} mi`,
+        sortKey: miles,
+      },
+      start: {
+        content: formatDate(start),
+        sortKey: start,
+      },
+      end: {
+        content: end ? formatDate(end) : '-',
+        sortKey: end,
+      },
     };
   });
 

@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { TableColumn, TableRow } from '../@types/table';
-import React from 'react';
 
 function Table({
   columns,
@@ -19,29 +18,35 @@ function Table({
     const order = field === sortField && sortOrder === 'asc' ? 'desc' : 'asc';
 
     const sorted = [...tableData].sort((a, b) => {
-      if (a[field] === null || a[field] === undefined) {
+      const aKey = a[field].sortKey || a[field].content;
+      const bKey = b[field].sortKey || b[field].content;
+
+      if (aKey === null || aKey === undefined) {
         return 1;
       }
 
-      if (b[field] === null || b[field] === undefined) {
+      if (bKey === null || bKey === undefined) {
         return -1;
       }
 
       if (
-        (a[field] === null && b[field] === null) ||
-        (a[field] === undefined && b[field] === undefined)
+        (aKey === null && bKey === null) ||
+        (aKey === undefined && bKey === undefined)
       ) {
         return 0;
       }
 
-      // If numbers, use simple sort
-      if (typeof a[field] === 'number' && typeof b[field] === 'number') {
-        return (a[field] - b[field]) * (order === 'asc' ? 1 : -1);
+      // If numbers or dates, use simple sort
+      if (
+        (typeof aKey === 'number' && typeof bKey === 'number') ||
+        (aKey instanceof Date && bKey instanceof Date)
+      ) {
+        return (Number(aKey) - Number(bKey)) * (order === 'asc' ? 1 : -1);
       }
 
       // Else use compare to ignore capitalization
       return (
-        a[field].toString().localeCompare(b[field].toString(), 'en') *
+        aKey.toString().localeCompare(bKey.toString(), 'en') *
         (order === 'asc' ? 1 : -1)
       );
     });
@@ -87,8 +92,11 @@ function Table({
           return (
             <tr key={index}>
               {columns.map((column) => (
-                <td className="border first:border-l-0 last:border-r-0 border-gray-light p-4 text-gray-dark">
-                  {row[column.id]}
+                <td
+                  key={column.id}
+                  className="border first:border-l-0 last:border-r-0 border-gray-light p-4 text-gray-dark"
+                >
+                  {row[column.id]['content']}
                 </td>
               ))}
             </tr>

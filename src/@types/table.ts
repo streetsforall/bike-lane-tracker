@@ -6,5 +6,8 @@ export interface TableColumn {
 }
 
 export type TableRow = {
-  [key: string]: ReactNode;
+  [key: string]: {
+    content: ReactNode;
+    sortKey?: string | number;
+  };
 };
