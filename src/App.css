@@ -18,37 +18,6 @@
   --font-sans: 'Inter Variable', sans-serif;
 }
 
-table {
-  @apply text-sm;
-}
-
-th,
-td {
-  @apply border border-gray-light;
-  @apply p-4;
-}
-
-th:first-child,
-td:first-child {
-  @apply border-l-0;
-}
-
-th:last-child,
-td:last-child {
-  @apply border-r-0;
-}
-
-th {
-  @apply border-t-0;
-  @apply font-medium;
-  @apply text-gray;
-  @apply text-left;
-}
-
-td {
-  @apply text-gray-dark;
-}
-
 .maplibregl-popup-content {
   @apply !max-w-64;
   @apply !p-4;

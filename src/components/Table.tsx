@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { TableColumn, TableRow } from '../@types/table';
+import React from 'react';
 
 function Table({
   columns,
@@ -51,14 +52,14 @@ function Table({
   }
 
   return (
-    <table className="w-full">
+    <table className="text-sm w-full">
       <thead>
         <tr>
           {columns.map((column) => (
             <th
               key={column.id}
               onClick={() => sort(column.id)}
-              className="cursor-pointer"
+              className="cursor-pointer border border-t-0 first:border-l-0 last:border-r-0 border-gray-light p-4 font-medium text-gray text-left"
               aria-sort={
                 sortField === column.id
                   ? sortOrder === 'asc'
@@ -86,7 +87,9 @@ function Table({
           return (
             <tr key={index}>
               {columns.map((column) => (
-                <td>{row[column.id]}</td>
+                <td className="border first:border-l-0 last:border-r-0 border-gray-light p-4 text-gray-dark">
+                  {row[column.id]}
+                </td>
               ))}
             </tr>
           );
