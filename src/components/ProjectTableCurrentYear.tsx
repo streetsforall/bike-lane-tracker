@@ -83,7 +83,14 @@ function ProjecTableCurrentYear() {
     };
   });
 
-  return <Table columns={tableColumns} data={tableData} />;
+  return (
+    <Table
+      columns={tableColumns}
+      data={tableData}
+      defaultSortField="name"
+      defaultSortOrder="asc"
+    />
+  );
 }
 
 export default ProjecTableCurrentYear;

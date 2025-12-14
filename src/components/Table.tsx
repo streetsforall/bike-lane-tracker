@@ -10,13 +10,17 @@ import type { TableColumn, TableRow } from '../@types/table';
 function Table({
   columns,
   data,
+  defaultSortField,
+  defaultSortOrder = 'asc',
 }: {
   columns: TableColumn[];
   data: TableRow[];
+  defaultSortField?: string;
+  defaultSortOrder?: 'asc' | 'desc';
 }) {
   const [tableData, setTableData] = useState(data);
-  const [sortField, setSortField] = useState('');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [sortField, setSortField] = useState(defaultSortField);
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(defaultSortOrder);
 
   function sort(field: string) {
     // If already sorted field, reverse order; otherwise default to asc
