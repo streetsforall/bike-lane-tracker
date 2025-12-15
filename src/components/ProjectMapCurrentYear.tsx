@@ -10,9 +10,8 @@ import Map, {
 } from 'react-map-gl/maplibre';
 import { formatDate } from '../utils/formatting';
 import { getPropertyFromCss } from '../utils/styling';
-import { Status, type PopupInfo } from '../@types/project';
+import { Status, type PopupInfo, type Project } from '../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import projectData from '../data/projectsGeo.json';
 
 // Config
 const mapStyle = import.meta.env.VITE_MAP_STYLE;
@@ -48,7 +47,7 @@ function MapLegend() {
   );
 }
 
-function ProjectMap() {
+function ProjectMapCurrentYear({ projects }: { projects: Project[] }) {
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
@@ -116,7 +115,7 @@ function ProjectMap() {
 
       // Fade all features
       // index is used by generateId below
-      projects.features.forEach((_feature, index) => {
+      projectsGeoJson.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
           { source: 'projects', id: index },
           { hover: true },
@@ -155,7 +154,7 @@ function ProjectMap() {
 
       // Unfade all features
       // index is used by generateId below
-      projects.features.forEach((_feature, index) => {
+      projectsGeoJson.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
           { source: 'projects', id: index },
           { active: false, hover: false },
@@ -170,8 +169,10 @@ function ProjectMap() {
     }
   };
 
-  // Cast as GeoJSON
-  const projects = projectData as GeoJSON.FeatureCollection;
+  const projectsGeoJson: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: projects,
+  };
 
   return (
     <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
@@ -201,7 +202,7 @@ function ProjectMap() {
         <Source
           id="projects"
           type="geojson"
-          data={projects}
+          data={projectsGeoJson}
           buffer={200}
           generateId={true}
         >
@@ -242,4 +243,4 @@ function ProjectMap() {
   );
 }
 
-export default ProjectMap;
+export default ProjectMapCurrentYear;

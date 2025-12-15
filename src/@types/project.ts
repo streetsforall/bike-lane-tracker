@@ -1,5 +1,9 @@
 import { type TableColumn } from './table';
 
+export interface Projects extends GeoJSON.FeatureCollection {
+  features: Project[];
+}
+
 export interface Project extends GeoJSON.Feature {
   properties: ProjectProperties;
 }

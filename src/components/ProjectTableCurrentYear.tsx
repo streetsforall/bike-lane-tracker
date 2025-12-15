@@ -1,9 +1,12 @@
-import { Status, type ProjectTableColumn } from '../@types/project';
-import projectData from '../data/projectsGeo.json';
+import {
+  Status,
+  type Project,
+  type ProjectTableColumn,
+} from '../@types/project';
 import Table from './Table';
 import { formatDate } from '../utils/formatting';
 
-function ProjecTableCurrentYear() {
+function ProjecTableCurrentYear({ projects }: { projects: Project[] }) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
@@ -32,7 +35,7 @@ function ProjecTableCurrentYear() {
     },
   ];
 
-  const tableData = projectData.features.map((feature) => {
+  const tableData = projects.map((feature) => {
     const { name, status, street, miles, start, end } = feature.properties;
 
     let backgroundColorClass;
