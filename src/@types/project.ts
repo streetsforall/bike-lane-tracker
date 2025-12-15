@@ -1,3 +1,26 @@
+import { type TableColumn } from './table';
+
+export interface Project extends GeoJSON.Feature {
+  properties: ProjectProperties;
+}
+
+export interface ProjectProperties {
+  status: Status;
+  name: string;
+  street: string;
+  miles: number;
+  start: string;
+  end?: string;
+}
+
+export const Status = {
+  complete: 'Completed',
+  construction: 'Under Construction',
+  planning: 'In Planning',
+  stalled: 'Stalled',
+} as const;
+export type Status = keyof typeof Status;
+
 export interface PopupInfo {
   longitude: number;
   latitude: number;
@@ -8,10 +31,7 @@ export interface PopupInfo {
   endDate: string;
 }
 
-export const Status = {
-  complete: 'Completed',
-  construction: 'Under Construction',
-  planning: 'In Planning',
-  stalled: 'Stalled',
-} as const;
-export type Status = keyof typeof Status;
+export interface ProjectTableColumn extends TableColumn {
+  id: keyof ProjectProperties;
+  label: string;
+}

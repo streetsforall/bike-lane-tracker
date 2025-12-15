@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { Icon } from '@iconify/react';
+import type { TableColumn, TableRow } from '../@types/table';
+
+/**
+ * A pre-styled table with sorting
+ * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
+ * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortValue` property available when the `content` isn't a simple primitive
+ */
+function Table({
+  columns,
+  data,
+  defaultSortField,
+  defaultSortOrder = 'asc',
+}: {
+  columns: TableColumn[];
+  data: TableRow[];
+  defaultSortField?: string;
+  defaultSortOrder?: 'asc' | 'desc';
+}) {
+  const [tableData, setTableData] = useState(data);
+  const [sortField, setSortField] = useState(defaultSortField);
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(defaultSortOrder);
+
+  function sort(field: string) {
+    // If already sorted field, reverse order; otherwise default to asc
+    const order = field === sortField && sortOrder === 'asc' ? 'desc' : 'asc';
+
+    const sorted = [...tableData].sort((a, b) => {
+      // Look for sortValue; fall back to content
+      const aKey = a[field].sortValue || a[field].content;
+      const bKey = b[field].sortValue || b[field].content;
+
+      if (aKey === null || aKey === undefined) {
+        return 1;
+      }
+
+      if (bKey === null || bKey === undefined) {
+        return -1;
+      }
+
+      if (
+        (aKey === null && bKey === null) ||
+        (aKey === undefined && bKey === undefined)
+      ) {
+        return 0;
+      }
+
+      // If numbers or dates, use simple sort
+      if (
+        (typeof aKey === 'number' && typeof bKey === 'number') ||
+        (aKey instanceof Date && bKey instanceof Date)
+      ) {
+        return (Number(aKey) - Number(bKey)) * (order === 'asc' ? 1 : -1);
+      }
+
+      // Else use compare to ignore capitalization
+      return (
+        aKey.toString().localeCompare(bKey.toString(), 'en') *
+        (order === 'asc' ? 1 : -1)
+      );
+    });
+
+    setTableData(sorted);
+    setSortField(field);
+    setSortOrder(order);
+  }
+
+  return (
+    <table className="text-sm w-full">
+      <thead>
+        <tr>
+          {columns.map((column) => (
+            <th
+              key={column.id}
+              onClick={() => sort(column.id)}
+              className="cursor-pointer border border-t-0 first:border-l-0 last:border-r-0 border-gray-light p-4 font-medium text-gray text-left"
+              aria-sort={
+                sortField === column.id
+                  ? sortOrder === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : undefined
+              }
+            >
+              <span className="flex gap-1 items-center">
+                {column.label}
+
+                {sortField === column.id && sortOrder === 'asc' && (
+                  <Icon icon="meteor-icons:chevron-up" />
+                )}
+                {sortField === column.id && sortOrder === 'desc' && (
+                  <Icon icon="meteor-icons:chevron-down" />
+                )}
+              </span>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {tableData.map((row, index) => {
+          return (
+            <tr key={index}>
+              {columns.map((column) => (
+                <td
+                  key={column.id}
+                  className="border first:border-l-0 last:border-r-0 border-gray-light p-4 text-gray-dark"
+                >
+                  {row[column.id]['content']}
+                </td>
+              ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+export default Table;
