@@ -1,4 +1,5 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import ProjectsCompletedAllTime from './ProjectsCompletedAllTime';
 import ProjectsCurrentYear from './ProjectsCurrentYear';
 
 function ProjectToggle() {
@@ -11,7 +12,7 @@ function ProjectToggle() {
     {
       id: 'all-time',
       title: 'Completed All-Time',
-      content: 'Completed All-Time content',
+      content: <ProjectsCompletedAllTime />,
     },
   ];
 
