@@ -1,4 +1,4 @@
-import { getPropertyFromCss, convertRemToPixels } from '../utils/styling';
+import { getPropertyFromCss, convertRemToPixels } from './styling';
 
 const LINE_HEIGHT = 1;
 
@@ -14,6 +14,7 @@ const COLORS = {
   BLUE: getPropertyFromCss('--color-blue'),
   GRAY_LIGHT: getPropertyFromCss('--color-gray-light'),
   GRAY_DARK: getPropertyFromCss('--color-gray-dark'),
+  ORANGE: getPropertyFromCss('--color-orange'),
 };
 
 const BREAKPOINTS = {

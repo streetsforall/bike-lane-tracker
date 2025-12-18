@@ -3,15 +3,9 @@ import type {
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
 import ProjectMap from './ProjectMap';
-import { getPropertyFromCss } from '../utils/styling';
+import { COLORS } from '../utils/constants';
 import { type Project } from '../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-// Config
-const PURPLE_DARK = getPropertyFromCss('--color-purple-dark');
-const GREEN = getPropertyFromCss('--color-green');
-const BLUE = getPropertyFromCss('--color-blue');
-const ORANGE = getPropertyFromCss('--color-orange');
 
 function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {
   // Compile legend
@@ -41,13 +35,13 @@ function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {
     [
       'case',
       ['==', ['get', 'endYear'], 2025],
-      PURPLE_DARK,
+      COLORS.PURPLE_DARK,
       ['==', ['get', 'endYear'], 2024],
-      GREEN,
+      COLORS.GREEN,
       ['==', ['get', 'endYear'], 2023],
-      BLUE,
+      COLORS.BLUE,
       ['==', ['get', 'endYear'], 2022],
-      ORANGE,
+      COLORS.ORANGE,
       'black',
     ];
 
