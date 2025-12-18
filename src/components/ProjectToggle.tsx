@@ -1,24 +1,18 @@
 import * as Tabs from '@radix-ui/react-tabs';
-import ProjectMapCurrentYear from './ProjectMapCurrentYear';
-import ProjecTableCurrentYear from './ProjectTableCurrentYear';
+import ProjectsCompletedAllTime from './ProjectsCompletedAllTime';
+import ProjectsCurrentYear from './ProjectsCurrentYear';
 
 function ProjectToggle() {
-  // TODO: Insert actual data/content
   const toggles = [
     {
       id: '2025',
       title: '2025 Projects',
-      content: (
-        <div className="flex flex-col gap-12">
-          <ProjectMapCurrentYear />
-          <ProjecTableCurrentYear />
-        </div>
-      ),
+      content: <ProjectsCurrentYear />,
     },
     {
       id: 'all-time',
       title: 'Completed All-Time',
-      content: 'Completed All-Time content',
+      content: <ProjectsCompletedAllTime />,
     },
   ];
 

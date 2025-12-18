@@ -11,7 +11,7 @@ import {
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
-import { COLORS, FONT, LINE_HEIGHT, SCALE_MAX_MILES } from '../constants/chart';
+import { COLORS, FONT, LINE_HEIGHT, SCALE_MAX_MILES } from '../utils/constants';
 
 // data
 import { milesCompletedDummyData } from '../data/milesCompleted';
