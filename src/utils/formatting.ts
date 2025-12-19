@@ -3,7 +3,7 @@ function formatDate(rawDate: string | Date) {
 
   // Timezone offset if prop is string
   if (typeof rawDate === 'string') {
-    date = new Date(`${rawDate}-08:00`);
+    date = new Date(`${rawDate}T00:00:00-08:00`);
   } else {
     date = rawDate;
   }
