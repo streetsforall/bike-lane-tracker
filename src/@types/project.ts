@@ -36,6 +36,6 @@ export interface PopupInfo {
 }
 
 export interface ProjectTableColumn extends TableColumn {
-  id: keyof ProjectProperties;
+  id: keyof ProjectProperties | 'years';
   label: string;
 }
