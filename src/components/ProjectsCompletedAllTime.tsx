@@ -1,4 +1,5 @@
 import ProjectMapCompletedAllTime from './ProjectMapCompletedAllTime';
+import ProjecTableCompletedAllTime from './ProjectTableCompletedAllTime';
 import type { Projects } from '../@types/project';
 import projectData from '../data/projectsGeo.json';
 
@@ -13,6 +14,7 @@ function ProjectsCompletedAllTime() {
   return (
     <div className="flex flex-col gap-12">
       <ProjectMapCompletedAllTime projects={projects} />
+      <ProjecTableCompletedAllTime projects={projects} />
     </div>
   );
 }
