@@ -3,10 +3,11 @@ import '@fontsource-variable/inter';
 import './App.css';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
+import BikeNetworkCoverageTab from './components/BikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/ProtectedBikeLanesTab';
 
 function App() {
-  // TODO: Insert actual data/content
+  // TODO: Insert actual data
   const tabs = [
     {
       id: 'bike-lanes',
@@ -22,7 +23,7 @@ function App() {
       stat: '27%',
       subtitle: 'as of August 2025',
       icon: networkIcon,
-      content: 'Bike Network Coverage tab',
+      content: <BikeNetworkCoverageTab />,
     },
   ];
 
