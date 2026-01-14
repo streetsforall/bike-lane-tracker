@@ -1,7 +1,7 @@
 import CoverageMap from './CoverageMap';
-import type { Networks } from '../@types/network';
-import gapData from '../data/gapsGeo.json';
-import networkData from '../data/networksGeo.json';
+import type { Networks } from '../../@types/network';
+import gapData from '../../data/gapsGeo.json';
+import networkData from '../../data/networksGeo.json';
 
 function BikeNetworkCoverageTab() {
   // Filter for networks that are considered protected

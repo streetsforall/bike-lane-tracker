@@ -7,8 +7,8 @@ import Map, {
   type LineLayerSpecification,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { COLORS } from '../utils/constants';
-import type { LegendItem } from '../@types/map';
+import { COLORS } from '../../utils/constants';
+import type { LegendItem } from '../../@types/map';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config

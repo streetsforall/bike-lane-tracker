@@ -3,8 +3,8 @@ import '@fontsource-variable/inter';
 import './App.css';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
-import BikeNetworkCoverageTab from './components/BikeNetworkCoverageTab';
-import ProtectedBikeLanesTab from './components/ProtectedBikeLanesTab';
+import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
+import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
 function App() {
   // TODO: Insert actual data

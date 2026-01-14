@@ -2,9 +2,9 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import ProjectMap from './ProjectMap';
-import { COLORS } from '../utils/constants';
-import { type Project } from '../@types/project';
+import ProjectMap from '../ProjectMap';
+import { COLORS } from '../../../utils/constants';
+import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {

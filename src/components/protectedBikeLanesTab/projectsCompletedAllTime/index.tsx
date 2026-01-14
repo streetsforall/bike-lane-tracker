@@ -1,7 +1,7 @@
 import ProjectMapCompletedAllTime from './ProjectMapCompletedAllTime';
 import ProjecTableCompletedAllTime from './ProjectTableCompletedAllTime';
-import type { Projects } from '../@types/project';
-import projectData from '../data/projectsGeo.json';
+import type { Projects } from '../../../@types/project';
+import projectData from '../../../data/projectsGeo.json';
 
 function ProjectsCompletedAllTime() {
   // Filter for completed projects

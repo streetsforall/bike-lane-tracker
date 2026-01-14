@@ -1,6 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
-import ProjectsCompletedAllTime from './ProjectsCompletedAllTime';
-import ProjectsCurrentYear from './ProjectsCurrentYear';
+import ProjectsCompletedAllTime from './projectsCompletedAllTime';
+import ProjectsCurrentYear from './projectsCurrentYear';
 
 function ProjectToggle() {
   const toggles = [

@@ -1,5 +1,5 @@
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { SingleCityConfig } from '../@types/cityConfig';
+import type { SingleCityConfig } from '../../@types/cityConfig';
 
 const HARDCODE_MILES_COMPLETED = 7.8;
 

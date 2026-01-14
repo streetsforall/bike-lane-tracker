@@ -12,9 +12,9 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { formatDate } from '../utils/formatting';
-import type { Legend, LegendItem } from '../@types/map';
-import { Status, type PopupInfo } from '../@types/project';
+import { formatDate } from '../../utils/formatting';
+import type { Legend, LegendItem } from '../../@types/map';
+import { Status, type PopupInfo } from '../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config

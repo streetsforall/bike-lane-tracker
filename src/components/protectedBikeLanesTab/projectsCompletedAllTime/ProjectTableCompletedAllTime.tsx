@@ -1,6 +1,6 @@
-import { type Project, type ProjectTableColumn } from '../@types/project';
-import Table from './Table';
-import { formatDate } from '../utils/formatting';
+import { type Project, type ProjectTableColumn } from '../../../@types/project';
+import Table from '../../Table';
+import { formatDate } from '../../../utils/formatting';
 
 function ProjecTableCompletedAllTime({ projects }: { projects: Project[] }) {
   // ids must match keys in table data
