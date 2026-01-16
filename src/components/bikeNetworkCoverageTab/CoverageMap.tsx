@@ -100,26 +100,7 @@ function ProjectMap({
     },
     paint: {
       'line-color': COLORS.PURPLE_DARK,
-      'line-opacity': [
-        'case',
-        // If hovering over a feature
-        ['boolean', ['feature-state', 'hover'], false],
-        [
-          'case',
-          // And the current feature is the active one
-          ['boolean', ['feature-state', 'active'], false],
-          1,
-          0.25,
-        ],
-        1,
-      ],
-      'line-width': [
-        'case',
-        // If the current feature is the active one
-        ['boolean', ['feature-state', 'active'], false],
-        8,
-        4,
-      ],
+      'line-width': 3,
     },
   };
 
