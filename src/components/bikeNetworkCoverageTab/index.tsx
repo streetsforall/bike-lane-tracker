@@ -1,11 +1,11 @@
 import CoverageMap from './CoverageMap';
-import type { Networks } from '../../@types/network';
+import type { Projects } from '../../@types/project';
 import gapData from '../../data/gapsGeo.json';
 import networkData from '../../data/networksGeo.json';
 
 function BikeNetworkCoverageTab() {
   // Filter for networks that are considered protected
-  const networks = (networkData as Networks).features.filter((feature) => {
+  const networks = (networkData as Projects).features.filter((feature) => {
     const type = feature.properties?.aaa_t;
 
     return type === 'CLASS I' || type === 'CLASS IV' || type === 'safe st';
