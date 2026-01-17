@@ -11,14 +11,19 @@ import {
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
-import { COLORS, FONT, LINE_HEIGHT, SCALE_MAX_MILES } from '../utils/constants';
+import {
+  COLORS,
+  FONT,
+  LINE_HEIGHT,
+  SCALE_MAX_MILES,
+} from '../../utils/constants';
 
 // data
-import { milesCompletedDummyData } from '../data/milesCompleted';
-import type { MilesCompleted } from '../@types/milesCompleted';
+import { milesCompletedDummyData } from '../../data/milesCompleted';
+import type { MilesCompleted } from '../../@types/milesCompleted';
 
 // props
-import type { SingleCityConfig } from '../@types/cityConfig';
+import type { SingleCityConfig } from '../../@types/cityConfig';
 
 ChartJS.register(
   CategoryScale,

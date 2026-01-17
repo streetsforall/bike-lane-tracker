@@ -2,9 +2,9 @@ import {
   Status,
   type Project,
   type ProjectTableColumn,
-} from '../@types/project';
-import Table from './Table';
-import { formatDate } from '../utils/formatting';
+} from '../../../@types/project';
+import Table from '../../Table';
+import { formatDate } from '../../../utils/formatting';
 
 function ProjecTableCurrentYear({ projects }: { projects: Project[] }) {
   // ids must match keys in table data

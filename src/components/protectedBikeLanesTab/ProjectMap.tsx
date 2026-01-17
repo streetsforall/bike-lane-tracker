@@ -12,9 +12,15 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { formatDate } from '../utils/formatting';
-import type { Legend, LegendItem } from '../@types/map';
-import { Status, type PopupInfo } from '../@types/project';
+import {
+  INIT_LAT,
+  INIT_LON,
+  INIT_ZOOM,
+  MAX_BOUNDS,
+} from '../../utils/constants';
+import { formatDate } from '../../utils/formatting';
+import type { Legend, LegendItem } from '../../@types/map';
+import { Status, type PopupInfo } from '../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config
@@ -169,14 +175,11 @@ function ProjectMap({
       <Map
         ref={mapRef}
         initialViewState={{
-          longitude: -122.435,
-          latitude: 37.765,
-          zoom: 11.8,
+          longitude: INIT_LON,
+          latitude: INIT_LAT,
+          zoom: INIT_ZOOM,
         }}
-        maxBounds={[
-          [-122.6926, 37.6239],
-          [-122.2088, 37.8894],
-        ]}
+        maxBounds={MAX_BOUNDS}
         minZoom={11}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}

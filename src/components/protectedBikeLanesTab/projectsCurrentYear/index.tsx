@@ -1,7 +1,7 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjecTableCurrentYear from './ProjectTableCurrentYear';
-import type { Projects } from '../@types/project';
-import projectData from '../data/projectsGeo.json';
+import type { Projects } from '../../../@types/project';
+import projectData from '../../../data/projectsGeo.json';
 
 // Config
 const CURRENT_YEAR = 2025;

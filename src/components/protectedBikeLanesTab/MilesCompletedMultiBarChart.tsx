@@ -16,11 +16,11 @@ import {
   FONT,
   LINE_HEIGHT,
   SCALE_MAX_MILES,
-} from '../utils/constants';
+} from '../../utils/constants';
 
 // data
-import { milesCompletedDummyData } from '../data/milesCompleted';
-import type { MilesCompleted } from '../@types/milesCompleted';
+import { milesCompletedDummyData } from '../../data/milesCompleted';
+import type { MilesCompleted } from '../../@types/milesCompleted';
 
 // chart config constants
 const CHART_MIN_YEAR = 2023;

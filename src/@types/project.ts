@@ -15,6 +15,8 @@ export interface ProjectProperties {
   miles: number;
   start: string;
   end?: string;
+  /** Bike lane class */
+  aaa_t?: string;
 }
 
 export const Status = {
