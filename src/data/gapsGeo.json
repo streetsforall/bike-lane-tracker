@@ -3,7 +3,14 @@
   "features": [
     {
       "type": "Feature",
-      "properties": {},
+      "properties": {
+        "name": "Nob Hill & Tenderloin",
+        "area": 2.3,
+        "related_projects": [
+          "Arguello Safety Improvements",
+          "Page Slow St Hardening"
+        ]
+      },
       "geometry": {
         "coordinates": [
           [
@@ -23,7 +30,11 @@
     },
     {
       "type": "Feature",
-      "properties": {},
+      "properties": {
+        "name": "Mission",
+        "area": 0.8,
+        "related_projects": ["Some Other Safety Project"]
+      },
       "geometry": {
         "coordinates": [
           [
@@ -41,7 +52,11 @@
     },
     {
       "type": "Feature",
-      "properties": {},
+      "properties": {
+        "name": "Inner Parkside",
+        "area": 1.6,
+        "related_projects": []
+      },
       "geometry": {
         "coordinates": [
           [
