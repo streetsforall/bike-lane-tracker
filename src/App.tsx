@@ -34,7 +34,7 @@ function App() {
     <div className="flex flex-col gap-12">
       <header className="p-8">
         <a href="#">
-          <img src={sfaLogo} className="h-32 w-32" />
+          <img src={sfaLogo} alt="Streets For All logo" className="h-32 w-32" />
         </a>
       </header>
       <div className="container mx-auto px-8">
