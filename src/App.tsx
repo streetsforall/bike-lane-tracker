@@ -33,7 +33,7 @@ function App() {
   return (
     <div className="flex flex-col gap-12">
       <header className="p-8">
-        <a href="#">
+        <a href="https://www.streetsforallsf.org">
           <img src={sfaLogo} alt="Streets For All logo" className="h-32 w-32" />
         </a>
       </header>
@@ -41,7 +41,7 @@ function App() {
         <section className="mb-12">
           <header className="mb-4">
             <a
-              href="#"
+              href="https://www.streetsforallsf.org"
               className="inline-flex gap-1 items-center no-underline! text-gray"
             >
               San Francisco
