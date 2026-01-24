@@ -19,6 +19,14 @@
   --font-sans: 'Inter Variable', sans-serif;
 }
 
+a {
+  @apply underline;
+}
+
+a:hover {
+  @apply no-underline;
+}
+
 .maplibregl-popup-content {
   @apply !max-w-64;
   @apply !p-4;
