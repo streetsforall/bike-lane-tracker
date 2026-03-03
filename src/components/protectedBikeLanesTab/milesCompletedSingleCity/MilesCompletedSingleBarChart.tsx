@@ -16,14 +16,14 @@ import {
   FONT,
   LINE_HEIGHT,
   SCALE_MAX_MILES,
-} from '../../utils/constants';
+} from '../../../utils/constants';
 
 // data
-import { milesCompletedDummyData } from '../../data/milesCompleted';
-import type { MilesCompleted } from '../../@types/milesCompleted';
+import { milesCompletedDummyData } from '../../../data/milesCompleted';
+import type { MilesCompleted } from '../../../@types/milesCompleted';
 
 // props
-import type { SingleCityConfig } from '../../@types/cityConfig';
+import type { SingleCityConfig } from '../../../@types/cityConfig';
 
 ChartJS.register(
   CategoryScale,
@@ -40,9 +40,7 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-export default function MilesCompletedSingleBarChart({
-  city,
-}: SingleCityConfig) {
+function MilesCompletedSingleBarChart({ city }: SingleCityConfig) {
   const sortedAndFilteredData = milesCompletedDummyData
     .filter((entry) => entry.city === city)
     .sort((a, b) => a.year - b.year);
@@ -146,3 +144,5 @@ export default function MilesCompletedSingleBarChart({
     </div>
   );
 }
+
+export default MilesCompletedSingleBarChart;

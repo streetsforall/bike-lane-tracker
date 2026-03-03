@@ -1,9 +1,9 @@
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { SingleCityConfig } from '../../@types/cityConfig';
+import type { SingleCityConfig } from '../../../@types/cityConfig';
 
 const HARDCODE_MILES_COMPLETED = 7.8;
 
-export default function MilesCompletedSingleCity({ city }: SingleCityConfig) {
+function MilesCompletedSingleCity({ city }: SingleCityConfig) {
   return (
     <section>
       <div className="mb-6">
@@ -25,3 +25,5 @@ export default function MilesCompletedSingleCity({ city }: SingleCityConfig) {
     </section>
   );
 }
+
+export default MilesCompletedSingleCity;

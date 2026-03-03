@@ -1,5 +1,5 @@
-import MilesCompletedSingleCity from './MilesCompletedSingleCity';
-import MilesCompletedMultiCity from './MilesCompletedMultiCity';
+import MilesCompletedSingleCity from './milesCompletedSingleCity';
+import MilesCompletedMultiCity from './milesCompletedMultiCity';
 import ProjectToggle from './ProjectToggle';
 
 const DEFAULT_CITY = 'San Francisco';
