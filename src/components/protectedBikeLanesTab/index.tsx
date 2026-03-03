@@ -2,7 +2,7 @@ import MilesCompletedSingleCity from './milesCompletedSingleCity';
 import MilesCompletedMultiCity from './milesCompletedMultiCity';
 import ProjectToggle from './ProjectToggle';
 
-const DEFAULT_CITY = 'San Francisco';
+import { DEFAULT_CITY } from '../../utils/constants';
 
 function ProtectedBikeLanesTab() {
   return (
