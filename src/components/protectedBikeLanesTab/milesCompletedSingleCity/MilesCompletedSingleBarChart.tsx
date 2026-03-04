@@ -18,12 +18,8 @@ import {
   SCALE_MAX_MILES,
 } from '../../../utils/constants';
 
-// data
-import { milesCompletedDummyData } from '../../../data/milesCompleted';
-import type { MilesCompleted } from '../../../@types/milesCompleted';
-
-// props
-import type { SingleCityConfig } from '../../../@types/cityConfig';
+import completedProjectsGeoFiltered from '../../../data/completedProjectsGeoFiltered.json'; // TODO: do we want to declare geojson
+import type { RawProjects, RawProjectSum } from '../../../@types/rawProject';
 
 ChartJS.register(
   CategoryScale,
@@ -40,19 +36,40 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-function MilesCompletedSingleBarChart({ city }: SingleCityConfig) {
-  const sortedAndFilteredData = milesCompletedDummyData
-    .filter((entry) => entry.city === city)
+function MilesCompletedSingleBarChart() {
+  const completedProjects = completedProjectsGeoFiltered as RawProjects;
+
+  const completedProjectsGroupedByYear = completedProjects.features.reduce(
+    (acc: Record<number, number>, project) => {
+      const year = project.properties.completion_year;
+      const length = project.properties.length;
+
+      if (!acc[year]) {
+        acc[year] = 0;
+      }
+      acc[year] += length;
+
+      return acc;
+    },
+    {},
+  );
+
+  const sumData: RawProjectSum[] = Object.entries(
+    completedProjectsGroupedByYear,
+  )
+    .map(([year, length]) => ({
+      year: parseInt(year),
+      length,
+    }))
     .sort((a, b) => a.year - b.year);
 
-  const isLastIndex = (index: number) =>
-    index === sortedAndFilteredData.length - 1;
+  const isLastIndex = (index: number) => index === sumData.length - 1;
 
-  const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
+  const datasets: ChartDataset<'bar', RawProjectSum[]>[] = [
     {
       label: 'Miles',
-      data: sortedAndFilteredData,
-      parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
+      data: sumData,
+      parsing: { xAxisKey: 'year', yAxisKey: 'length' },
       backgroundColor: function (context) {
         return isLastIndex(context.dataIndex)
           ? COLORS.PURPLE_DARK
@@ -64,7 +81,7 @@ function MilesCompletedSingleBarChart({ city }: SingleCityConfig) {
   ];
 
   const data = {
-    labels: sortedAndFilteredData.map((entry) => entry.year.toString()),
+    labels: sumData.map((entry) => entry.year.toString()),
     datasets: datasets,
   };
 
@@ -122,7 +139,7 @@ function MilesCompletedSingleBarChart({ city }: SingleCityConfig) {
           };
         },
         formatter: function (value) {
-          return value.miles + ' mi';
+          return value['length'].toFixed(1) + ' mi';
         },
       },
       legend: {
