@@ -43,7 +43,7 @@ function getCompletedProjectsSumByYear() {
 }
 
 function App() {
-  // get latest year data for protected bike lanes tab header
+  // bike-lanes tab header data calculations
   const sumByYearData = getCompletedProjectsSumByYear();
   let latestYearData = null;
   if (sumByYearData.length > 0) {
