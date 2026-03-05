@@ -18,8 +18,7 @@ import {
   SCALE_MAX_MILES,
 } from '../../../utils/constants';
 
-import completedProjectsGeoFiltered from '../../../data/completedProjectsGeoFiltered.json'; // TODO: do we want to declare geojson
-import type { RawProjects, RawProjectSum } from '../../../@types/rawProject';
+import type { RawProjectSum } from '../../../@types/rawProject';
 
 ChartJS.register(
   CategoryScale,
@@ -36,42 +35,22 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-function MilesCompletedSingleBarChart() {
-  const completedProjects = completedProjectsGeoFiltered as RawProjects;
+function isLastIndex(index: number, array: RawProjectSum[]) {
+  return index === array.length - 1;
+}
 
-  const completedProjectsGroupedByYear = completedProjects.features.reduce(
-    (acc: Record<number, number>, project) => {
-      const year = project.properties.completion_year;
-      const length = project.properties.length;
-
-      if (!acc[year]) {
-        acc[year] = 0;
-      }
-      acc[year] += length;
-
-      return acc;
-    },
-    {},
-  );
-
-  const sumData: RawProjectSum[] = Object.entries(
-    completedProjectsGroupedByYear,
-  )
-    .map(([year, length]) => ({
-      year: parseInt(year),
-      length,
-    }))
-    .sort((a, b) => a.year - b.year);
-
-  const isLastIndex = (index: number) => index === sumData.length - 1;
-
+function MilesCompletedSingleBarChart({
+  completedMilesPerYear,
+}: {
+  completedMilesPerYear: RawProjectSum[];
+}) {
   const datasets: ChartDataset<'bar', RawProjectSum[]>[] = [
     {
       label: 'Miles',
-      data: sumData,
+      data: completedMilesPerYear,
       parsing: { xAxisKey: 'year', yAxisKey: 'length' },
       backgroundColor: function (context) {
-        return isLastIndex(context.dataIndex)
+        return isLastIndex(context.dataIndex, completedMilesPerYear)
           ? COLORS.PURPLE_DARK
           : COLORS.PURPLE_LIGHT;
       },
@@ -81,7 +60,7 @@ function MilesCompletedSingleBarChart() {
   ];
 
   const data = {
-    labels: sumData.map((entry) => entry.year.toString()),
+    labels: completedMilesPerYear.map((entry) => entry.year.toString()),
     datasets: datasets,
   };
 
@@ -128,13 +107,15 @@ function MilesCompletedSingleBarChart() {
         align: 'end',
         anchor: 'end',
         color: function (context) {
-          return isLastIndex(context.dataIndex)
+          return isLastIndex(context.dataIndex, completedMilesPerYear)
             ? COLORS.BLACK
             : COLORS.GRAY_DARK;
         },
         font: function (context) {
           return {
-            size: isLastIndex(context.dataIndex) ? 16 : 12,
+            size: isLastIndex(context.dataIndex, completedMilesPerYear)
+              ? 16
+              : 12,
             weight: 'bold',
           };
         },

@@ -1,8 +1,14 @@
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
 
+import type { RawProjectSum } from '../../../@types/rawProject';
+
 const HARDCODE_MILES_COMPLETED = 7.8;
 
-function MilesCompletedSingleCity() {
+function MilesCompletedSingleCity({
+  completedMilesPerYear,
+}: {
+  completedMilesPerYear: RawProjectSum[];
+}) {
   return (
     <section>
       <div className="mb-6">
@@ -10,7 +16,9 @@ function MilesCompletedSingleCity() {
       </div>
 
       <div className="h-full">
-        <MilesCompletedSingleBarChart />
+        <MilesCompletedSingleBarChart
+          completedMilesPerYear={completedMilesPerYear}
+        />
       </div>
 
       <div className="bg-gray-blue-light p-4 rounded-lg mt-4">
