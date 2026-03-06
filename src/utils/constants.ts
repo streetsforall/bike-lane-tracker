@@ -1,9 +1,6 @@
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import { getPropertyFromCss, convertRemToPixels } from './styling';
 
-/* App Config */
-const DEFAULT_CITY = 'San Francisco';
-
 /* Chart Config */
 const LINE_HEIGHT = 1;
 
@@ -44,7 +41,6 @@ const MAX_BOUNDS: LngLatBoundsLike = [
 ];
 
 export {
-  DEFAULT_CITY,
   LINE_HEIGHT,
   SCALE_MAX_MILES,
   FONT,
