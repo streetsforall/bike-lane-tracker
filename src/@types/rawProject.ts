@@ -6,30 +6,32 @@ export interface RawProject extends GeoJSON.Feature {
   properties: RawProjectProperties;
 }
 
-export interface RawProjectProperties {
-  // TODO:
-  // -- add status field
-  // -- clean up types and columns
-  // -- longterm: city
-  id: number;
-  ':id': string; // should be unique id
-  cnn: string; // should be number
-  ':updated_at': string; // should be Date
-  objectid: string; // should be number
-  streetname: string;
-  from_st: string;
-  to_st: string;
-  aaa_t: string; // bike lane class
-  facility_t: string; // bike lane type (not for safe st)
-  install_yr: number;
-  install_mo: number;
-  update_yr: number;
-  update_mo: number;
-  completion_year: number; // source of truth for project completion
-  length: number; // in miles
-}
+export const Status = {
+  complete: 'Completed',
+  construction: 'Under Construction',
+  planning: 'In Planning',
+  stalled: 'Stalled',
+} as const;
+export type Status = keyof typeof Status;
 
+export interface RawProjectProperties {
+  id: number;
+  cnn: string; // TODO: to number?
+  objectid: string; // TODO: to number?
+  streetname: string;
+  from_street: string;
+  to_street: string;
+  aaa_t: string; // bike lane class
+  install_year: number;
+  install_month: number;
+  update_year: number;
+  update_month: number;
+  completion_year: number;
+  status: Status;
+  length_miles: number;
+  source: string;
+}
 export interface RawProjectSum {
   year: number;
-  length: number;
+  length_miles: number;
 }

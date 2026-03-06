@@ -18,7 +18,7 @@ function getCompletedProjectsSumByYear() {
   const completedProjectsGroupedByYear = completedProjects.features.reduce(
     (acc: Record<number, number>, project) => {
       const year = project.properties.completion_year;
-      const length = project.properties.length;
+      const length = project.properties.length_miles;
 
       if (!acc[year]) {
         acc[year] = 0;
@@ -33,9 +33,9 @@ function getCompletedProjectsSumByYear() {
   const sumByYearData: RawProjectSum[] = Object.entries(
     completedProjectsGroupedByYear,
   )
-    .map(([year, length]) => ({
+    .map(([year, length_miles]) => ({
       year: parseInt(year),
-      length,
+      length_miles,
     }))
     .sort((a, b) => a.year - b.year);
 
@@ -55,11 +55,9 @@ function App() {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
       stat: latestYearData
-        ? `${latestYearData['length'].toFixed(1)} miles`
+        ? `${latestYearData.length_miles.toFixed(1)} miles`
         : 'N/A', // TODO: tooltip for last updated at
-      subtitle: latestYearData
-        ? `completed in ${latestYearData['year']}`
-        : 'N/A',
+      subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
       icon: bikerIcon,
       content: <ProtectedBikeLanesTab completedMilesPerYear={sumByYearData} />,
     },

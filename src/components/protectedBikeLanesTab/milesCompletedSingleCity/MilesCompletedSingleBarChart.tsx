@@ -48,7 +48,7 @@ function MilesCompletedSingleBarChart({
     {
       label: 'Miles',
       data: completedMilesPerYear,
-      parsing: { xAxisKey: 'year', yAxisKey: 'length' },
+      parsing: { xAxisKey: 'year', yAxisKey: 'length_miles' },
       backgroundColor: function (context) {
         return isLastIndex(context.dataIndex, completedMilesPerYear)
           ? COLORS.PURPLE_DARK
@@ -120,7 +120,7 @@ function MilesCompletedSingleBarChart({
           };
         },
         formatter: function (value) {
-          return value['length'].toFixed(1) + ' mi';
+          return value.length_miles.toFixed(1) + ' mi';
         },
       },
       legend: {
