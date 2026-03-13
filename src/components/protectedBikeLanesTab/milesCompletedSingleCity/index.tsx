@@ -1,9 +1,8 @@
+import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-
 import type { RawProjectSum } from '../../../@types/rawProject';
 
-// TODO: can we include reliable monthly calculations given the data we have?
-// If not, do we feel comfortable displaying prorated miles?
+// TODO: Currently Displaying prorated miles because completion month data currently unreliable
 function getPrevYearProratedMiles(milesCompletedPerYear: RawProjectSum[]) {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
@@ -39,12 +38,11 @@ function MilesCompletedSingleCity({
       </div>
 
       {proratedMiles !== null && (
-        <div className="bg-gray-blue-light p-4 rounded-lg mt-4">
+        <div className="flex items-center bg-gray-blue-light p-4 rounded-lg mt-4">
+          <Icon icon="material-symbols:info-outline" className="text-xl mr-1" />
           <span>
-            {/* TODO: Select Icon library. Using HTML info code as placeholder */}
-            <span className="text-xl mr-1">&#9432;</span> At this time last
-            year, {proratedMiles.toFixed(1)} miles of protected bike lanes had
-            been completed.
+            At this time last year, {proratedMiles.toFixed(1)} miles of
+            protected bike lanes had been completed.
           </span>
         </div>
       )}
