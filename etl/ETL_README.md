@@ -4,24 +4,24 @@ This document details the current state and process for the extraction, transfor
 
 ## Extract (Sources & Schemas)
 
-### MTA Bike Network Linear Features
+### Source 1: MTA Bike Network Linear Features
 
-###### Description
+##### Description
 
-This dataset contains the completed bike network segments of the San Francisco Municipal Transportation Agency (MTA). Includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - MTA Bike Network Linear Features Page](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data)
+This dataset contains the completed bike network segments of the San Francisco Municipal Transportation Agency (MTA). Includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - MTA Bike Network Linear Features Page](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data).
 
-**NOTE** All schema descriptions and data processing details listed are taken from the Open Data Portal as of March 2026
+**Note:** All schema descriptions and data processing details listed in this section are taken from the Open Data Portal as of March 2026.
 
-###### Additional Details
+##### Additional Details
 
 - **Row Unit:** Intersection or street segment
 - **Geographic Unit:** Latitude/Longitude
 - **Publishing Frequency:** "Weekly"
 - **Data change frequency:** "Quarterly"
 
-**NOTE** As of March 2026, data and metadata last updated at 2/14/2026.
+**Note:** As of March 2026, data and metadata last updated at 2/14/2026.
 
-###### Schema
+##### Schema
 
 | Column Name    | Description                                                                                                                            | Data Type          |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
@@ -60,24 +60,24 @@ This dataset contains the completed bike network segments of the San Francisco M
 | surface_tr     | Additional surface treatments                                                                                                          | Text               |
 | barrier        | Identifies the barrier type for separated bikeways (CONCRETE, PARKING, SAFE HIT POSTS)                                                 | Text               |
 
-### Slow Streets
+### Source 2: Slow Streets
 
-###### Description
+##### Description
 
-This dataset contains the Slow Street installation segments of the San Francisco Municipal Transportation Agency (MTA). Includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - Slow Streets Page](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data)
+This dataset contains the Slow Street installation segments of the San Francisco Municipal Transportation Agency (MTA). Includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - Slow Streets Page](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data).
 
-**NOTE** All schema descriptions and data processing details listed are taken from the Open Data Portal as of March 2026
+**Note:** All schema descriptions and data processing details listed in this section are taken from the Open Data Portal as of March 2026.
 
-###### Additional Details
+##### Additional Details
 
 - **Row Unit:** Intersection or street segment
 - **Geographic Unit:** Latitude/Longitude
 - **Publishing Frequency:** "Weekly"
 - **Data change frequency:** "As needed"
 
-**NOTE** As of March 2026, data last updated at 1/18/2024 and metadata last updated 5/23/2025.
+**Note:** As of March 2026, data last updated at 1/18/2024 and metadata last updated 5/23/2025.
 
-###### Schema
+##### Schema
 
 | Column Name         | Description                                                                                                                                                                                                          | Data Type          |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
