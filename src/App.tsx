@@ -56,7 +56,7 @@ function App() {
       title: 'Protected Bike Lanes',
       stat: latestYearData
         ? `${latestYearData.length_miles.toFixed(1)} miles`
-        : 'N/A', // TODO: tooltip for last updated at
+        : 'N/A',
       subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
       icon: bikerIcon,
       content: <ProtectedBikeLanesTab completedMilesPerYear={sumByYearData} />,
