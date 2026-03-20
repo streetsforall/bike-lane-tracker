@@ -254,3 +254,11 @@ This file takes the previous step's output and performs the following:
 ## Load
 
 The current load process is simple. The output `.geojson` file from the Transform is currently being statically loaded into the `bike-lane-tracker` project.
+
+## What Next
+
+1. Establish a single project with repeatable processes for extracting and transforming the data from our sources.
+   - Address and document general data quality issues.
+2. Determine where to find the additional data to complete the feautres listed on the Figma (i.e. in progress or planned bike lane projects).
+3. Determine loading requirements (e.g. API?).
+4. How does [Los Angeles data](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/explore?location=34.024420%2C-118.290016%2C15) factor into this?
