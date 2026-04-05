@@ -15,10 +15,9 @@ export const Status = {
 export type Status = keyof typeof Status;
 
 export interface RawProjectProperties {
-  id: number;
-  cnn: string; // TODO: to number?
-  objectid: string; // TODO: to number?
-  streetname: string;
+  source_id: string;
+  cnn: number;
+  street_name: string;
   from_street: string;
   to_street: string;
   aaa_t: string; // bike lane class
@@ -30,6 +29,8 @@ export interface RawProjectProperties {
   status: Status;
   length_miles: number;
   source: string;
+  data_as_of: string;
+  data_loaded_at: string;
 }
 export interface RawProjectSum {
   year: number;
