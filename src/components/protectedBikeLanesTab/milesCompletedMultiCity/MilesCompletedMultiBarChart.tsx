@@ -16,11 +16,11 @@ import {
   FONT,
   LINE_HEIGHT,
   SCALE_MAX_MILES,
-} from '../../utils/constants';
+} from '../../../utils/constants';
 
 // data
-import { milesCompletedDummyData } from '../../data/milesCompleted';
-import type { MilesCompleted } from '../../@types/milesCompleted';
+import { milesCompletedDummyData } from '../../../data/milesCompleted';
+import type { MilesCompleted } from '../../../@types/milesCompleted';
 
 // chart config constants
 const CHART_MIN_YEAR = 2023;
@@ -143,7 +143,7 @@ const options: ChartOptions<'bar'> = {
   },
 };
 
-export default function MilesCompletedMultiBarChart() {
+function MilesCompletedMultiBarChart() {
   return (
     <div>
       {/* custom legend to match specs. Chart.js has limited padding options for legendItems */}
@@ -165,3 +165,5 @@ export default function MilesCompletedMultiBarChart() {
     </div>
   );
 }
+
+export default MilesCompletedMultiBarChart;

@@ -1,13 +1,17 @@
-import MilesCompletedSingleCity from './MilesCompletedSingleCity';
-import MilesCompletedMultiCity from './MilesCompletedMultiCity';
+import MilesCompletedSingleCity from './milesCompletedSingleCity';
+import MilesCompletedMultiCity from './milesCompletedMultiCity';
 import ProjectToggle from './ProjectToggle';
 
-const DEFAULT_CITY = 'San Francisco';
+import type { RawProjectSum } from '../../@types/rawProject';
 
-function ProtectedBikeLanesTab() {
+function ProtectedBikeLanesTab({
+  completedMilesPerYear,
+}: {
+  completedMilesPerYear: RawProjectSum[];
+}) {
   return (
     <div className="flex flex-col gap-20">
-      <MilesCompletedSingleCity city={DEFAULT_CITY} />
+      <MilesCompletedSingleCity completedMilesPerYear={completedMilesPerYear} />
 
       <MilesCompletedMultiCity />
 

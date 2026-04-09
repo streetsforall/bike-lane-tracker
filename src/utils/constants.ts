@@ -1,6 +1,7 @@
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import { getPropertyFromCss, convertRemToPixels } from './styling';
 
+/* Chart Config */
 const LINE_HEIGHT = 1;
 
 const SCALE_MAX_MILES = 15;

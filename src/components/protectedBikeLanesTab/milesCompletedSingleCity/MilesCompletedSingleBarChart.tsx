@@ -16,14 +16,9 @@ import {
   FONT,
   LINE_HEIGHT,
   SCALE_MAX_MILES,
-} from '../../utils/constants';
+} from '../../../utils/constants';
 
-// data
-import { milesCompletedDummyData } from '../../data/milesCompleted';
-import type { MilesCompleted } from '../../@types/milesCompleted';
-
-// props
-import type { SingleCityConfig } from '../../@types/cityConfig';
+import type { RawProjectSum } from '../../../@types/rawProject';
 
 ChartJS.register(
   CategoryScale,
@@ -40,23 +35,22 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-export default function MilesCompletedSingleBarChart({
-  city,
-}: SingleCityConfig) {
-  const sortedAndFilteredData = milesCompletedDummyData
-    .filter((entry) => entry.city === city)
-    .sort((a, b) => a.year - b.year);
+function isLastIndex(index: number, array: RawProjectSum[]) {
+  return index === array.length - 1;
+}
 
-  const isLastIndex = (index: number) =>
-    index === sortedAndFilteredData.length - 1;
-
-  const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
+function MilesCompletedSingleBarChart({
+  completedMilesPerYear,
+}: {
+  completedMilesPerYear: RawProjectSum[];
+}) {
+  const datasets: ChartDataset<'bar', RawProjectSum[]>[] = [
     {
       label: 'Miles',
-      data: sortedAndFilteredData,
-      parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
+      data: completedMilesPerYear,
+      parsing: { xAxisKey: 'year', yAxisKey: 'length_miles' },
       backgroundColor: function (context) {
-        return isLastIndex(context.dataIndex)
+        return isLastIndex(context.dataIndex, completedMilesPerYear)
           ? COLORS.PURPLE_DARK
           : COLORS.PURPLE_LIGHT;
       },
@@ -66,7 +60,7 @@ export default function MilesCompletedSingleBarChart({
   ];
 
   const data = {
-    labels: sortedAndFilteredData.map((entry) => entry.year.toString()),
+    labels: completedMilesPerYear.map((entry) => entry.year.toString()),
     datasets: datasets,
   };
 
@@ -113,18 +107,20 @@ export default function MilesCompletedSingleBarChart({
         align: 'end',
         anchor: 'end',
         color: function (context) {
-          return isLastIndex(context.dataIndex)
+          return isLastIndex(context.dataIndex, completedMilesPerYear)
             ? COLORS.BLACK
             : COLORS.GRAY_DARK;
         },
         font: function (context) {
           return {
-            size: isLastIndex(context.dataIndex) ? 16 : 12,
+            size: isLastIndex(context.dataIndex, completedMilesPerYear)
+              ? 16
+              : 12,
             weight: 'bold',
           };
         },
         formatter: function (value) {
-          return value.miles + ' mi';
+          return value.length_miles.toFixed(1) + ' mi';
         },
       },
       legend: {
@@ -146,3 +142,5 @@ export default function MilesCompletedSingleBarChart({
     </div>
   );
 }
+
+export default MilesCompletedSingleBarChart;

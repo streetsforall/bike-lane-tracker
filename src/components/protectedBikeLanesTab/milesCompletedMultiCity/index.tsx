@@ -1,6 +1,6 @@
 import MilesCompletedMultiBarChart from './MilesCompletedMultiBarChart';
 
-export default function MilesCompletedMultiCity() {
+function MilesCompletedMultiCity() {
   return (
     <section>
       <div className="mb-6">
@@ -13,3 +13,5 @@ export default function MilesCompletedMultiCity() {
     </section>
   );
 }
+
+export default MilesCompletedMultiCity;

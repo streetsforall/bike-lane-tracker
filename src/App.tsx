@@ -9,18 +9,60 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
+import completedProjectsGeoFiltered from './data/completedProjectsGeoFiltered.json'; // TODO: do we want to declare geojson
+import type { RawProjects, RawProjectSum } from './@types/rawProject';
+
+function getCompletedProjectsSumByYear() {
+  const completedProjects = completedProjectsGeoFiltered as RawProjects;
+
+  const completedProjectsGroupedByYear = completedProjects.features.reduce(
+    (acc: Record<number, number>, project) => {
+      const year = project.properties.completion_year;
+      const length = project.properties.length_miles;
+
+      if (!acc[year]) {
+        acc[year] = 0;
+      }
+      acc[year] += length;
+
+      return acc;
+    },
+    {},
+  );
+
+  const sumByYearData: RawProjectSum[] = Object.entries(
+    completedProjectsGroupedByYear,
+  )
+    .map(([year, length_miles]) => ({
+      year: parseInt(year),
+      length_miles,
+    }))
+    .sort((a, b) => a.year - b.year);
+
+  return sumByYearData;
+}
+
 function App() {
-  // TODO: Insert actual data
+  // bike-lanes tab header data calculations
+  const sumByYearData = getCompletedProjectsSumByYear();
+  let latestYearData = null;
+  if (sumByYearData.length > 0) {
+    latestYearData = sumByYearData[sumByYearData.length - 1];
+  }
+
   const tabs = [
     {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
-      stat: '4.3 mi',
-      subtitle: 'completed in 2025',
+      stat: latestYearData
+        ? `${latestYearData.length_miles.toFixed(1)} miles`
+        : 'N/A',
+      subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
       icon: bikerIcon,
-      content: <ProtectedBikeLanesTab />,
+      content: <ProtectedBikeLanesTab completedMilesPerYear={sumByYearData} />,
     },
     {
+      // TODO: Insert actual data
       id: 'bike-network',
       title: 'Bike Network Coverage',
       stat: '27%',
