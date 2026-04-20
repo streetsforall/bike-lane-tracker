@@ -1,5 +1,5 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
-import ProjecTableCurrentYear from './ProjectTableCurrentYear';
+import ProjectTableCurrentYear from './ProjectTableCurrentYear';
 import { Status, type RawProjects } from '../../../@types/rawProject';
 import projectData from '../../../data/completedProjectsGeoFiltered.json';
 
@@ -19,7 +19,7 @@ function CurrentYearProjects() {
   return (
     <div className="flex flex-col gap-12">
       <ProjectMapCurrentYear projects={projects} />
-      <ProjecTableCurrentYear projects={projects} />
+      <ProjectTableCurrentYear projects={projects} />
     </div>
   );
 }

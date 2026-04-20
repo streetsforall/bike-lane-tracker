@@ -2,6 +2,44 @@ import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { TableColumn, TableRow } from '../@types/table';
 
+function sortRows(
+  rows: TableRow[],
+  field: string,
+  order: 'asc' | 'desc',
+): TableRow[] {
+  return [...rows].sort((a, b) => {
+    const aKey = a[field].sortValue || a[field].content;
+    const bKey = b[field].sortValue || b[field].content;
+
+    if (
+      (aKey === null && bKey === null) ||
+      (aKey === undefined && bKey === undefined)
+    ) {
+      return 0;
+    }
+    if (aKey === null || aKey === undefined) {
+      return 1;
+    }
+    if (bKey === null || bKey === undefined) {
+      return -1;
+    }
+
+    // If numbers or dates, use simple sort
+    if (
+      (typeof aKey === 'number' && typeof bKey === 'number') ||
+      (aKey instanceof Date && bKey instanceof Date)
+    ) {
+      return (Number(aKey) - Number(bKey)) * (order === 'asc' ? 1 : -1);
+    }
+
+    // Else use compare to ignore capitalization
+    return (
+      aKey.toString().localeCompare(bKey.toString(), 'en') *
+      (order === 'asc' ? 1 : -1)
+    );
+  });
+}
+
 /**
  * A pre-styled table with sorting
  * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
@@ -18,7 +56,11 @@ function Table({
   defaultSortField?: string;
   defaultSortOrder?: 'asc' | 'desc';
 }) {
-  const [tableData, setTableData] = useState(data);
+  const [tableData, setTableData] = useState(() =>
+    defaultSortField
+      ? sortRows(data, defaultSortField, defaultSortOrder)
+      : data,
+  );
   const [sortField, setSortField] = useState(defaultSortField);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(defaultSortOrder);
 
@@ -26,40 +68,7 @@ function Table({
     // If already sorted field, reverse order; otherwise default to asc
     const order = field === sortField && sortOrder === 'asc' ? 'desc' : 'asc';
 
-    const sorted = [...tableData].sort((a, b) => {
-      // Look for sortValue; fall back to content
-      const aKey = a[field].sortValue || a[field].content;
-      const bKey = b[field].sortValue || b[field].content;
-
-      if (aKey === null || aKey === undefined) {
-        return 1;
-      }
-
-      if (bKey === null || bKey === undefined) {
-        return -1;
-      }
-
-      if (
-        (aKey === null && bKey === null) ||
-        (aKey === undefined && bKey === undefined)
-      ) {
-        return 0;
-      }
-
-      // If numbers or dates, use simple sort
-      if (
-        (typeof aKey === 'number' && typeof bKey === 'number') ||
-        (aKey instanceof Date && bKey instanceof Date)
-      ) {
-        return (Number(aKey) - Number(bKey)) * (order === 'asc' ? 1 : -1);
-      }
-
-      // Else use compare to ignore capitalization
-      return (
-        aKey.toString().localeCompare(bKey.toString(), 'en') *
-        (order === 'asc' ? 1 : -1)
-      );
-    });
+    const sorted = sortRows(tableData, field, order);
 
     setTableData(sorted);
     setSortField(field);
