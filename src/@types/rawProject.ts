@@ -1,3 +1,5 @@
+import { type TableColumn } from './table';
+
 export interface RawProjects extends GeoJSON.FeatureCollection {
   features: RawProject[];
 }
@@ -35,4 +37,17 @@ export interface RawProjectProperties {
 export interface RawProjectSum {
   year: number;
   length_miles: number;
+}
+
+export interface PopupInfo {
+  longitude: number;
+  latitude: number;
+  name: string;
+  status: Status;
+  miles: number;
+  updateDate: string;
+}
+export interface ProjectTableColumn extends TableColumn {
+  id: keyof RawProjectProperties | string;
+  label: string;
 }

@@ -18,9 +18,8 @@ import {
   INIT_ZOOM,
   MAX_BOUNDS,
 } from '../../utils/constants';
-import { formatDate } from '../../utils/formatting';
 import type { Legend, LegendItem } from '../../@types/map';
-import { Status, type PopupInfo } from '../../@types/project';
+import { Status, type PopupInfo } from '../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config
@@ -131,14 +130,31 @@ function ProjectMap({
 
       // Set popup if different feature (otherwise keep current position)
       if (hoveredId !== event.features[0].id) {
+        // label creation logic
+        const updateYear = event.features[0].properties.update_year;
+        const updateMonth = event.features[0].properties.update_month;
+        const installYear = event.features[0].properties.install_year;
+        const installMonth = event.features[0].properties.install_month;
+        const completedYear = event.features[0].properties.completion_year;
+        const completedMonth =
+          updateYear > installYear ? updateMonth : installMonth;
+
+        let dateString = '';
+        if (completedMonth && completedYear) {
+          dateString = `${completedMonth}/${completedYear}`;
+        } else if (completedYear) {
+          dateString = `${completedYear}`;
+        } else {
+          dateString = 'N/A';
+        }
+
         setPopupInfo({
           longitude: event.lngLat.lng,
           latitude: event.lngLat.lat,
-          name: event.features[0].properties.name,
+          name: event.features[0].properties.street_name,
           status: event.features[0].properties.status,
-          miles: event.features[0].properties.miles,
-          startDate: event.features[0].properties.start,
-          endDate: event.features[0].properties.end,
+          miles: event.features[0].properties.length_miles,
+          updateDate: dateString, // TODO: better way to do this
         });
       }
 
@@ -214,18 +230,9 @@ function ProjectMap({
             </span>
 
             <ul>
-              <li>Mileage: {popupInfo.miles} mi</li>
+              <li>Mileage: {popupInfo.miles.toFixed(2)} mi</li>
               <li>Status: {Status[popupInfo.status]}</li>
-              <li>
-                Start Date:{' '}
-                {popupInfo.startDate && formatDate(popupInfo.startDate)}
-              </li>
-              {popupInfo.endDate && (
-                <li>
-                  Completion Date:{' '}
-                  {popupInfo.endDate && formatDate(popupInfo.endDate)}
-                </li>
-              )}
+              <li>Updated At: {popupInfo.updateDate}</li>
             </ul>
           </Popup>
         )}

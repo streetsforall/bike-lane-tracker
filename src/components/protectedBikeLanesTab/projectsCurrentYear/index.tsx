@@ -1,19 +1,19 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjecTableCurrentYear from './ProjectTableCurrentYear';
-import type { Projects } from '../../../@types/project';
-import projectData from '../../../data/projectsGeo.json';
+import { Status, type RawProjects } from '../../../@types/rawProject';
+import projectData from '../../../data/completedProjectsGeoFiltered.json';
 
 // Config
 const CURRENT_YEAR = 2025;
 
 function CurrentYearProjects() {
   // Filter for projects still in progress or completed in current year
-  const projects = (projectData as Projects).features.filter((feature) => {
+  const projects = (projectData as RawProjects).features.filter((feature) => {
     const status = feature.properties?.status;
-    const endDate = feature.properties.end && new Date(feature.properties.end);
-    const endYear = endDate && endDate.getFullYear();
+    const completionYear = feature.properties?.completion_year;
+    const statusLabel = status ? Status[status as Status] : undefined;
 
-    return status !== 'complete' || endYear === CURRENT_YEAR;
+    return statusLabel !== Status.complete || completionYear === CURRENT_YEAR;
   });
 
   return (
