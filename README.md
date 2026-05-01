@@ -1,6 +1,6 @@
 # Project Notes
 
-- Bikeway segment data is currently being grouped by street name.
+- Bikeway segment data is currently being grouped by a multi-key of (`street_name`, `completion_year`, and `status`).
 
 ## React + TypeScript + Vite
 

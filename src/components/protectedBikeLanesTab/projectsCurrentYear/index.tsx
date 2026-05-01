@@ -58,25 +58,26 @@ function mergeLineGeometries(
 
 /**
  * This function takes an array of projects with features and geometries, and merges projects that
- * have the same 'street_name' property. Geometries are combined into a single MultiLineString, and lane miles
- * are summed. All other properties are from the first project encountered for that street name.
+ * have the same 'street_name', 'completion_year', and 'status' properties. Geometries are combined into a single MultiLineString, and lane miles
+ * are summed. All other properties are from the first project encountered for that combination.
  *
- * This is a simple union by street name and may need more complex logic in the future.
- *
- * @param projects {RawProject[]} An array of raw project objects to be merged by street name
- * @returns {RawProject[]} An array of merged projects by street name
+ * @param projects {RawProject[]} An array of raw project objects to be merged by street name, completion year, and status
+ * @returns {RawProject[]} An array of merged projects by street name, completion year, and status
  */
 function unionProjectsByStreet(projects: RawProject[]): RawProject[] {
   const projectsByStreet = new Map<string, RawProject>();
 
   projects.forEach((project) => {
     const streetName = project.properties.street_name;
-    const existingProject = projectsByStreet.get(streetName);
+    const completionYear = project.properties.completion_year;
+    const status = project.properties.status;
+    const groupKey = `${streetName}|${completionYear}|${status}`;
+    const existingProject = projectsByStreet.get(groupKey);
 
     if (!existingProject) {
-      projectsByStreet.set(streetName, project);
+      projectsByStreet.set(groupKey, project);
     } else {
-      projectsByStreet.set(streetName, {
+      projectsByStreet.set(groupKey, {
         type: existingProject.type,
         geometry: mergeLineGeometries(
           existingProject.geometry,
@@ -105,7 +106,6 @@ function CurrentYearProjects({ projects }: { projects: RawProjects }) {
     return statusLabel !== STATUS.complete || completionYear === CURRENT_YEAR;
   });
 
-  // TODO: this is a simple union by street name - will need consider more complex logic in the future
   const unionedProjects = unionProjectsByStreet(projectsCurrentYear);
 
   return (
