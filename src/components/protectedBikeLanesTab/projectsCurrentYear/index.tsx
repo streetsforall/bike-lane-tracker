@@ -6,10 +6,9 @@ import {
   type RawProjects,
   type RawProject,
 } from '../../../@types/rawProject';
-import projectData from '../../../data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
 
 // Config
-const CURRENT_YEAR = 2025;
+const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
 
 function toMultiLineStringCoordinates(geometry: GeoJSON.Geometry) {
   if (geometry.type === 'LineString') {
@@ -48,35 +47,30 @@ function unionProjectsByStreet(projects: RawProject[]): RawProject[] {
     const existingProject = projectsByStreet.get(streetName);
 
     if (!existingProject) {
-      projectsByStreet.set(streetName, {
-        ...project,
-        properties: {
-          ...project.properties,
-        },
-      });
+      projectsByStreet.set(streetName, project);
     } else {
       projectsByStreet.set(streetName, {
-        ...existingProject,
+        type: existingProject.type,
+        geometry: mergeLineGeometries(
+          existingProject.geometry,
+          project.geometry,
+        ),
         properties: {
           ...existingProject.properties,
           lane_miles:
             existingProject.properties.lane_miles +
             project.properties.lane_miles,
         },
-        geometry: mergeLineGeometries(
-          existingProject.geometry,
-          project.geometry,
-        ),
       });
     }
   });
 
-  return [...projectsByStreet.values()];
+  return Array.from(projectsByStreet.values());
 }
 
-function CurrentYearProjects() {
+function CurrentYearProjects({ projects }: { projects: RawProjects }) {
   // Filter for projects still in progress or completed in current year
-  const projects = (projectData as RawProjects).features.filter((feature) => {
+  const projectsCurrentYear = projects.features.filter((feature) => {
     const statusProp = feature.properties?.status;
     const completionYear = feature.properties?.completion_year;
     const statusLabel = statusProp ? STATUS[statusProp as Status] : undefined;
@@ -85,7 +79,7 @@ function CurrentYearProjects() {
   });
 
   // TODO: this is a simple union by street name - will need consider more complex logic
-  const unionedProjects = unionProjectsByStreet(projects);
+  const unionedProjects = unionProjectsByStreet(projectsCurrentYear);
 
   return (
     <div className="flex flex-col gap-12">

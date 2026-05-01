@@ -3,11 +3,11 @@ import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
 import type { RawProjectSum } from '../../../@types/rawProject';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
-function getPrevYearProratedMiles(milesCompletedPerYear: RawProjectSum[]) {
+function getPrevYearProratedMiles(milesByYear: RawProjectSum[]) {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
 
-  const prevYearData = milesCompletedPerYear.find(
+  const prevYearData = milesByYear.find(
     (data) => data.year === currentYear - 1,
   );
 
@@ -19,11 +19,11 @@ function getPrevYearProratedMiles(milesCompletedPerYear: RawProjectSum[]) {
 }
 
 function MilesCompletedSingleCity({
-  completedMilesPerYear,
+  completedMilesByYear,
 }: {
-  completedMilesPerYear: RawProjectSum[];
+  completedMilesByYear: RawProjectSum[];
 }) {
-  const proratedMiles = getPrevYearProratedMiles(completedMilesPerYear);
+  const proratedMiles = getPrevYearProratedMiles(completedMilesByYear);
 
   return (
     <section>
@@ -33,7 +33,7 @@ function MilesCompletedSingleCity({
 
       <div className="h-full">
         <MilesCompletedSingleBarChart
-          completedMilesPerYear={completedMilesPerYear}
+          completedMilesByYear={completedMilesByYear}
         />
       </div>
 

@@ -1,13 +1,14 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
+import type { RawProjects } from '../../@types/rawProject';
 
-function ProjectToggle() {
+function ProjectToggle({ projects }: { projects: RawProjects }) {
   const toggles = [
     {
       id: '2025',
       title: '2025 Projects',
-      content: <ProjectsCurrentYear />,
+      content: <ProjectsCurrentYear projects={projects} />,
     },
     {
       id: 'all-time',

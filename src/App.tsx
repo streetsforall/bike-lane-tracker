@@ -9,56 +9,49 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import completedProtectedAllTime from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json'; // TODO: do we want to declare geojson
-import type { RawProjects, RawProjectSum } from './@types/rawProject';
+import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json'; // TODO: do we want to declare geojson
+import {
+  STATUS,
+  type RawProjects,
+  type RawProjectSum,
+} from './@types/rawProject';
 
-function getCompletedProjectsSumByYear() {
-  const completedProjects = completedProtectedAllTime as RawProjects;
-
-  const recentProjects = completedProjects.features.filter((project) => {
-    const completionYear = project.properties.completion_year;
-    return (
-      completionYear !== null && completionYear >= new Date().getFullYear() - 4
-    );
-  });
-
-  const completedProjectsGroupedByYear = recentProjects.reduce(
+function getCompletedMilesByYear(
+  bikewaySegments: RawProjects,
+): RawProjectSum[] {
+  const sumByYear = bikewaySegments.features.reduce(
     (acc: Record<number, number>, project) => {
       const year = project.properties.completion_year;
       const miles = project.properties.lane_miles;
 
-      if (year === null) {
-        return acc;
+      // filter only include completed projects with a valid completion year
+      if (
+        year !== null &&
+        STATUS[project.properties.status] === STATUS.complete
+      ) {
+        acc[year] = (acc[year] || 0) + miles;
       }
-
-      if (!acc[year]) {
-        acc[year] = 0;
-      }
-      acc[year] += miles;
 
       return acc;
     },
     {},
   );
 
-  const sumByYearData: RawProjectSum[] = Object.entries(
-    completedProjectsGroupedByYear,
-  )
+  return Object.entries(sumByYear)
     .map(([year, lane_miles]) => ({
       year: parseInt(year),
       lane_miles,
     }))
     .sort((a, b) => a.year - b.year);
-
-  return sumByYearData;
 }
 
 function App() {
   // bike-lanes tab header data calculations
-  const sumByYearData = getCompletedProjectsSumByYear();
+  const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as RawProjects;
+  const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
   let latestYearData = null;
-  if (sumByYearData.length > 0) {
-    latestYearData = sumByYearData[sumByYearData.length - 1];
+  if (completedMilesByYear.length > 0) {
+    latestYearData = completedMilesByYear[completedMilesByYear.length - 1];
   }
 
   const tabs = [
@@ -70,7 +63,12 @@ function App() {
         : 'N/A',
       subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
       icon: bikerIcon,
-      content: <ProtectedBikeLanesTab completedMilesPerYear={sumByYearData} />,
+      content: (
+        <ProtectedBikeLanesTab
+          projects={bikewaySegmentData}
+          completedMilesByYear={completedMilesByYear}
+        />
+      ),
     },
     {
       // TODO: Insert actual data
