@@ -19,7 +19,7 @@ import {
   MAX_BOUNDS,
 } from '../../utils/constants';
 import type { Legend, LegendItem } from '../../@types/map';
-import { Status, type PopupInfo } from '../../@types/rawProject';
+import { STATUS, type PopupInfo } from '../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config
@@ -224,7 +224,7 @@ function ProjectMap({
 
             <ul>
               <li>Mileage: {popupInfo.miles.toFixed(2)} mi</li>
-              <li>Status: {Status[popupInfo.status]}</li>
+              <li>Status: {STATUS[popupInfo.status]}</li>
               <li>Updated At: {popupInfo.updateDate}</li>
             </ul>
           </Popup>

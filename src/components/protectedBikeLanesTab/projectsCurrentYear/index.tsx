@@ -1,7 +1,8 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjectTableCurrentYear from './ProjectTableCurrentYear';
 import {
-  Status,
+  STATUS,
+  type Status,
   type RawProjects,
   type RawProject,
 } from '../../../@types/rawProject';
@@ -76,11 +77,11 @@ function unionProjectsByStreet(projects: RawProject[]): RawProject[] {
 function CurrentYearProjects() {
   // Filter for projects still in progress or completed in current year
   const projects = (projectData as RawProjects).features.filter((feature) => {
-    const status = feature.properties?.status;
+    const statusProp = feature.properties?.status;
     const completionYear = feature.properties?.completion_year;
-    const statusLabel = status ? Status[status as Status] : undefined;
+    const statusLabel = statusProp ? STATUS[statusProp as Status] : undefined;
 
-    return statusLabel !== Status.complete || completionYear === CURRENT_YEAR;
+    return statusLabel !== STATUS.complete || completionYear === CURRENT_YEAR;
   });
 
   // TODO: this is a simple union by street name - will need consider more complex logic

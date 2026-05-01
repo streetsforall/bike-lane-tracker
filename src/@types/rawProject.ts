@@ -8,13 +8,13 @@ export interface RawProject extends GeoJSON.Feature {
   properties: RawProjectProperties;
 }
 
-export const Status = {
+export const STATUS = {
   complete: 'Completed',
   construction: 'Under Construction',
   planning: 'In Planning',
   stalled: 'Stalled',
 } as const;
-export type Status = keyof typeof Status;
+export type Status = keyof typeof STATUS;
 
 export interface RawProjectProperties {
   source_id: string;

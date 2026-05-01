@@ -1,5 +1,6 @@
 import {
-  Status,
+  STATUS,
+  type Status,
   type RawProject,
   type ProjectTableColumn,
 } from '../../../@types/rawProject';
@@ -55,7 +56,7 @@ function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
           <span
             className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
           >
-            {Status[status as Status]}
+            {STATUS[status as Status]}
           </span>
         ),
         sortValue: status,
