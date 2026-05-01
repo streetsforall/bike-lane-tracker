@@ -9,7 +9,7 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json'; // TODO: do we want to declare geojson
+import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
 import {
   STATUS,
   type RawProjects,
