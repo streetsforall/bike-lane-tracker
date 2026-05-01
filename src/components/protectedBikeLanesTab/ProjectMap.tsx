@@ -223,7 +223,7 @@ function ProjectMap({
             </span>
 
             <ul>
-              <li>Mileage: {popupInfo.miles.toFixed(2)} mi</li>
+              <li>Lane Mileage: {popupInfo.miles.toFixed(2)} mi</li>
               <li>Status: {STATUS[popupInfo.status]}</li>
               {/* if status is complete */}
               {STATUS[popupInfo.status] === STATUS.complete && (
