@@ -42,7 +42,7 @@ export interface PopupInfo {
   name: string;
   status: Status;
   miles: number;
-  updateDate: string;
+  completedLabel: string;
 }
 export interface ProjectTableColumn extends TableColumn {
   id: keyof RawProjectProperties | string;

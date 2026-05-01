@@ -132,13 +132,13 @@ function ProjectMap({
       if (hoveredId !== event.features[0].id) {
         const completedYear = event.features[0].properties?.completion_year;
         const completedMonth = event.features[0].properties?.completion_month;
-        let dateString = '';
+        let completedLabel = '';
         if (completedMonth && completedYear) {
-          dateString = `${completedMonth}/${completedYear}`;
+          completedLabel = `${completedMonth}/${completedYear}`;
         } else if (completedYear) {
-          dateString = `${completedYear}`;
+          completedLabel = `${completedYear}`;
         } else {
-          dateString = 'N/A';
+          completedLabel = 'N/A';
         }
 
         setPopupInfo({
@@ -147,7 +147,7 @@ function ProjectMap({
           name: event.features[0].properties?.street_name,
           status: event.features[0].properties?.status,
           miles: event.features[0].properties?.lane_miles,
-          updateDate: dateString,
+          completedLabel: completedLabel,
         });
       }
 
@@ -225,7 +225,10 @@ function ProjectMap({
             <ul>
               <li>Mileage: {popupInfo.miles.toFixed(2)} mi</li>
               <li>Status: {STATUS[popupInfo.status]}</li>
-              <li>Updated At: {popupInfo.updateDate}</li>
+              {/* if status is complete */}
+              {STATUS[popupInfo.status] === STATUS.complete && (
+                <li>Completed At: {popupInfo.completedLabel}</li>
+              )}
             </ul>
           </Popup>
         )}
