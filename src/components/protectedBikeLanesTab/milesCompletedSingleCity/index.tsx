@@ -15,7 +15,7 @@ function getPrevYearProratedMiles(milesCompletedPerYear: RawProjectSum[]) {
     return null;
   }
 
-  return (prevYearData.length_miles / 12) * currentMonth;
+  return (prevYearData.lane_miles / 12) * currentMonth;
 }
 
 function MilesCompletedSingleCity({

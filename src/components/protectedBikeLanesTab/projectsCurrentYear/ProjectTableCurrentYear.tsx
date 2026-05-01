@@ -27,7 +27,7 @@ function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
   ];
 
   const tableData = projects.map((feature) => {
-    const { status, street_name, length_miles, completion_year } =
+    const { status, street_name, lane_miles, completion_year } =
       feature.properties;
 
     let backgroundColorClass;
@@ -61,12 +61,12 @@ function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
         sortValue: status,
       },
       miles: {
-        content: `${length_miles.toFixed(2)} mi`,
-        sortValue: length_miles,
+        content: `${lane_miles.toFixed(2)} mi`,
+        sortValue: lane_miles,
       },
       completion_year: {
         content: completion_year ?? '-',
-        sortValue: completion_year,
+        sortValue: completion_year ?? '-',
       },
     };
   });

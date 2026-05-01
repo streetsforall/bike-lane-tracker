@@ -9,21 +9,32 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import completedProjectsGeoFiltered from './data/completedProjectsGeoFiltered.json'; // TODO: do we want to declare geojson
+import completedProtectedAllTime from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json'; // TODO: do we want to declare geojson
 import type { RawProjects, RawProjectSum } from './@types/rawProject';
 
 function getCompletedProjectsSumByYear() {
-  const completedProjects = completedProjectsGeoFiltered as RawProjects;
+  const completedProjects = completedProtectedAllTime as RawProjects;
 
-  const completedProjectsGroupedByYear = completedProjects.features.reduce(
+  const recentProjects = completedProjects.features.filter((project) => {
+    const completionYear = project.properties.completion_year;
+    return (
+      completionYear !== null && completionYear >= new Date().getFullYear() - 4
+    );
+  });
+
+  const completedProjectsGroupedByYear = recentProjects.reduce(
     (acc: Record<number, number>, project) => {
       const year = project.properties.completion_year;
-      const length = project.properties.length_miles;
+      const miles = project.properties.lane_miles;
+
+      if (year === null) {
+        return acc;
+      }
 
       if (!acc[year]) {
         acc[year] = 0;
       }
-      acc[year] += length;
+      acc[year] += miles;
 
       return acc;
     },
@@ -33,9 +44,9 @@ function getCompletedProjectsSumByYear() {
   const sumByYearData: RawProjectSum[] = Object.entries(
     completedProjectsGroupedByYear,
   )
-    .map(([year, length_miles]) => ({
+    .map(([year, lane_miles]) => ({
       year: parseInt(year),
-      length_miles,
+      lane_miles,
     }))
     .sort((a, b) => a.year - b.year);
 
@@ -55,7 +66,7 @@ function App() {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
       stat: latestYearData
-        ? `${latestYearData.length_miles.toFixed(1)} miles`
+        ? `${latestYearData.lane_miles.toFixed(1)} miles`
         : 'N/A',
       subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
       icon: bikerIcon,

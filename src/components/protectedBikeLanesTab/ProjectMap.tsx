@@ -130,14 +130,8 @@ function ProjectMap({
 
       // Set popup if different feature (otherwise keep current position)
       if (hoveredId !== event.features[0].id) {
-        // label creation logic
-        const properties = event.features[0].properties;
-        const completedYear = properties?.completion_year;
-        const completedMonth =
-          properties.update_year >= properties.install_year
-            ? properties.update_month
-            : properties.install_month;
-
+        const completedYear = event.features[0].properties?.completion_year;
+        const completedMonth = event.features[0].properties?.completion_month;
         let dateString = '';
         if (completedMonth && completedYear) {
           dateString = `${completedMonth}/${completedYear}`;
@@ -150,9 +144,9 @@ function ProjectMap({
         setPopupInfo({
           longitude: event.lngLat.lng,
           latitude: event.lngLat.lat,
-          name: properties.street_name,
-          status: properties.status,
-          miles: properties.length_miles,
+          name: event.features[0].properties?.street_name,
+          status: event.features[0].properties?.status,
+          miles: event.features[0].properties?.lane_miles,
           updateDate: dateString,
         });
       }

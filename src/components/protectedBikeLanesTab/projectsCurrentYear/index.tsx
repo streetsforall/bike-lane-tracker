@@ -5,7 +5,7 @@ import {
   type RawProjects,
   type RawProject,
 } from '../../../@types/rawProject';
-import projectData from '../../../data/completedProjectsGeoFiltered.json';
+import projectData from '../../../data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
 
 // Config
 const CURRENT_YEAR = 2025;
@@ -58,9 +58,9 @@ function unionProjectsByStreet(projects: RawProject[]): RawProject[] {
         ...existingProject,
         properties: {
           ...existingProject.properties,
-          length_miles:
-            existingProject.properties.length_miles +
-            project.properties.length_miles,
+          lane_miles:
+            existingProject.properties.lane_miles +
+            project.properties.lane_miles,
         },
         geometry: mergeLineGeometries(
           existingProject.geometry,

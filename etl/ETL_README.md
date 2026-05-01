@@ -1,6 +1,6 @@
-# Protected Bike Lane ETL
+# Protected Bike Lane ETL (San Francisco)
 
-This document details the source data and the current ETL processfor the data used in the `bike-lane-tracker` project.
+This document details the San Francisco source data and the current ETL process for the data used in the `bike-lane-tracker` project.
 
 ## Source Schemas
 
@@ -8,7 +8,7 @@ This document details the source data and the current ETL processfor the data us
 
 ##### Description
 
-This dataset contains the completed bike network segments of the San Francisco Municipal Transportation Agency (MTA). Includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - MTA Bike Network Linear Features Page](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data).
+This dataset contains the completed bike network segments of the San Francisco Municipal Transportation Agency (MTA). Data includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - MTA Bike Network Linear Features Page](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data).
 
 **Note:** All schema descriptions and data processing details listed in this section are taken from the Open Data Portal as of March 2026.
 
@@ -111,29 +111,28 @@ This dataset contains the Slow Street installation segments of the San Francisco
 
 ## Transform
 
-The current transformation process is described in the python workbook `completed_projects_geo_filtered.ipynb`. This workbook outputs a file filtered specifically for the Completed Miles bar chart in the `bike-lane-tracker`, but sets the schema and collection of rows that will be used throughout the app.
+The current transformation process is described in the python workbook `completed_protected_sf.ipynb`. This describes the transformations to the source file that will conform to the schema that will be used throughout the app.
 
 ##### Schema
 
-| Column Name     | Description                                                                                          | Transformation                                      | Data Type |
-| --------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------- |
-| source_id       | Unique segment identifier for the record from source file. Pair with `source` for unique identifiyer | rename `:id` field                                  | String    |
-| cnn             | City street network node/segment reference code                                                      |                                                     | Number    |
-| street_name     | Primary street name for the segment                                                                  | Rename `streetname` field                           | String    |
-| from_street     | Starting cross street                                                                                | `coalesce(b/from_st, s.f_st)`                       | String    |
-| to_street       | Ending cross street                                                                                  | `coalesce(b.to_st, s.t_st)`                         | String    |
-| aaa_t           | Bikeway classification (e.g. Class I, Class IV, Safe St)                                             | `coalesce(b.facility_t, ('SLOW STREET' if s) )`     | String    |
-| install_year    | Year the segment was installed (when available)                                                      | `coalesce(b.install_yr, year(s.install_date))`      | Number    |
-| install_month   | Month the segment was installed (when available)                                                     | `coalesce(b.install_mo, month(s.install_date))`     | Number    |
-| update_year     | Year the segment was updated (when available)                                                        | `coalesce(b.update_yr, NULL)`                       | Number    |
-| update_month    | Month the segment was updated (when available)                                                       | `coalesce(b.update_mo, NULL)`                       | Number    |
-| completion_year | Final/computed completion year of project                                                            | `max(update_year, install_year)`                    | Number    |
-| status          | Project status mapped to app status values (see `bike-lane-tracker/src/@types/projects`)             | b -> `'complete'`. s -> `'complete'` or `'planned'` | String    |
-| length_miles    | Segment length in miles                                                                              | `round_dec(length, 5)`                              | Number    |
-| geometry        | Spatial geometry for the segment                                                                     |                                                     | geometry  |
-| source          | Source system/category                                                                               | b -> `'Bike Network'` s -> `'Slow Street'`          | String    |
-| data_as_of      | Last time row was updated in source file                                                             |                                                     | DateTime  |
-| data_loaded_at  | Last time source file was updated                                                                    |                                                     | DateTime  |
+Below is a tabular description of the operations and resulting schema of this file. Let `b` represent `Bike Lane Network` as a source and `s` represent `Slow Streets` as a source.
+
+| Column Name       | Description                                                                                          | Transformation                                                                                                                                                | Data Type |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| source_id         | Unique segment identifier for the record from source file. Pair with `source` for unique identifiyer | rename `objectid` field                                                                                                                                       | String    |
+| street_name       | Primary street name for the segment                                                                  | Rename `streetname` field                                                                                                                                     | String    |
+| street_from       | Starting cross street                                                                                | `coalesce(b.from_st, s.f_st)`                                                                                                                                 | String    |
+| street_to         | Ending cross street                                                                                  | `coalesce(b.to_st, s.t_st)`                                                                                                                                   | String    |
+| project_name      | Name of project associated with street segment                                                       | NULL                                                                                                                                                          | String    |
+| bikeway_class     | Bikeway classification as numeral or Slow Street (I, IV, SLOW STREET)                                | translate `coalesce(b.facility_t, ('SLOW STREET' if s) )` to numeral (`CLASS IV' -> 'IV'`)                                                                    | String    |
+| completion_year   | Final/computed completion year of project                                                            | `max(coalesce(b.install_yr, year(s.install_date), coalesce(b.update_yr, NULL)))`                                                                              | Number    |
+| completion_month  | Month the segment was completed (when available)                                                     | `coalesce(b.update_mo, NULL) if coalesce(b.install_yr, year(s.install_date) > coalesce(b.update_yr, NULL) else coalesce(b.install_mo, month(s.install_date))` | Number    |
+| status            | Project status mapped to app status values (see `bike-lane-tracker/src/@types/projects`)             | `b` ->`'complete'`. `s` -> `'complete'` or `'planned'`                                                                                                        | String    |
+| lane_miles        | Segment length in lane miles (counts both directions of project when applicable)                     | `round_dec(length, 5)`                                                                                                                                        | Number    |
+| geometry          | Spatial geometry for the segment                                                                     |                                                                                                                                                               | geometry  |
+| city              | City data represents                                                                                 | `'San Francisco'`                                                                                                                                             | String    |
+| source            | Source system/category                                                                               | b -> `'Bike Network'` s -> `'Slow Street'`                                                                                                                    | String    |
+| source_updated_at | Last time source file was updated                                                                    | rename `data_loaded_at`                                                                                                                                       | DateTime  |
 
 ## Load
 
@@ -146,4 +145,3 @@ The current load process is simple. The output `.geojson` file from the Transfor
    - Direct API calls are supported for [Bike Network](https://data.sfgov.org/resource/ygmz-vaxd.json) and [Slow Street](https://data.sfgov.org/resource/hkz3-itiu.geojson) sources.
 2. Determine where to find the additional data to complete the feautres listed on the Figma (i.e. in progress or planned bike lane projects).
 3. Determine storage and loading requirements (e.g. Static files? DB? API?).
-4. How does [Los Angeles data](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/explore?location=34.024420%2C-118.290016%2C15) factor into this?

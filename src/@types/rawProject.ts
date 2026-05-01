@@ -18,25 +18,22 @@ export type Status = keyof typeof Status;
 
 export interface RawProjectProperties {
   source_id: string;
-  cnn: number;
   street_name: string;
-  from_street: string;
-  to_street: string;
-  aaa_t: string; // bike lane class
-  install_year: number;
-  install_month: number;
-  update_year: number;
-  update_month: number;
-  completion_year: number;
+  street_from: string | null;
+  street_to: string | null;
+  project_name: string | null;
+  bikeway_class: string;
+  completion_year: number | null;
+  completion_month: number | null;
   status: Status;
-  length_miles: number;
+  lane_miles: number;
+  city: string;
   source: string;
-  data_as_of: string;
-  data_loaded_at: string;
+  source_updated_at: string;
 }
 export interface RawProjectSum {
   year: number;
-  length_miles: number;
+  lane_miles: number;
 }
 
 export interface PopupInfo {
