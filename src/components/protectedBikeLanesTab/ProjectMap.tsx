@@ -147,7 +147,7 @@ function ProjectMap({
           name: event.features[0].properties?.street_name,
           status: event.features[0].properties?.status,
           miles: event.features[0].properties?.lane_miles,
-          completedLabel: completedLabel,
+          completedLabel,
         });
       }
 
@@ -227,7 +227,7 @@ function ProjectMap({
               <li>Status: {STATUS[popupInfo.status]}</li>
               {/* if status is complete */}
               {STATUS[popupInfo.status] === STATUS.complete && (
-                <li>Completed At: {popupInfo.completedLabel}</li>
+                <li>Completed: {popupInfo.completedLabel}</li>
               )}
             </ul>
           </Popup>
