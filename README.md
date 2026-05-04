@@ -1,4 +1,8 @@
-# React + TypeScript + Vite
+# Project Notes
+
+- Bikeway segment data is currently being grouped by a multi-key of (`street_name`, `completion_year`, and `status`).
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

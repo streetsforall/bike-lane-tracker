@@ -4,10 +4,10 @@ import type {
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
 import { COLORS } from '../../../utils/constants';
-import { type Project } from '../../../@types/project';
+import { type RawProject } from '../../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function ProjectMapCurrentYear({ projects }: { projects: Project[] }) {
+function ProjectMapCurrentYear({ projects }: { projects: RawProject[] }) {
   // Compile legend
   const statuses = [
     { borderColorClass: 'border-purple-dark', label: 'Completed Project' },

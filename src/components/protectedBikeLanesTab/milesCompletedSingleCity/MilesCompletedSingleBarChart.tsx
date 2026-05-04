@@ -40,17 +40,22 @@ function isLastIndex(index: number, array: RawProjectSum[]) {
 }
 
 function MilesCompletedSingleBarChart({
-  completedMilesPerYear,
+  completedMilesByYear,
 }: {
-  completedMilesPerYear: RawProjectSum[];
+  completedMilesByYear: RawProjectSum[];
 }) {
+  const cutoffYear = new Date().getFullYear() - 4;
+  const filteredMilesByYear = completedMilesByYear.filter(
+    (data) => data.year >= cutoffYear,
+  );
+
   const datasets: ChartDataset<'bar', RawProjectSum[]>[] = [
     {
       label: 'Miles',
-      data: completedMilesPerYear,
-      parsing: { xAxisKey: 'year', yAxisKey: 'length_miles' },
+      data: filteredMilesByYear,
+      parsing: { xAxisKey: 'year', yAxisKey: 'lane_miles' },
       backgroundColor: function (context) {
-        return isLastIndex(context.dataIndex, completedMilesPerYear)
+        return isLastIndex(context.dataIndex, filteredMilesByYear)
           ? COLORS.PURPLE_DARK
           : COLORS.PURPLE_LIGHT;
       },
@@ -60,7 +65,7 @@ function MilesCompletedSingleBarChart({
   ];
 
   const data = {
-    labels: completedMilesPerYear.map((entry) => entry.year.toString()),
+    labels: filteredMilesByYear.map((entry) => entry.year.toString()),
     datasets: datasets,
   };
 
@@ -107,20 +112,18 @@ function MilesCompletedSingleBarChart({
         align: 'end',
         anchor: 'end',
         color: function (context) {
-          return isLastIndex(context.dataIndex, completedMilesPerYear)
+          return isLastIndex(context.dataIndex, filteredMilesByYear)
             ? COLORS.BLACK
             : COLORS.GRAY_DARK;
         },
         font: function (context) {
           return {
-            size: isLastIndex(context.dataIndex, completedMilesPerYear)
-              ? 16
-              : 12,
+            size: isLastIndex(context.dataIndex, filteredMilesByYear) ? 16 : 12,
             weight: 'bold',
           };
         },
         formatter: function (value) {
-          return value.length_miles.toFixed(1) + ' mi';
+          return value.lane_miles.toFixed(1) + ' mi';
         },
       },
       legend: {

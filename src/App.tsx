@@ -9,45 +9,49 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import completedProjectsGeoFiltered from './data/completedProjectsGeoFiltered.json'; // TODO: do we want to declare geojson
-import type { RawProjects, RawProjectSum } from './@types/rawProject';
+import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
+import {
+  STATUS,
+  type RawProjects,
+  type RawProjectSum,
+} from './@types/rawProject';
 
-function getCompletedProjectsSumByYear() {
-  const completedProjects = completedProjectsGeoFiltered as RawProjects;
-
-  const completedProjectsGroupedByYear = completedProjects.features.reduce(
+function getCompletedMilesByYear(
+  bikewaySegments: RawProjects,
+): RawProjectSum[] {
+  const sumByYear = bikewaySegments.features.reduce(
     (acc: Record<number, number>, project) => {
       const year = project.properties.completion_year;
-      const length = project.properties.length_miles;
+      const miles = project.properties.lane_miles;
 
-      if (!acc[year]) {
-        acc[year] = 0;
+      // filter only include completed projects with a valid completion year
+      if (
+        year !== null &&
+        STATUS[project.properties.status] === STATUS.complete
+      ) {
+        acc[year] = (acc[year] || 0) + miles;
       }
-      acc[year] += length;
 
       return acc;
     },
     {},
   );
 
-  const sumByYearData: RawProjectSum[] = Object.entries(
-    completedProjectsGroupedByYear,
-  )
-    .map(([year, length_miles]) => ({
+  return Object.entries(sumByYear)
+    .map(([year, lane_miles]) => ({
       year: parseInt(year),
-      length_miles,
+      lane_miles,
     }))
     .sort((a, b) => a.year - b.year);
-
-  return sumByYearData;
 }
 
 function App() {
   // bike-lanes tab header data calculations
-  const sumByYearData = getCompletedProjectsSumByYear();
+  const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as RawProjects;
+  const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
   let latestYearData = null;
-  if (sumByYearData.length > 0) {
-    latestYearData = sumByYearData[sumByYearData.length - 1];
+  if (completedMilesByYear.length > 0) {
+    latestYearData = completedMilesByYear[completedMilesByYear.length - 1];
   }
 
   const tabs = [
@@ -55,11 +59,16 @@ function App() {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
       stat: latestYearData
-        ? `${latestYearData.length_miles.toFixed(1)} miles`
+        ? `${latestYearData.lane_miles.toFixed(1)} miles`
         : 'N/A',
       subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
       icon: bikerIcon,
-      content: <ProtectedBikeLanesTab completedMilesPerYear={sumByYearData} />,
+      content: (
+        <ProtectedBikeLanesTab
+          projects={bikewaySegmentData}
+          completedMilesByYear={completedMilesByYear}
+        />
+      ),
     },
     {
       // TODO: Insert actual data

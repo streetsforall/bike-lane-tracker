@@ -1,17 +1,17 @@
 import {
-  Status,
-  type Project,
+  STATUS,
+  type Status,
+  type RawProject,
   type ProjectTableColumn,
-} from '../../../@types/project';
+} from '../../../@types/rawProject';
 import Table from '../../Table';
-import { formatDate } from '../../../utils/formatting';
 
-function ProjecTableCurrentYear({ projects }: { projects: Project[] }) {
+function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
-      id: 'name',
-      label: 'Project Name',
+      id: 'street',
+      label: 'Street',
     },
     {
       id: 'status',
@@ -22,21 +22,14 @@ function ProjecTableCurrentYear({ projects }: { projects: Project[] }) {
       label: 'Mileage',
     },
     {
-      id: 'street',
-      label: 'Street',
-    },
-    {
-      id: 'start',
-      label: 'Start Date',
-    },
-    {
-      id: 'end',
-      label: 'Completion Date',
+      id: 'completion_year',
+      label: 'Completion Year',
     },
   ];
 
   const tableData = projects.map((feature) => {
-    const { name, status, street, miles, start, end } = feature.properties;
+    const { status, street_name, lane_miles, completion_year } =
+      feature.properties;
 
     let backgroundColorClass;
     switch (status) {
@@ -55,33 +48,26 @@ function ProjecTableCurrentYear({ projects }: { projects: Project[] }) {
     }
 
     return {
-      name: {
-        content: name,
+      street: {
+        content: street_name,
       },
       status: {
         content: (
           <span
             className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
           >
-            {Status[status as Status]}
+            {STATUS[status as Status]}
           </span>
         ),
         sortValue: status,
       },
-      street: {
-        content: street,
-      },
       miles: {
-        content: `${miles} mi`,
-        sortValue: miles,
+        content: `${lane_miles.toFixed(2)} mi`,
+        sortValue: lane_miles,
       },
-      start: {
-        content: formatDate(start),
-        sortValue: start,
-      },
-      end: {
-        content: end ? formatDate(end) : '-',
-        sortValue: end,
+      completion_year: {
+        content: completion_year ?? '-',
+        sortValue: completion_year ?? '-',
       },
     };
   });
@@ -90,10 +76,10 @@ function ProjecTableCurrentYear({ projects }: { projects: Project[] }) {
     <Table
       columns={tableColumns}
       data={tableData}
-      defaultSortField="name"
+      defaultSortField="street"
       defaultSortOrder="asc"
     />
   );
 }
 
-export default ProjecTableCurrentYear;
+export default ProjectTableCurrentYear;
