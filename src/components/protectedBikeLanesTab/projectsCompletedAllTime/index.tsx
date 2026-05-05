@@ -1,20 +1,20 @@
 import ProjectMapCompletedAllTime from './ProjectMapCompletedAllTime';
 import ProjecTableCompletedAllTime from './ProjectTableCompletedAllTime';
-import type { Projects } from '../../../@types/project';
-import projectData from '../../../data/projectsGeo.json';
+import { STATUS, type RawProject } from '../../../@types/rawProject';
 
-function ProjectsCompletedAllTime() {
-  // Filter for completed projects
-  const projects = (projectData as Projects).features.filter((feature) => {
-    const status = feature.properties?.status;
-
-    return status === 'complete';
+function ProjectsCompletedAllTime({
+  projectsMerged,
+}: {
+  projectsMerged: RawProject[];
+}) {
+  const projectsComplete = projectsMerged.filter((feature) => {
+    return STATUS[feature.properties?.status] === STATUS.complete;
   });
 
   return (
     <div className="flex flex-col gap-12">
-      <ProjectMapCompletedAllTime projects={projects} />
-      <ProjecTableCompletedAllTime projects={projects} />
+      <ProjectMapCompletedAllTime projectsMerged={projectsComplete} />
+      <ProjecTableCompletedAllTime projectsMerged={projectsComplete} />
     </div>
   );
 }

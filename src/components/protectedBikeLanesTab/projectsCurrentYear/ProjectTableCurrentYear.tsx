@@ -6,7 +6,11 @@ import {
 } from '../../../@types/rawProject';
 import Table from '../../Table';
 
-function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
+function ProjectTableCurrentYear({
+  projectsMerged,
+}: {
+  projectsMerged: RawProject[];
+}) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
@@ -27,7 +31,7 @@ function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
     },
   ];
 
-  const tableData = projects.map((feature) => {
+  const tableData = projectsMerged.map((feature) => {
     const { status, street_name, lane_miles, completion_year } =
       feature.properties;
 

@@ -7,7 +7,11 @@ import { COLORS } from '../../../utils/constants';
 import { type RawProject } from '../../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function ProjectMapCurrentYear({ projects }: { projects: RawProject[] }) {
+function ProjectMapCurrentYear({
+  projectsMerged,
+}: {
+  projectsMerged: RawProject[];
+}) {
   // Compile legend
   const statuses = [
     { borderColorClass: 'border-purple-dark', label: 'Completed Project' },
@@ -47,7 +51,7 @@ function ProjectMapCurrentYear({ projects }: { projects: RawProject[] }) {
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projects,
+    features: projectsMerged,
   };
 
   return (

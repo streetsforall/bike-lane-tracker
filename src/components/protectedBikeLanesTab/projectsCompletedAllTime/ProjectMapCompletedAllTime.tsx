@@ -4,10 +4,14 @@ import type {
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
 import { COLORS } from '../../../utils/constants';
-import { type Project } from '../../../@types/project';
+import { type RawProject } from '../../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {
+function ProjectMapCompletedAllTime({
+  projectsMerged,
+}: {
+  projectsMerged: RawProject[];
+}) {
   // Compile legend
   const years = [
     { borderColorClass: 'border-purple-dark', label: '2025' },
@@ -34,33 +38,20 @@ function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {
   const lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
     [
       'case',
-      ['==', ['get', 'endYear'], 2025],
+      ['==', ['get', 'completion_year'], 2025],
       COLORS.PURPLE_DARK,
-      ['==', ['get', 'endYear'], 2024],
+      ['==', ['get', 'completion_year'], 2024],
       COLORS.GREEN,
-      ['==', ['get', 'endYear'], 2023],
+      ['==', ['get', 'completion_year'], 2023],
       COLORS.BLUE,
-      ['==', ['get', 'endYear'], 2022],
+      ['==', ['get', 'completion_year'], 2022],
       COLORS.ORANGE,
       'black',
     ];
 
-  // Add end year to each project (for styling)
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projects.map((project) => {
-      const endDate =
-        project.properties.end && new Date(project.properties.end);
-      const endYear = endDate && endDate.getFullYear();
-
-      return {
-        ...project,
-        properties: {
-          ...project.properties,
-          endYear,
-        },
-      };
-    }),
+    features: projectsMerged,
   };
 
   return (
