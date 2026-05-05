@@ -8,9 +8,9 @@ import { type RawProject } from '../../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 function ProjectMapCompletedAllTime({
-  projectsMerged,
+  projectsMergedCompleted,
 }: {
-  projectsMerged: RawProject[];
+  projectsMergedCompleted: RawProject[];
 }) {
   // Compile legend
   const years = [
@@ -51,7 +51,7 @@ function ProjectMapCompletedAllTime({
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projectsMerged,
+    features: projectsMergedCompleted,
   };
 
   return (

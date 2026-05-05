@@ -5,9 +5,9 @@ import {
 import Table from '../../Table';
 
 function ProjecTableCompletedAllTime({
-  projectsMerged,
+  projectsMergedCompleted,
 }: {
-  projectsMerged: RawProject[];
+  projectsMergedCompleted: RawProject[];
 }) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
@@ -29,7 +29,7 @@ function ProjecTableCompletedAllTime({
     },
   ];
 
-  const tableData = projectsMerged.map((feature) => {
+  const tableData = projectsMergedCompleted.map((feature) => {
     const { project_name, street_name, lane_miles, completion_year } =
       feature.properties;
 

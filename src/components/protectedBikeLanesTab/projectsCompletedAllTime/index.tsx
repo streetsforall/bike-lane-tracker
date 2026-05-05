@@ -7,14 +7,18 @@ function ProjectsCompletedAllTime({
 }: {
   projectsMerged: RawProject[];
 }) {
-  const projectsComplete = projectsMerged.filter((feature) => {
+  const projectsMergedCompleted = projectsMerged.filter((feature) => {
     return STATUS[feature.properties?.status] === STATUS.complete;
   });
 
   return (
     <div className="flex flex-col gap-12">
-      <ProjectMapCompletedAllTime projectsMerged={projectsComplete} />
-      <ProjecTableCompletedAllTime projectsMerged={projectsComplete} />
+      <ProjectMapCompletedAllTime
+        projectsMergedCompleted={projectsMergedCompleted}
+      />
+      <ProjecTableCompletedAllTime
+        projectsMergedCompleted={projectsMergedCompleted}
+      />
     </div>
   );
 }

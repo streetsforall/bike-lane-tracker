@@ -1,15 +1,7 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
-import {
-  STATUS,
-  type Status,
-  type RawProjects,
-  type RawProject,
-} from '../../@types/rawProject';
-
-// Config
-const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
+import { type RawProjects, type RawProject } from '../../@types/rawProject';
 
 /**
  * This function takes a GeoJSON geometry object and returns an array of coordinate arrays in the
@@ -98,25 +90,7 @@ function mergeProjects(projects: RawProject[]): RawProject[] {
 }
 
 function ProjectToggle({ projects }: { projects: RawProjects }) {
-  // Filter for projects still in progress or completed in current year
-  const projectsCurrentYear = projects.features.filter((feature) => {
-    const statusProp = feature.properties?.status;
-    const completionYear = feature.properties?.completion_year;
-    const statusLabel = statusProp ? STATUS[statusProp as Status] : undefined;
-
-    return statusLabel !== STATUS.complete || completionYear === CURRENT_YEAR;
-  });
-
-  const projectsMerged = mergeProjects(projectsCurrentYear);
-
-  const projectsAllTimeComplete = projects.features.filter((feature) => {
-    const statusProp = feature.properties?.status;
-    const statusLabel = statusProp ? STATUS[statusProp as Status] : undefined;
-
-    return statusLabel === STATUS.complete;
-  });
-
-  const projectsAllTimeMerged = mergeProjects(projectsAllTimeComplete);
+  const projectsMerged = mergeProjects(projects.features);
 
   const toggles = [
     {
@@ -127,9 +101,7 @@ function ProjectToggle({ projects }: { projects: RawProjects }) {
     {
       id: 'all-time',
       title: 'Completed All-Time',
-      content: (
-        <ProjectsCompletedAllTime projectsMerged={projectsAllTimeMerged} />
-      ),
+      content: <ProjectsCompletedAllTime projectsMerged={projectsMerged} />,
     },
   ];
 
