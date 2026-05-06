@@ -4,13 +4,13 @@ import type {
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
 import { COLORS } from '../../../utils/constants';
-import { type RawProject } from '../../../@types/rawProject';
+import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 function ProjectMapCompletedAllTime({
   projectsMergedCompleted,
 }: {
-  projectsMergedCompleted: RawProject[];
+  projectsMergedCompleted: Project[];
 }) {
   // Compile legend
   const years = [

@@ -1,6 +1,6 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjectTableCurrentYear from './ProjectTableCurrentYear';
-import { STATUS, type RawProject } from '../../../@types/rawProject';
+import { STATUS, type Project } from '../../../@types/project';
 
 // Config
 const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
@@ -8,7 +8,7 @@ const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
 function CurrentYearProjects({
   projectsMerged,
 }: {
-  projectsMerged: RawProject[];
+  projectsMerged: Project[];
 }) {
   // Filter for projects still in progress or completed in current year
   const projectsCurrentYear = projectsMerged.filter((feature) => {

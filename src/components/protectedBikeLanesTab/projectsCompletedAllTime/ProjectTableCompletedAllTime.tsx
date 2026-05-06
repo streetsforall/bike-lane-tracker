@@ -1,7 +1,4 @@
-import {
-  type ProjectTableColumn,
-  type RawProject,
-} from '../../../@types/rawProject';
+import { type ProjectTableColumn, type Project } from '../../../@types/project';
 import Table from '../../Table';
 
 const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
@@ -9,7 +6,7 @@ const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
 function ProjectTableCompletedAllTime({
   projectsMergedCompleted,
 }: {
-  projectsMergedCompleted: RawProject[];
+  projectsMergedCompleted: Project[];
 }) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [

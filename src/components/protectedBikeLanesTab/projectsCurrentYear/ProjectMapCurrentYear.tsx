@@ -4,17 +4,17 @@ import type {
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
 import { COLORS } from '../../../utils/constants';
-import { type RawProject } from '../../../@types/rawProject';
+import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 function ProjectMapCurrentYear({
   projectsMerged,
 }: {
-  projectsMerged: RawProject[];
+  projectsMerged: Project[];
 }) {
   // Compile legend
   const statuses = [
-    { borderColorClass: 'border-purple-dark', label: 'Completed Project' },
+    { borderColorClass: 'border-purple-dark', label: 'Completed' },
     { borderColorClass: 'border-green', label: 'Under Construction' },
     { borderColorClass: 'border-blue', label: 'In Planning' },
     { borderColorClass: 'border-orange', label: 'Stalled' },

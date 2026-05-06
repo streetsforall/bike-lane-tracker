@@ -1,9 +1,9 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { RawProjectSum } from '../../../@types/rawProject';
+import type { ProjectYearlySum } from '../../../@types/project';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
-function getPrevYearProratedMiles(milesByYear: RawProjectSum[]) {
+function getPrevYearProratedMiles(milesByYear: ProjectYearlySum[]) {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
 
@@ -21,7 +21,7 @@ function getPrevYearProratedMiles(milesByYear: RawProjectSum[]) {
 function MilesCompletedSingleCity({
   completedMilesByYear,
 }: {
-  completedMilesByYear: RawProjectSum[];
+  completedMilesByYear: ProjectYearlySum[];
 }) {
   const proratedMiles = getPrevYearProratedMiles(completedMilesByYear);
 

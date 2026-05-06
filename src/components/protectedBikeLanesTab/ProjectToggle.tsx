@@ -1,7 +1,7 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
-import { type RawProjects, type RawProject } from '../../@types/rawProject';
+import { type Projects, type Project } from '../../@types/project';
 
 /**
  * This function takes a GeoJSON geometry object and returns an array of coordinate arrays in the
@@ -54,11 +54,11 @@ function mergeLineGeometries(
  * have the same 'street_name', 'completion_year', and 'status' properties. Geometries are combined into a single MultiLineString, and lane miles
  * are summed. All other properties are from the first project encountered for that combination.
  *
- * @param projects {RawProject[]} An array of raw project objects to be merged by street name, completion year, and status
- * @returns {RawProject[]} An array of merged projects by street name, completion year, and status
+ * @param projects {Project[]} An array of project objects to be merged by street name, completion year, and status
+ * @returns {Project[]} An array of merged projects by street name, completion year, and status
  */
-function mergeProjects(projects: RawProject[]): RawProject[] {
-  const projectsByStreet = new Map<string, RawProject>();
+function mergeProjects(projects: Project[]): Project[] {
+  const projectsByStreet = new Map<string, Project>();
 
   projects.forEach((project) => {
     const streetName = project.properties.street_name;
@@ -89,7 +89,7 @@ function mergeProjects(projects: RawProject[]): RawProject[] {
   return Array.from(projectsByStreet.values());
 }
 
-function ProjectToggle({ projects }: { projects: RawProjects }) {
+function ProjectToggle({ projects }: { projects: Projects }) {
   const projectsMerged = mergeProjects(projects.features);
 
   const toggles = [

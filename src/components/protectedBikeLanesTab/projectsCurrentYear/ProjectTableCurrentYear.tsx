@@ -1,15 +1,15 @@
 import {
   STATUS,
   type Status,
-  type RawProject,
   type ProjectTableColumn,
-} from '../../../@types/rawProject';
+  type Project,
+} from '../../../@types/project';
 import Table from '../../Table';
 
 function ProjectTableCurrentYear({
   projectsMerged,
 }: {
-  projectsMerged: RawProject[];
+  projectsMerged: Project[];
 }) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [

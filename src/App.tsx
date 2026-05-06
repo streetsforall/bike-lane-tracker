@@ -10,15 +10,11 @@ import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
 import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
-import {
-  STATUS,
-  type RawProjects,
-  type RawProjectSum,
-} from './@types/rawProject';
+import { STATUS, type Projects, type ProjectYearlySum } from './@types/project';
 
 function getCompletedMilesByYear(
-  bikewaySegments: RawProjects,
-): RawProjectSum[] {
+  bikewaySegments: Projects,
+): ProjectYearlySum[] {
   const sumByYear = bikewaySegments.features.reduce(
     (acc: Record<number, number>, project) => {
       const year = project.properties.completion_year;
@@ -47,7 +43,7 @@ function getCompletedMilesByYear(
 
 function App() {
   // bike-lanes tab header data calculations
-  const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as RawProjects;
+  const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
   const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
   let latestYearData = null;
   if (completedMilesByYear.length > 0) {

@@ -14,7 +14,7 @@ import Map, {
 } from 'react-map-gl/maplibre';
 import { MAP_CONFIG } from '../../utils/constants';
 import type { Legend, LegendItem } from '../../@types/map';
-import { STATUS, type PopupInfo } from '../../@types/rawProject';
+import { STATUS, type PopupInfo } from '../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config
