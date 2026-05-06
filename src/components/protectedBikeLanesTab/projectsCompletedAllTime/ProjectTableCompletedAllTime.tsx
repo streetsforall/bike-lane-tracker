@@ -4,6 +4,8 @@ import {
 } from '../../../@types/rawProject';
 import Table from '../../Table';
 
+const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
+
 function ProjecTableCompletedAllTime({
   projectsMergedCompleted,
 }: {
@@ -29,7 +31,11 @@ function ProjecTableCompletedAllTime({
     },
   ];
 
-  const tableData = projectsMergedCompleted.map((feature) => {
+  const filteredProjects = projectsMergedCompleted.filter(
+    (feature) => (feature.properties.completion_year ?? 0) >= CURRENT_YEAR - 4,
+  );
+
+  const tableData = filteredProjects.map((feature) => {
     const { project_name, street_name, lane_miles, completion_year } =
       feature.properties;
 

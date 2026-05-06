@@ -12,10 +12,10 @@ function CurrentYearProjects({
 }) {
   // Filter for projects still in progress or completed in current year
   const projectsCurrentYear = projectsMerged.filter((feature) => {
-    return (
-      STATUS[feature.properties?.status] !== STATUS.complete ||
-      feature.properties?.completion_year === CURRENT_YEAR
-    );
+    const status = STATUS[feature.properties?.status];
+    const completionYear = feature.properties?.completion_year ?? 0;
+
+    return status !== STATUS.complete || completionYear >= CURRENT_YEAR;
   });
 
   return (
