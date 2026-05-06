@@ -1,12 +1,12 @@
 import { type TableColumn } from './table';
 
-export const STATUS = {
+export const STATUS_LABELS = {
   complete: 'Completed',
   construction: 'Under Construction',
   planning: 'In Planning',
   stalled: 'Stalled',
 } as const;
-export type Status = keyof typeof STATUS;
+export type Status = keyof typeof STATUS_LABELS;
 
 export interface Projects extends GeoJSON.FeatureCollection {
   features: Project[];

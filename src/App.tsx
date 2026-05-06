@@ -10,7 +10,11 @@ import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
 import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
-import { STATUS, type Projects, type ProjectYearlySum } from './@types/project';
+import {
+  STATUS_LABELS,
+  type Projects,
+  type ProjectYearlySum,
+} from './@types/project';
 
 function getCompletedMilesByYear(
   bikewaySegments: Projects,
@@ -23,7 +27,7 @@ function getCompletedMilesByYear(
       // filter only include completed projects with a valid completion year
       if (
         year !== null &&
-        STATUS[project.properties.status] === STATUS.complete
+        STATUS_LABELS[project.properties.status] === STATUS_LABELS.complete
       ) {
         acc[year] = (acc[year] || 0) + miles;
       }

@@ -14,7 +14,7 @@ import Map, {
 } from 'react-map-gl/maplibre';
 import { MAP_CONFIG } from '../../utils/constants';
 import type { Legend, LegendItem } from '../../@types/map';
-import { STATUS, type PopupInfo } from '../../@types/project';
+import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config
@@ -98,7 +98,7 @@ function ProjectMap({
     },
     paint: {
       'line-opacity': 0,
-      'line-width': 16,
+      'line-width': 12,
     },
   };
 
@@ -219,9 +219,9 @@ function ProjectMap({
 
             <ul>
               <li>Lane Mileage: {popupInfo.miles.toFixed(2)} mi</li>
-              <li>Status: {STATUS[popupInfo.status]}</li>
+              <li>Status: {STATUS_LABELS[popupInfo.status]}</li>
               {/* if status is complete */}
-              {STATUS[popupInfo.status] === STATUS.complete && (
+              {STATUS_LABELS[popupInfo.status] === STATUS_LABELS.complete && (
                 <li>Completed: {popupInfo.completedLabel}</li>
               )}
             </ul>

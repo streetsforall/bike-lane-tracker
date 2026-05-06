@@ -1,6 +1,5 @@
 import {
-  STATUS,
-  type Status,
+  STATUS_LABELS,
   type ProjectTableColumn,
   type Project,
 } from '../../../@types/project';
@@ -60,7 +59,7 @@ function ProjectTableCurrentYear({
           <span
             className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
           >
-            {STATUS[status as Status]}
+            {STATUS_LABELS[status]}
           </span>
         ),
         sortValue: status,

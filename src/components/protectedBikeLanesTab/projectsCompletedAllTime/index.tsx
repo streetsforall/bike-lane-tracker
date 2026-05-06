@@ -1,6 +1,6 @@
 import ProjectMapCompletedAllTime from './ProjectMapCompletedAllTime';
 import ProjectTableCompletedAllTime from './ProjectTableCompletedAllTime';
-import { STATUS, type Project } from '../../../@types/project';
+import { STATUS_LABELS, type Project } from '../../../@types/project';
 
 function ProjectsCompletedAllTime({
   projectsMerged,
@@ -8,7 +8,8 @@ function ProjectsCompletedAllTime({
   projectsMerged: Project[];
 }) {
   const projectsMergedCompleted = projectsMerged.filter((feature) => {
-    return STATUS[feature.properties?.status] === STATUS.complete;
+    const status = STATUS_LABELS[feature.properties?.status];
+    return status === STATUS_LABELS.complete;
   });
 
   return (
