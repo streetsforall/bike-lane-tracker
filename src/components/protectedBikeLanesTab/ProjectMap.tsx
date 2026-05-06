@@ -12,12 +12,7 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import {
-  INIT_LAT,
-  INIT_LON,
-  INIT_ZOOM,
-  MAX_BOUNDS,
-} from '../../utils/constants';
+import { MAP_CONFIG } from '../../utils/constants';
 import type { Legend, LegendItem } from '../../@types/map';
 import { STATUS, type PopupInfo } from '../../@types/rawProject';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -81,14 +76,14 @@ function ProjectMap({
           1,
           0.25,
         ],
-        1,
+        0.75,
       ],
       'line-width': [
         'case',
         // If the current feature is the active one
         ['boolean', ['feature-state', 'active'], false],
-        8,
-        4,
+        6,
+        3,
       ],
     },
   };
@@ -184,12 +179,12 @@ function ProjectMap({
       <Map
         ref={mapRef}
         initialViewState={{
-          longitude: INIT_LON,
-          latitude: INIT_LAT,
-          zoom: INIT_ZOOM,
+          longitude: MAP_CONFIG.INIT_LON,
+          latitude: MAP_CONFIG.INIT_LAT,
+          zoom: MAP_CONFIG.INIT_ZOOM,
         }}
-        maxBounds={MAX_BOUNDS}
-        minZoom={11}
+        maxBounds={MAP_CONFIG.MAX_BOUNDS}
+        minZoom={MAP_CONFIG.MIN_ZOOM}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
         onMouseMove={onHover}

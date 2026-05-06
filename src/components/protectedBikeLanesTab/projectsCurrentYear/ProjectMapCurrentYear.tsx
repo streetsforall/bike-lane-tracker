@@ -46,7 +46,7 @@ function ProjectMapCurrentYear({
       COLORS.BLUE,
       ['==', ['get', 'status'], 'stalled'],
       COLORS.ORANGE,
-      'black',
+      COLORS.GRAY,
     ];
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {

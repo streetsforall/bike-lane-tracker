@@ -7,13 +7,7 @@ import Map, {
   type LineLayerSpecification,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import {
-  COLORS,
-  INIT_LAT,
-  INIT_LON,
-  INIT_ZOOM,
-  MAX_BOUNDS,
-} from '../../utils/constants';
+import { COLORS, MAP_CONFIG } from '../../utils/constants';
 import type { LegendItem } from '../../@types/map';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -111,12 +105,12 @@ function ProjectMap({
       <Map
         ref={mapRef}
         initialViewState={{
-          longitude: INIT_LON,
-          latitude: INIT_LAT,
-          zoom: INIT_ZOOM,
+          longitude: MAP_CONFIG.INIT_LON,
+          latitude: MAP_CONFIG.INIT_LAT,
+          zoom: MAP_CONFIG.INIT_ZOOM,
         }}
-        maxBounds={MAX_BOUNDS}
-        minZoom={11}
+        maxBounds={MAP_CONFIG.MAX_BOUNDS}
+        minZoom={MAP_CONFIG.MIN_ZOOM}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
         style={{ height: '100%', width: '100%' }}

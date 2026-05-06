@@ -1,5 +1,5 @@
 import ProjectMapCompletedAllTime from './ProjectMapCompletedAllTime';
-import ProjecTableCompletedAllTime from './ProjectTableCompletedAllTime';
+import ProjectTableCompletedAllTime from './ProjectTableCompletedAllTime';
 import { STATUS, type RawProject } from '../../../@types/rawProject';
 
 function ProjectsCompletedAllTime({
@@ -16,7 +16,7 @@ function ProjectsCompletedAllTime({
       <ProjectMapCompletedAllTime
         projectsMergedCompleted={projectsMergedCompleted}
       />
-      <ProjecTableCompletedAllTime
+      <ProjectTableCompletedAllTime
         projectsMergedCompleted={projectsMergedCompleted}
       />
     </div>

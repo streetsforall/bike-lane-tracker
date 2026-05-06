@@ -18,6 +18,7 @@ function ProjectMapCompletedAllTime({
     { borderColorClass: 'border-green', label: '2024' },
     { borderColorClass: 'border-blue', label: '2023' },
     { borderColorClass: 'border-orange', label: '2022' },
+    { borderColorClass: 'border-gray', label: '2021 or earlier' },
   ];
 
   const legendItems = years.map((year) => ({
@@ -46,7 +47,7 @@ function ProjectMapCompletedAllTime({
       COLORS.BLUE,
       ['==', ['get', 'completion_year'], 2022],
       COLORS.ORANGE,
-      'black',
+      COLORS.GRAY_9,
     ];
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {

@@ -6,7 +6,7 @@ import Table from '../../Table';
 
 const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
 
-function ProjecTableCompletedAllTime({
+function ProjectTableCompletedAllTime({
   projectsMergedCompleted,
 }: {
   projectsMergedCompleted: RawProject[];
@@ -32,7 +32,7 @@ function ProjecTableCompletedAllTime({
   ];
 
   const filteredProjects = projectsMergedCompleted.filter(
-    (feature) => (feature.properties.completion_year ?? 0) >= CURRENT_YEAR - 4,
+    (feature) => (feature.properties.completion_year ?? 0) > CURRENT_YEAR - 4,
   );
 
   const tableData = filteredProjects.map((feature) => {
@@ -41,12 +41,37 @@ function ProjecTableCompletedAllTime({
 
     const displayName = project_name || street_name || 'Unnamed project';
 
+    let backgroundColorClass;
+    switch (completion_year) {
+      case 2025:
+        backgroundColorClass = 'bg-purple-dark';
+        break;
+      case 2024:
+        backgroundColorClass = 'bg-green';
+        break;
+      case 2023:
+        backgroundColorClass = 'bg-blue';
+        break;
+      case 2022:
+        backgroundColorClass = 'bg-orange';
+        break;
+      default:
+        backgroundColorClass = 'bg-gray';
+        break;
+    }
+
     return {
       project_name: {
         content: displayName,
       },
       completion_year: {
-        content: completion_year ?? '-',
+        content: (
+          <span
+            className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
+          >
+            {completion_year ?? '-'}
+          </span>
+        ),
         sortValue: completion_year ?? '-',
       },
       street_name: {
@@ -63,10 +88,10 @@ function ProjecTableCompletedAllTime({
     <Table
       columns={tableColumns}
       data={tableData}
-      defaultSortField="street_name"
-      defaultSortOrder="asc"
+      defaultSortField="completion_year"
+      defaultSortOrder="desc"
     />
   );
 }
 
-export default ProjecTableCompletedAllTime;
+export default ProjectTableCompletedAllTime;
