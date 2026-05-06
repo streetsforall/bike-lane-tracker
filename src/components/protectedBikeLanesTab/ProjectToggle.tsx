@@ -1,52 +1,49 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
 import { type Projects, type Project } from '../../@types/project';
 
+type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
+
 /**
- * This function takes a GeoJSON geometry object and returns an array of coordinate arrays in the
- * format of a MultiLineString to display on map.
- *
- * @param geometry  A GeoJSON geometry object, expected to be either a LineString or MultiLineString
- * @returns {GeoJSON.Position[][] | null} An array of coordinate arrays matching the MultiLineString format
+ * Turf combine only supports valid line geometries, so we guard before combining.
  */
-function toMultiLineStringCoordinates(
-  geometry: GeoJSON.Geometry,
-): GeoJSON.Position[][] | null {
-  if (geometry.type === 'LineString') {
-    return [geometry.coordinates];
-  }
-
-  if (geometry.type === 'MultiLineString') {
-    return geometry.coordinates;
-  }
-
-  return null;
+function isLineGeometry(geometry: GeoJSON.Geometry): geometry is LineGeometry {
+  return geometry.type === 'LineString' || geometry.type === 'MultiLineString';
 }
 
 /**
- * This function takes two GeoJSON geometry objects (expected to be LineString or MultiLineString)
- * and adds their coordinate segments into a single MultiLineString geometry.
+ * This function takes two GeoJSON line geometries and combines them into a single
+ * MultiLineString using Turf.
  *
  * @param existingGeometry {GeoJSON.Geometry} The existing geometry to which new segments will be added
  * @param newGeometry {GeoJSON.Geometry} The new geometry whose segments will be added
- * @returns {GeoJSON.Geometry} A new MultiLineString geometry containing all segments from both input geometries
+ * @returns {GeoJSON.Geometry} A MultiLineString geometry containing all segments from both input geometries
  */
-function mergeLineGeometries(
+function combineLineGeometries(
   existingGeometry: GeoJSON.Geometry,
   newGeometry: GeoJSON.Geometry,
 ): GeoJSON.Geometry {
-  const existingCoordinates = toMultiLineStringCoordinates(existingGeometry);
-  const newCoordinates = toMultiLineStringCoordinates(newGeometry);
-
-  if (!existingCoordinates || !newCoordinates) {
+  if (!isLineGeometry(existingGeometry) || !isLineGeometry(newGeometry)) {
     return existingGeometry;
   }
 
-  return {
-    type: 'MultiLineString',
-    coordinates: [...existingCoordinates, ...newCoordinates],
-  };
+  const combined = combine({
+    type: 'FeatureCollection',
+    features: [
+      { type: 'Feature', properties: {}, geometry: existingGeometry },
+      { type: 'Feature', properties: {}, geometry: newGeometry },
+    ],
+  });
+
+  const combinedGeometry = combined.features[0]?.geometry;
+
+  if (combinedGeometry?.type === 'MultiLineString') {
+    return combinedGeometry;
+  }
+
+  return existingGeometry;
 }
 
 /**
@@ -72,7 +69,7 @@ function mergeProjects(projects: Project[]): Project[] {
     } else {
       projectsByStreet.set(groupKey, {
         type: existingProject.type,
-        geometry: mergeLineGeometries(
+        geometry: combineLineGeometries(
           existingProject.geometry,
           project.geometry,
         ),

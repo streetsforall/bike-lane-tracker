@@ -11,8 +11,8 @@ function ProjectTableCompletedAllTime({
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
-      id: 'project_name',
-      label: 'Project Name',
+      id: 'street_name',
+      label: 'Street',
     },
     {
       id: 'completion_year',
@@ -21,10 +21,6 @@ function ProjectTableCompletedAllTime({
     {
       id: 'lane_miles',
       label: 'Mileage',
-    },
-    {
-      id: 'street_name',
-      label: 'Street',
     },
   ];
 
