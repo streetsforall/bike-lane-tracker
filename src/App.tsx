@@ -16,6 +16,15 @@ import {
   type ProjectYearlySum,
 } from './@types/project';
 
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
+/**
+ * This function accumulates all bike segment data by completion year, returning
+ * an array of {year, lane_miles} objects representing the total miles completed each year
+ *
+ * @param bikewaySegments The bike segment data to process
+ * @returns An array of objects with year and lane_miles properties
+ */
 function getCompletedMilesByYear(
   bikewaySegments: Projects,
 ): ProjectYearlySum[] {
@@ -37,31 +46,30 @@ function getCompletedMilesByYear(
     {},
   );
 
-  return Object.entries(sumByYear)
-    .map(([year, lane_miles]) => ({
-      year: parseInt(year),
-      lane_miles,
-    }))
-    .sort((a, b) => a.year - b.year);
+  return Object.entries(sumByYear).map(([year, lane_miles]) => ({
+    year: parseInt(year),
+    lane_miles,
+  }));
 }
 
 function App() {
   // bike-lanes tab header data calculations
   const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
   const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
-  let latestYearData = null;
-  if (completedMilesByYear.length > 0) {
-    latestYearData = completedMilesByYear[completedMilesByYear.length - 1];
-  }
+  const displayYearData = completedMilesByYear.find(
+    (data) => data.year === DISPLAY_YEAR,
+  );
 
   const tabs = [
     {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
-      stat: latestYearData
-        ? `${latestYearData.lane_miles.toFixed(1)} miles`
+      stat: displayYearData
+        ? `${displayYearData.lane_miles.toFixed(1)} miles`
         : 'N/A',
-      subtitle: latestYearData ? `completed in ${latestYearData.year}` : 'N/A',
+      subtitle: displayYearData
+        ? `completed in ${displayYearData.year}`
+        : 'N/A',
       icon: bikerIcon,
       content: (
         <ProtectedBikeLanesTab

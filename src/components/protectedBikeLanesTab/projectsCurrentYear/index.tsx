@@ -2,8 +2,7 @@ import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjectTableCurrentYear from './ProjectTableCurrentYear';
 import { STATUS_LABELS, type Project } from '../../../@types/project';
 
-// Config
-const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
 
 function CurrentYearProjects({
   projectsMerged,
@@ -15,7 +14,7 @@ function CurrentYearProjects({
     const status = STATUS_LABELS[feature.properties?.status];
     const completionYear = feature.properties?.completion_year ?? 0;
 
-    return status !== STATUS_LABELS.complete || completionYear >= CURRENT_YEAR;
+    return status !== STATUS_LABELS.complete || completionYear === DISPLAY_YEAR;
   });
 
   return (

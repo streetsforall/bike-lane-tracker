@@ -7,6 +7,8 @@ import { COLORS } from '../../../utils/constants';
 import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
 function ProjectMapCurrentYear({
   projectsMerged,
 }: {
@@ -30,7 +32,7 @@ function ProjectMapCurrentYear({
   }));
 
   const legend = {
-    title: '2025 Projects: Status',
+    title: `${DISPLAY_YEAR} Projects: Status`,
     items: legendItems,
   };
 

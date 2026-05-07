@@ -4,6 +4,8 @@ import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
 import { type Projects, type Project } from '../../@types/project';
 
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
 type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
 
 /**
@@ -91,8 +93,8 @@ function ProjectToggle({ projects }: { projects: Projects }) {
 
   const toggles = [
     {
-      id: '2025',
-      title: '2025 Projects',
+      id: `${DISPLAY_YEAR}`,
+      title: `${DISPLAY_YEAR} Projects`,
       content: <ProjectsCurrentYear projectsMerged={projectsMerged} />,
     },
     {

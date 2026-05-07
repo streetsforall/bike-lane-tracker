@@ -20,6 +20,8 @@ import {
 
 import type { ProjectYearlySum } from '../../../@types/project';
 
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -44,9 +46,8 @@ function MilesCompletedSingleBarChart({
 }: {
   completedMilesByYear: ProjectYearlySum[];
 }) {
-  const cutoffYear = new Date().getFullYear() - 4;
   const filteredMilesByYear = completedMilesByYear.filter(
-    (data) => data.year >= cutoffYear,
+    (data) => data.year > DISPLAY_YEAR - 4 && data.year <= DISPLAY_YEAR,
   );
 
   const datasets: ChartDataset<'bar', ProjectYearlySum[]>[] = [

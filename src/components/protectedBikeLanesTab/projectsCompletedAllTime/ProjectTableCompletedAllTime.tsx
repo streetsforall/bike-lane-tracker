@@ -1,7 +1,7 @@
 import { type ProjectTableColumn, type Project } from '../../../@types/project';
 import Table from '../../Table';
 
-const CURRENT_YEAR = 2025; // TODO: update dynamically or via env variable?
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
 
 function ProjectTableCompletedAllTime({
   projectsMergedCompleted,
@@ -24,9 +24,10 @@ function ProjectTableCompletedAllTime({
     },
   ];
 
-  const filteredProjects = projectsMergedCompleted.filter(
-    (feature) => (feature.properties.completion_year ?? 0) > CURRENT_YEAR - 4,
-  );
+  const filteredProjects = projectsMergedCompleted.filter((feature) => {
+    const completionYear = feature.properties.completion_year ?? 0;
+    return completionYear > DISPLAY_YEAR - 4 && completionYear <= DISPLAY_YEAR;
+  });
 
   const tableData = filteredProjects.map((feature) => {
     const { project_name, street_name, lane_miles, completion_year } =
@@ -36,16 +37,16 @@ function ProjectTableCompletedAllTime({
 
     let backgroundColorClass;
     switch (completion_year) {
-      case 2025:
+      case DISPLAY_YEAR:
         backgroundColorClass = 'bg-purple-dark';
         break;
-      case 2024:
+      case DISPLAY_YEAR - 1:
         backgroundColorClass = 'bg-green';
         break;
-      case 2023:
+      case DISPLAY_YEAR - 2:
         backgroundColorClass = 'bg-blue';
         break;
-      case 2022:
+      case DISPLAY_YEAR - 3:
         backgroundColorClass = 'bg-orange';
         break;
       default:
