@@ -24,6 +24,8 @@ function ProjectTableCompletedAllTime({
     },
   ];
 
+  // Filter projects for those completed in last 4 years, display year included.
+  // This ensures table focuses on recent completions.
   const filteredProjects = projectsMergedCompleted.filter((feature) => {
     const completionYear = feature.properties.completion_year ?? 0;
     return completionYear > DISPLAY_YEAR - 4 && completionYear <= DISPLAY_YEAR;
