@@ -10,11 +10,13 @@ function BikeNetworkCoverageTab() {
   const gaps = (gapData as Gaps).features;
 
   // Filter for networks that are considered protected
-  const networks = (networkData as Projects).features.filter((feature) => {
-    const type = feature.properties?.aaa_t;
+  const networks = (networkData as unknown as Projects).features.filter(
+    (feature) => {
+      const type = feature.properties?.bikeway_class;
 
-    return type === 'CLASS I' || type === 'CLASS IV' || type === 'safe st';
-  });
+      return type === 'I' || type === 'IV' || type === 'SAFE STREET';
+    },
+  );
 
   const networksGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
