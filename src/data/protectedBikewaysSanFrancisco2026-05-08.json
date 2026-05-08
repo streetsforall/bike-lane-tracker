@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "name": "completedProtectedAllTimeSanFrancisco2026-04-30",
+  "name": "protectedBikewaysSanFrancisco2026-05-08",
   "crs": {
     "type": "name",
     "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" }
@@ -38709,6 +38709,56 @@
         "coordinates": [
           [-122.415172289, 37.752439645],
           [-122.415014331, 37.750836982]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_id": "1",
+        "street_name": "ARGUELLO BLVD",
+        "street_from": "PACIFIC AVE",
+        "street_to": "FULTON ST",
+        "project_name": "Arguello Safety Project",
+        "bikeway_class": "IV",
+        "completion_year": null,
+        "completion_month": null,
+        "status": "planning",
+        "lane_miles": 2.11521,
+        "city": "San Francisco",
+        "source": "Bike Network",
+        "source_updated_at": "2026-05-07T19:45:30.329"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-122.458334382301061, 37.774303009467175],
+          [-122.45955713556323, 37.789612828816118]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_id": "2",
+        "street_name": "SUTTER ST",
+        "street_from": "MARKET ST",
+        "street_to": "POLK ST",
+        "project_name": "Sutter Street Quick-Build Project",
+        "bikeway_class": "IV",
+        "completion_year": null,
+        "completion_month": null,
+        "status": "stalled",
+        "lane_miles": 2.21207,
+        "city": "San Francisco",
+        "source": "Bike Network",
+        "source_updated_at": "2026-05-07T19:47:08.591"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-122.420162292856986, 37.787734115901259],
+          [-122.400203826606514, 37.790283688680205]
         ]
       }
     }

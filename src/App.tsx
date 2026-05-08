@@ -9,7 +9,7 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import BIKEWAY_SEGMENT_DATA from './data/completedProtectedAllTimeSanFrancisco2026-04-30.json';
+import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysSanFrancisco2026-05-08.json';
 import {
   STATUS_LABELS,
   type Projects,
