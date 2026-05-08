@@ -18,7 +18,9 @@ import {
   SCALE_MAX_MILES,
 } from '../../../utils/constants';
 
-import type { RawProjectSum } from '../../../@types/rawProject';
+import type { ProjectYearlySum } from '../../../@types/project';
+
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
 
 ChartJS.register(
   CategoryScale,
@@ -35,21 +37,20 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-function isLastIndex(index: number, array: RawProjectSum[]) {
+function isLastIndex(index: number, array: ProjectYearlySum[]) {
   return index === array.length - 1;
 }
 
 function MilesCompletedSingleBarChart({
   completedMilesByYear,
 }: {
-  completedMilesByYear: RawProjectSum[];
+  completedMilesByYear: ProjectYearlySum[];
 }) {
-  const cutoffYear = new Date().getFullYear() - 4;
   const filteredMilesByYear = completedMilesByYear.filter(
-    (data) => data.year >= cutoffYear,
+    (data) => data.year > DISPLAY_YEAR - 4 && data.year <= DISPLAY_YEAR,
   );
 
-  const datasets: ChartDataset<'bar', RawProjectSum[]>[] = [
+  const datasets: ChartDataset<'bar', ProjectYearlySum[]>[] = [
     {
       label: 'Miles',
       data: filteredMilesByYear,

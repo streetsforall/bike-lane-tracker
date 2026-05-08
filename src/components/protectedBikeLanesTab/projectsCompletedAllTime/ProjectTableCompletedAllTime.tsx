@@ -1,104 +1,81 @@
-import { type Project, type ProjectTableColumn } from '../../../@types/project';
+import { type ProjectTableColumn, type Project } from '../../../@types/project';
 import Table from '../../Table';
-import { formatDate } from '../../../utils/formatting';
 
-function ProjecTableCompletedAllTime({ projects }: { projects: Project[] }) {
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
+function ProjectTableCompletedAllTime({
+  projectsMergedCompleted,
+}: {
+  projectsMergedCompleted: Project[];
+}) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
-      id: 'name',
-      label: 'Project Name',
-    },
-    {
-      id: 'years',
-      label: 'Year(s)',
-    },
-    {
-      id: 'miles',
-      label: 'Mileage',
-    },
-    {
-      id: 'street',
+      id: 'street_name',
       label: 'Street',
     },
     {
-      id: 'start',
-      label: 'Start Date',
+      id: 'completion_year',
+      label: 'Completion Year',
     },
     {
-      id: 'end',
-      label: 'Completion Date',
+      id: 'lane_miles',
+      label: 'Mileage',
     },
   ];
 
-  const tableData = projects.map((feature) => {
-    const { name, street, miles, start, end } = feature.properties;
+  // Filter projects for those completed in last 4 years, display year included.
+  // This ensures table focuses on recent completions.
+  const filteredProjects = projectsMergedCompleted.filter((feature) => {
+    const completionYear = feature.properties.completion_year ?? 0;
+    return completionYear > DISPLAY_YEAR - 4 && completionYear <= DISPLAY_YEAR;
+  });
 
-    // Convert start and end to years
-    const startDate = new Date(`${start}-08:00`);
-    const startYear = startDate.getFullYear();
-    // Use current date if for some reason end is undefined
-    const endDate = end ? new Date(`${end}-08:00`) : new Date();
-    const endYear = endDate.getFullYear();
+  const tableData = filteredProjects.map((feature) => {
+    const { project_name, street_name, lane_miles, completion_year } =
+      feature.properties;
 
-    // Compile array of "active" years
-    const years = [];
-    for (let i = endYear; i >= startYear; i--) {
-      years.push(i);
+    const displayName = project_name || street_name || 'Unnamed project';
+
+    let backgroundColorClass;
+    switch (completion_year) {
+      case DISPLAY_YEAR:
+        backgroundColorClass = 'bg-purple-dark';
+        break;
+      case DISPLAY_YEAR - 1:
+        backgroundColorClass = 'bg-green';
+        break;
+      case DISPLAY_YEAR - 2:
+        backgroundColorClass = 'bg-blue';
+        break;
+      case DISPLAY_YEAR - 3:
+        backgroundColorClass = 'bg-orange';
+        break;
+      default:
+        backgroundColorClass = 'bg-gray';
+        break;
     }
 
-    // Create styled element for each year
-    const yearListItems = years.map((year) => {
-      let backgroundColorClass;
-      switch (year) {
-        case 2025:
-          backgroundColorClass = 'bg-purple-dark';
-          break;
-        case 2024:
-          backgroundColorClass = 'bg-green';
-          break;
-        case 2023:
-          backgroundColorClass = 'bg-blue';
-          break;
-        case 2022:
-          backgroundColorClass = 'bg-orange';
-          break;
-      }
-
-      return (
-        <li key={year}>
+    return {
+      project_name: {
+        content: displayName,
+      },
+      completion_year: {
+        content: (
           <span
             className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
           >
-            {year}
+            {completion_year ?? '-'}
           </span>
-        </li>
-      );
-    });
-
-    return {
-      name: {
-        content: name,
+        ),
+        sortValue: completion_year ?? '-',
       },
-      years: {
-        content: <ul className="flex flex-wrap gap-0.5">{yearListItems}</ul>,
-        // TODO: Better sort?
-        sortValue: years.join('-'),
+      street_name: {
+        content: street_name ?? '-',
       },
-      street: {
-        content: street,
-      },
-      miles: {
-        content: `${miles} mi`,
-        sortValue: miles,
-      },
-      start: {
-        content: formatDate(start),
-        sortValue: start,
-      },
-      end: {
-        content: end ? formatDate(end) : '-',
-        sortValue: end,
+      lane_miles: {
+        content: `${lane_miles.toFixed(2)} mi`,
+        sortValue: lane_miles,
       },
     };
   });
@@ -107,10 +84,10 @@ function ProjecTableCompletedAllTime({ projects }: { projects: Project[] }) {
     <Table
       columns={tableColumns}
       data={tableData}
-      defaultSortField="name"
-      defaultSortOrder="asc"
+      defaultSortField="completion_year"
+      defaultSortOrder="desc"
     />
   );
 }
 
-export default ProjecTableCompletedAllTime;
+export default ProjectTableCompletedAllTime;

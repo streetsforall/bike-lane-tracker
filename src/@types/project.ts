@@ -1,5 +1,13 @@
 import { type TableColumn } from './table';
 
+export const STATUS_LABELS = {
+  complete: 'Completed',
+  construction: 'Under Construction',
+  planning: 'In Planning',
+  stalled: 'Stalled',
+} as const;
+export type Status = keyof typeof STATUS_LABELS;
+
 export interface Projects extends GeoJSON.FeatureCollection {
   features: Project[];
 }
@@ -9,35 +17,36 @@ export interface Project extends GeoJSON.Feature {
 }
 
 export interface ProjectProperties {
+  source_id: string;
+  street_name: string;
+  street_from: string | null;
+  street_to: string | null;
+  project_name: string | null;
+  bikeway_class: string;
+  completion_year: number | null;
+  completion_month: number | null;
   status: Status;
-  name: string;
-  street: string;
-  miles: number;
-  start: string;
-  end?: string;
-  /** Bike lane class */
-  aaa_t?: string;
+  lane_miles: number;
+  city: string;
+  source: string;
+  source_updated_at: string;
 }
 
-export const Status = {
-  complete: 'Completed',
-  construction: 'Under Construction',
-  planning: 'In Planning',
-  stalled: 'Stalled',
-} as const;
-export type Status = keyof typeof Status;
+export interface ProjectYearlySum {
+  year: number;
+  lane_miles: number;
+}
 
 export interface PopupInfo {
   longitude: number;
   latitude: number;
-  name: string;
+  name: string | null;
   status: Status;
   miles: number;
-  startDate: string;
-  endDate: string;
+  completedLabel: string;
 }
 
 export interface ProjectTableColumn extends TableColumn {
-  id: keyof ProjectProperties | 'years';
+  id: keyof ProjectProperties | string;
   label: string;
 }

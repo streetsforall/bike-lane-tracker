@@ -1,12 +1,15 @@
 import {
-  STATUS,
-  type Status,
-  type RawProject,
+  STATUS_LABELS,
   type ProjectTableColumn,
-} from '../../../@types/rawProject';
+  type Project,
+} from '../../../@types/project';
 import Table from '../../Table';
 
-function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
+function ProjectTableCurrentYear({
+  projectsMerged,
+}: {
+  projectsMerged: Project[];
+}) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
@@ -27,7 +30,7 @@ function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
     },
   ];
 
-  const tableData = projects.map((feature) => {
+  const tableData = projectsMerged.map((feature) => {
     const { status, street_name, lane_miles, completion_year } =
       feature.properties;
 
@@ -56,7 +59,7 @@ function ProjectTableCurrentYear({ projects }: { projects: RawProject[] }) {
           <span
             className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
           >
-            {STATUS[status as Status]}
+            {STATUS_LABELS[status]}
           </span>
         ),
         sortValue: status,

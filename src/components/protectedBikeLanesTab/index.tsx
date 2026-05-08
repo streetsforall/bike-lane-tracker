@@ -2,14 +2,14 @@ import MilesCompletedSingleCity from './milesCompletedSingleCity';
 import MilesCompletedMultiCity from './milesCompletedMultiCity';
 import ProjectToggle from './ProjectToggle';
 
-import type { RawProjects, RawProjectSum } from '../../@types/rawProject';
+import type { Projects, ProjectYearlySum } from '../../@types/project';
 
 function ProtectedBikeLanesTab({
   projects,
   completedMilesByYear,
 }: {
-  projects: RawProjects;
-  completedMilesByYear: RawProjectSum[];
+  projects: Projects;
+  completedMilesByYear: ProjectYearlySum[];
 }) {
   return (
     <div className="flex flex-col gap-20">

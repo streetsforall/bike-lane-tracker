@@ -1,19 +1,106 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
-import type { RawProjects } from '../../@types/rawProject';
+import { type Projects, type Project } from '../../@types/project';
 
-function ProjectToggle({ projects }: { projects: RawProjects }) {
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
+type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
+
+/**
+ * Turf combine only supports valid line geometries, so we guard before combining.
+ */
+function isLineGeometry(geometry: GeoJSON.Geometry): geometry is LineGeometry {
+  return geometry.type === 'LineString' || geometry.type === 'MultiLineString';
+}
+
+/**
+ * This function takes two GeoJSON line geometries and combines them into a single
+ * MultiLineString using Turf.
+ *
+ * @param existingGeometry {GeoJSON.Geometry} The existing geometry to which new segments will be added
+ * @param newGeometry {GeoJSON.Geometry} The new geometry whose segments will be added
+ * @returns {GeoJSON.Geometry} A MultiLineString geometry containing all segments from both input geometries
+ */
+function combineLineGeometries(
+  existingGeometry: GeoJSON.Geometry,
+  newGeometry: GeoJSON.Geometry,
+): GeoJSON.Geometry {
+  if (!isLineGeometry(existingGeometry) || !isLineGeometry(newGeometry)) {
+    return existingGeometry;
+  }
+
+  const combined = combine({
+    type: 'FeatureCollection',
+    features: [
+      { type: 'Feature', properties: {}, geometry: existingGeometry },
+      { type: 'Feature', properties: {}, geometry: newGeometry },
+    ],
+  });
+
+  const combinedGeometry = combined.features[0]?.geometry;
+
+  if (combinedGeometry?.type === 'MultiLineString') {
+    return combinedGeometry;
+  }
+
+  return existingGeometry;
+}
+
+/**
+ * This function takes an array of projects with features and geometries, and merges projects that
+ * have the same 'street_name', 'completion_year', and 'status' properties. Geometries are combined into a single MultiLineString, and lane miles
+ * are summed. All other properties are from the first project encountered for that combination.
+ *
+ * @param projects {Project[]} An array of project objects to be merged by street name, completion year, and status
+ * @returns {Project[]} An array of merged projects by street name, completion year, and status
+ */
+function mergeProjects(projects: Project[]): Project[] {
+  const projectsByStreet = new Map<string, Project>();
+
+  projects.forEach((project) => {
+    const streetName = project.properties.street_name;
+    const completionYear = project.properties.completion_year;
+    const status = project.properties.status;
+    const groupKey = `${streetName}|${completionYear}|${status}`;
+    const existingProject = projectsByStreet.get(groupKey);
+
+    if (!existingProject) {
+      projectsByStreet.set(groupKey, project);
+    } else {
+      projectsByStreet.set(groupKey, {
+        type: existingProject.type,
+        geometry: combineLineGeometries(
+          existingProject.geometry,
+          project.geometry,
+        ),
+        properties: {
+          ...existingProject.properties,
+          lane_miles:
+            existingProject.properties.lane_miles +
+            project.properties.lane_miles,
+        },
+      });
+    }
+  });
+
+  return Array.from(projectsByStreet.values());
+}
+
+function ProjectToggle({ projects }: { projects: Projects }) {
+  const projectsMerged = mergeProjects(projects.features);
+
   const toggles = [
     {
-      id: '2025',
-      title: '2025 Projects',
-      content: <ProjectsCurrentYear projects={projects} />,
+      id: `${DISPLAY_YEAR}`,
+      title: `${DISPLAY_YEAR} Projects`,
+      content: <ProjectsCurrentYear projectsMerged={projectsMerged} />,
     },
     {
       id: 'all-time',
       title: 'Completed All-Time',
-      content: <ProjectsCompletedAllTime />,
+      content: <ProjectsCompletedAllTime projectsMerged={projectsMerged} />,
     },
   ];
 
@@ -33,7 +120,7 @@ function ProjectToggle({ projects }: { projects: RawProjects }) {
             toggles.map((toggle) => (
               <Tabs.Trigger
                 className="group flex cursor-pointer select-none items-center gap-4 px-3 py-2 first:rounded-l-lg last:rounded-r-lg border not-first:border-l-0 border-gray-light leading-tight text-lg text-gray
-                data-[state=active]:bg-orange-light data-[state=active]:not-first:border-l data-[state=active]:border-orange data-[state=active]:not-first:-ml-[1px] data-[state=active]:text-gray-dark"
+                data-[state=active]:bg-orange-light data-[state=active]:not-first:border-l data-[state=active]:border-orange data-[state=active]:not-first:-ml-px data-[state=active]:text-gray-dark"
                 value={toggle.id}
                 key={toggle.id}
               >

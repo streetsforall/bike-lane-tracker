@@ -7,13 +7,23 @@ import { COLORS } from '../../../utils/constants';
 import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
+function ProjectMapCompletedAllTime({
+  projectsMergedCompleted,
+}: {
+  projectsMergedCompleted: Project[];
+}) {
   // Compile legend
   const years = [
-    { borderColorClass: 'border-purple-dark', label: '2025' },
-    { borderColorClass: 'border-green', label: '2024' },
-    { borderColorClass: 'border-blue', label: '2023' },
-    { borderColorClass: 'border-orange', label: '2022' },
+    { borderColorClass: 'border-purple-dark', label: `${DISPLAY_YEAR}` },
+    { borderColorClass: 'border-green', label: `${DISPLAY_YEAR - 1}` },
+    { borderColorClass: 'border-blue', label: `${DISPLAY_YEAR - 2}` },
+    { borderColorClass: 'border-orange', label: `${DISPLAY_YEAR - 3}` },
+    {
+      borderColorClass: 'border-gray',
+      label: `${DISPLAY_YEAR - 4} or earlier`,
+    },
   ];
 
   const legendItems = years.map((year) => ({
@@ -34,33 +44,20 @@ function ProjectMapCompletedAllTime({ projects }: { projects: Project[] }) {
   const lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
     [
       'case',
-      ['==', ['get', 'endYear'], 2025],
+      ['==', ['get', 'completion_year'], DISPLAY_YEAR],
       COLORS.PURPLE_DARK,
-      ['==', ['get', 'endYear'], 2024],
+      ['==', ['get', 'completion_year'], DISPLAY_YEAR - 1],
       COLORS.GREEN,
-      ['==', ['get', 'endYear'], 2023],
+      ['==', ['get', 'completion_year'], DISPLAY_YEAR - 2],
       COLORS.BLUE,
-      ['==', ['get', 'endYear'], 2022],
+      ['==', ['get', 'completion_year'], DISPLAY_YEAR - 3],
       COLORS.ORANGE,
-      'black',
+      COLORS.GRAY_9,
     ];
 
-  // Add end year to each project (for styling)
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projects.map((project) => {
-      const endDate =
-        project.properties.end && new Date(project.properties.end);
-      const endYear = endDate && endDate.getFullYear();
-
-      return {
-        ...project,
-        properties: {
-          ...project.properties,
-          endYear,
-        },
-      };
-    }),
+    features: projectsMergedCompleted,
   };
 
   return (

@@ -4,13 +4,19 @@ import type {
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
 import { COLORS } from '../../../utils/constants';
-import { type RawProject } from '../../../@types/rawProject';
+import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function ProjectMapCurrentYear({ projects }: { projects: RawProject[] }) {
+const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+
+function ProjectMapCurrentYear({
+  projectsMerged,
+}: {
+  projectsMerged: Project[];
+}) {
   // Compile legend
   const statuses = [
-    { borderColorClass: 'border-purple-dark', label: 'Completed Project' },
+    { borderColorClass: 'border-purple-dark', label: 'Completed' },
     { borderColorClass: 'border-green', label: 'Under Construction' },
     { borderColorClass: 'border-blue', label: 'In Planning' },
     { borderColorClass: 'border-orange', label: 'Stalled' },
@@ -26,7 +32,7 @@ function ProjectMapCurrentYear({ projects }: { projects: RawProject[] }) {
   }));
 
   const legend = {
-    title: '2025 Projects: Status',
+    title: `${DISPLAY_YEAR} Projects: Status`,
     items: legendItems,
   };
 
@@ -42,12 +48,12 @@ function ProjectMapCurrentYear({ projects }: { projects: RawProject[] }) {
       COLORS.BLUE,
       ['==', ['get', 'status'], 'stalled'],
       COLORS.ORANGE,
-      'black',
+      COLORS.GRAY,
     ];
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projects,
+    features: projectsMerged,
   };
 
   return (
