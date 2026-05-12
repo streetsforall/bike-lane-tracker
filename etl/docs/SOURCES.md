@@ -2,7 +2,7 @@
 
 This file details the data sources used for extraction for this project. Sources currently span multiple city
 
-## Source 1: MTA Bike Network Linear Features
+## Source 1: San Francsco - MTA Bike Network Linear Features
 
 #### Description
 
@@ -58,7 +58,7 @@ This dataset contains the completed bike network segments of the San Francisco M
 | barrier        | Identifies the barrier type for separated bikeways (CONCRETE, PARKING, SAFE HIT POSTS)                                                 | Text               |
 | geometry       | Coordinates of street segment                                                                                                          | LineString         |
 
-## Source 2: Slow Streets
+## Source 2: San Francisco - Slow Streets
 
 #### Description
 
@@ -105,7 +105,7 @@ This dataset contains the Slow Street installation segments of the San Francisco
 | data_loaded_at      | timestamp when the slow street record was most recently updated here in the Open Data Portal                                                                                                                         | Floating Timestamp |
 | geometry            | Coordinates of street segment                                                                                                                                                                                        | LineString         |
 
-## Source 3: City of Los Angeles Bikeways GeoHub
+## Source 3: Los Angeles - City of Los Angeles Bikeways GeoHub
 
 #### Description
 
@@ -166,7 +166,7 @@ This dataset contains the completed bike network segments of the Los Angeles Dep
 | bikeway_id               | Long integer                    |
 | shape\_\_length          | Double-precision decimal number |
 
-## Source 4: Baserow - BIKEWAYS_PROTECTED_INCOMPLETE
+## Source 4: All Cities - Baserow Incomplete Protected Bikeways Table
 
 #### Description
 

@@ -29,8 +29,6 @@ The full transformation process is detailed and documented in the python workboo
 
 #### Schema
 
-Below is a tabular description of the operations and resulting schema of this file. Let `b` represent `Bike Lane Network` as a source and `s` represent `Slow Streets` as a source.
-
 | Column Name       | Description                                                                                          | Data Type |
 | ----------------- | ---------------------------------------------------------------------------------------------------- | --------- |
 | source_id         | Unique segment identifier for the record from source file. Pair with `source` for unique identifier. | String    |
