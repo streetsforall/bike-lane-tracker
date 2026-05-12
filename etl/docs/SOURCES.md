@@ -1,28 +1,24 @@
-# Protected Bike Lane ETL (San Francisco)
+# Data Sources
 
-This document details the San Francisco source data and the current ETL process for the data used in the `bike-lane-tracker` project.
+This file details the data sources used for extraction for this project. Sources currently span multiple city
 
-## Source Schemas
+## Source 1: MTA Bike Network Linear Features
 
-### Source 1: MTA Bike Network Linear Features
-
-##### Description
+#### Description
 
 This dataset contains the completed bike network segments of the San Francisco Municipal Transportation Agency (MTA). Data includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - MTA Bike Network Linear Features Page](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data).
 
-**Note:** All schema descriptions and data processing details listed in this section are taken from the Open Data Portal as of March 2026.
+**Note:** All schema descriptions were taken from the Open Data Portal as of March 2026.
 
-##### Additional Details
+#### Additional Details
 
-- **Row Count:** 5,447
+- **Row Count:** ~5.5K
 - **Row Unit:** Intersection or street segment
 - **Geographic Unit:** Latitude/Longitude
 - **Publishing Frequency:** "Weekly"
 - **Data change frequency:** "Quarterly"
 
-**Note:** As of March 2026, data and metadata last updated at 2/14/2026.
-
-##### Schema
+#### Schema
 
 | Column Name    | Description                                                                                                                            | Data Type          |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
@@ -62,17 +58,17 @@ This dataset contains the completed bike network segments of the San Francisco M
 | barrier        | Identifies the barrier type for separated bikeways (CONCRETE, PARKING, SAFE HIT POSTS)                                                 | Text               |
 | geometry       | Coordinates of street segment                                                                                                          | LineString         |
 
-### Source 2: Slow Streets
+## Source 2: Slow Streets
 
-##### Description
+#### Description
 
 This dataset contains the Slow Street installation segments of the San Francisco Municipal Transportation Agency (MTA). Includes descriptive fields and linear geographic features. Data can be found on the [Data SF Open Data Portal - Slow Streets Page](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data).
 
-**Note:** All schema descriptions and data processing details listed in this section are taken from the Open Data Portal as of March 2026.
+**Note:** All schema descriptions were taken from the Open Data Portal as of March 2026.
 
-##### Additional Details
+#### Additional Details
 
-- **Row Count:** 240
+- **Row Count:** ~250
 - **Row Unit:** Intersection or street segment
 - **Geographic Unit:** Latitude/Longitude
 - **Publishing Frequency:** "Weekly"
@@ -80,7 +76,7 @@ This dataset contains the Slow Street installation segments of the San Francisco
 
 **Note:** As of March 2026, data last updated at 1/18/2024 and metadata last updated 5/23/2025.
 
-##### Schema
+#### Schema
 
 | Column Name         | Description                                                                                                                                                                                                          | Data Type          |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
@@ -109,39 +105,92 @@ This dataset contains the Slow Street installation segments of the San Francisco
 | data_loaded_at      | timestamp when the slow street record was most recently updated here in the Open Data Portal                                                                                                                         | Floating Timestamp |
 | geometry            | Coordinates of street segment                                                                                                                                                                                        | LineString         |
 
-## Transform
+## Source 3: City of Los Angeles Bikeways GeoHub
 
-The current transformation process is described in the python workbook `completed_protected_sf.ipynb`. This describes the transformations to the source file that will conform to the schema that will be used throughout the app.
+#### Description
 
-##### Schema
+This dataset contains the completed bike network segments of the Los Angeles Department of Transportation (DoT). Data includes descriptive fields and linear geographic features. Data can be found on the [City of Los Angeles Bikeways GeoHub](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/explore?location=34.024420%2C-118.290016%2C15).
 
-Below is a tabular description of the operations and resulting schema of this file. Let `b` represent `Bike Lane Network` as a source and `s` represent `Slow Streets` as a source.
+**Note:** All schema descriptions and data processing details listed in this section are taken from the Open Data Portal as of April 2026.
 
-| Column Name       | Description                                                                                          | Transformation                                                                                                                                                | Data Type |
-| ----------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| source_id         | Unique segment identifier for the record from source file. Pair with `source` for unique identifiyer | rename `objectid` field                                                                                                                                       | String    |
-| street_name       | Primary street name for the segment                                                                  | Rename `streetname` field                                                                                                                                     | String    |
-| street_from       | Starting cross street                                                                                | `coalesce(b.from_st, s.f_st)`                                                                                                                                 | String    |
-| street_to         | Ending cross street                                                                                  | `coalesce(b.to_st, s.t_st)`                                                                                                                                   | String    |
-| project_name      | Name of project associated with street segment                                                       | NULL                                                                                                                                                          | String    |
-| bikeway_class     | Bikeway classification as numeral or Slow Street (I, IV, SLOW STREET)                                | translate `coalesce(b.facility_t, ('SLOW STREET' if s) )` to numeral (`CLASS IV' -> 'IV'`)                                                                    | String    |
-| completion_year   | Final/computed completion year of project                                                            | `max(coalesce(b.install_yr, year(s.install_date), coalesce(b.update_yr, NULL)))`                                                                              | Number    |
-| completion_month  | Month the segment was completed (when available)                                                     | `coalesce(b.update_mo, NULL) if coalesce(b.install_yr, year(s.install_date) > coalesce(b.update_yr, NULL) else coalesce(b.install_mo, month(s.install_date))` | Number    |
-| status            | Project status mapped to app status values (see `bike-lane-tracker/src/@types/projects`)             | `b` ->`'complete'`. `s` -> `'complete'` or `'planned'`                                                                                                        | String    |
-| lane_miles        | Segment length in lane miles (counts both directions of project when applicable)                     | `round_dec(length, 5)`                                                                                                                                        | Number    |
-| geometry          | Spatial geometry for the segment                                                                     |                                                                                                                                                               | geometry  |
-| city              | City data represents                                                                                 | `'San Francisco'`                                                                                                                                             | String    |
-| source            | Source system/category                                                                               | b -> `'Bike Network'` s -> `'Slow Street'`                                                                                                                    | String    |
-| source_updated_at | Last time source file was updated                                                                    | rename `data_loaded_at`                                                                                                                                       | DateTime  |
+#### Additional Details
 
-## Load
+- **Row Count:** ~7.5K
+- **Row Unit:** Intersection or street segment
+- **Geographic Unit:** Latitude/Longitude
 
-The current load process is simple. The output `.geojson` file from the Transform is currently being statically loaded into the `bike-lane-tracker` project.
+**Note:** As of April 2026, data and metadata last updated at 2/19/2026.
 
-## What Next
+#### Schema
 
-1. Continue to build out data process.
-   - Data quality verification.
-   - Direct API calls are supported for [Bike Network](https://data.sfgov.org/resource/ygmz-vaxd.json) and [Slow Street](https://data.sfgov.org/resource/hkz3-itiu.geojson) sources.
-2. Determine where to find the additional data to complete the feautres listed on the Figma (i.e. in progress or planned bike lane projects).
-3. Determine storage and loading requirements (e.g. Static files? DB? API?).
+| Field                    | Data Type                       |
+| ------------------------ | ------------------------------- |
+| assetid                  | Double-precision decimal number |
+| sect_id                  | Character string                |
+| flag                     | Long integer                    |
+| inputdate                | Date                            |
+| update_date              | Date                            |
+| install_da               | Date                            |
+| fy                       | Character string                |
+| year\_                   | Double-precision decimal number |
+| st_name                  | Character string                |
+| st_from                  | Character string                |
+| st_to                    | Character string                |
+| comments                 | Character string                |
+| limits                   | Character string                |
+| class                    | Long integer                    |
+| project_name             | Character string                |
+| bikeway                  | Character string                |
+| project_type             | Character string                |
+| retiretype               | Character string                |
+| retire                   | Character string                |
+| upgraded_from            | Character string                |
+| st_type                  | Character string                |
+| street_des               | Character string                |
+| st_width                 | Double-precision decimal number |
+| cl_miles                 | Double-precision decimal number |
+| lane_miles               | Double-precision decimal number |
+| cd                       | Character string                |
+| network                  | Character string                |
+| region                   | Character string                |
+| one_dir_bw               | Character string                |
+| checked                  | Long integer                    |
+| tag                      | Short integer                   |
+| other                    | Character string                |
+| mp2035_network           | Character string                |
+| interu_flag              | Short integer                   |
+| classiv_protection       | Short integer                   |
+| classiv_protection_notes | Character string                |
+| classiv_protection_type  | Character string                |
+| compare                  | Long integer                    |
+| bikeway_id               | Long integer                    |
+| shape\_\_length          | Double-precision decimal number |
+
+## Source 4: Baserow - BIKEWAYS_PROTECTED_INCOMPLETE
+
+#### Description
+
+This dataset is a manually maintained set of yet-to-be-completed protected bikeway projects in Los Anges AND San Francisco. The data can be found on the project's [Baserow database](https://baserow.io/database/434089/table/964704/1891281).This was created because yet-to-be-completed project data is not clearly maintained by city sources.
+
+#### Additional Details
+
+- **Row Count:** <50
+- **Row Unit:** Intersection or street segment
+- **Geographic Unit:** Latitude/Longitude
+- **Data Upated:** Manually, as Needed
+
+#### Schema
+
+| id | | Number |
+| street_name | Primary street name for the segment | String |
+| street_from | Starting cross street | String |
+| street_to | Ending cross street | String |
+| project_name | Name of project associated with street segment | String |
+| project_url | url of project associated with street segment | String |
+| bikeway_class | Bikeway classification value for the project | String |
+| status | Project status mapped from the Baserow select field | String |
+| two_way | flag for two-way bike lanes | Boolean |
+| geometry | string value of geometry object that will be translated to a proper geometry object through ETL | String |
+| city | City data represents | String |
+| created_at | When row was created | Timestamp |
+| updated_at | Last time row was updated | Timestamp |
