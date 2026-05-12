@@ -9,7 +9,7 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysSanFrancisco2026-05-08.json';
+import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysAll2026-05-12.json';
 import {
   STATUS_LABELS,
   type Projects,
@@ -17,6 +17,7 @@ import {
 } from './@types/project';
 
 const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+const DISPLAY_CITY = import.meta.env.VITE_DISPLAY_CITY;
 
 /**
  * This function accumulates all bike segment data by completion year, returning
@@ -53,9 +54,19 @@ function getCompletedMilesByYear(
 }
 
 function App() {
-  // bike-lanes tab header data calculations
+  // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
   const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
-  const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
+  const filteredCityBikewaySegmentData: Projects = {
+    type: 'FeatureCollection',
+    features: bikewaySegmentData.features.filter(
+      (feature) => feature.properties.city === DISPLAY_CITY,
+    ),
+  };
+
+  // yearly totals for tab header and charts
+  const completedMilesByYear = getCompletedMilesByYear(
+    filteredCityBikewaySegmentData,
+  );
   const displayYearData = completedMilesByYear.find(
     (data) => data.year === DISPLAY_YEAR,
   );
@@ -73,7 +84,7 @@ function App() {
       icon: bikerIcon,
       content: (
         <ProtectedBikeLanesTab
-          projects={bikewaySegmentData}
+          projects={filteredCityBikewaySegmentData}
           completedMilesByYear={completedMilesByYear}
         />
       ),
@@ -103,11 +114,11 @@ function App() {
               href="https://www.streetsforallsf.org"
               className="inline-flex gap-1 items-center no-underline! text-gray"
             >
-              San Francisco
+              {DISPLAY_CITY}
               <Icon icon="meteor-icons:chevron-right" />
             </a>
             <h1 className="font-bold text-3xl">
-              San Francisco: Protected Bike Network Tracker
+              {DISPLAY_CITY}: Protected Bike Network Tracker
             </h1>
           </header>
 
