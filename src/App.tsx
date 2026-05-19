@@ -9,7 +9,7 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysAll2026-05-12.json';
+import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysAll2026-05-19.json';
 import {
   STATUS_LABELS,
   type Projects,
