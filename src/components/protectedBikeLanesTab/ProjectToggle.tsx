@@ -3,8 +3,7 @@ import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
 import { type Projects, type Project } from '../../@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+import { DEFAULT_YEAR } from '../../utils/constants';
 
 type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
 
@@ -93,8 +92,8 @@ function ProjectToggle({ projects }: { projects: Projects }) {
 
   const toggles = [
     {
-      id: `${DISPLAY_YEAR}`,
-      title: `${DISPLAY_YEAR} Projects`,
+      id: `${DEFAULT_YEAR}`,
+      title: `${DEFAULT_YEAR} Projects`,
       content: <ProjectsCurrentYear projectsMerged={projectsMerged} />,
     },
     {

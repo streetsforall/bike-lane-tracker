@@ -1,21 +1,20 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
 import type { ProjectYearlySum } from '../../../@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+import { DEFAULT_YEAR } from '../../../utils/constants';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
 function getPrevYearProratedMiles(milesByYear: ProjectYearlySum[]) {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
 
-  // Only show prorated miles if we are in the same year as DISPLAY_YEAR to ensure prorated monthly display is relevant.
-  // Example: If we are in 02/2026 but still showing 2025 as DISPLAY_YEAR, there is no need to show prorated miles.
-  if (currentYear !== DISPLAY_YEAR) {
+  // Only show prorated miles if we are in the same year as DEFAULT_YEAR to ensure prorated monthly display is relevant.
+  // Example: If we are in 02/2026 but still showing 2025 as DEFAULT_YEAR, there is no need to show prorated miles.
+  if (currentYear !== DEFAULT_YEAR) {
     return null;
   } else {
     const prevYearData = milesByYear.find(
-      (data) => data.year === DISPLAY_YEAR - 1,
+      (data) => data.year === DEFAULT_YEAR - 1,
     );
 
     return prevYearData ? (prevYearData.lane_miles / 12) * currentMonth : null;

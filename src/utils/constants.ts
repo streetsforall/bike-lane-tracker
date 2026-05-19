@@ -1,6 +1,28 @@
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import { getPropertyFromCss, convertRemToPixels } from './styling';
 
+/* App Config */
+
+const DEFAULT_YEAR =
+  Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
+
+const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
+
+const CITY_MAP = {
+  'San Francisco': {
+    id: 'san-francisco',
+    name: 'San Francisco',
+    clickThroughUrl: 'https://www.streetsforallsf.org',
+  },
+  'Los Angeles': {
+    id: 'los-angeles',
+    name: 'Los Angeles',
+    clickThroughUrl: 'https://www.streetsforall.org',
+  },
+};
+
+type City = keyof typeof CITY_MAP;
+
 /* Chart Config */
 const LINE_HEIGHT = 1;
 
@@ -44,4 +66,15 @@ const MAP_CONFIG = {
   ] as LngLatBoundsLike,
 };
 
-export { LINE_HEIGHT, SCALE_MAX_MILES, FONT, COLORS, BREAKPOINTS, MAP_CONFIG };
+export {
+  type City,
+  DEFAULT_YEAR,
+  DEFAULT_CITY,
+  CITY_MAP,
+  LINE_HEIGHT,
+  SCALE_MAX_MILES,
+  FONT,
+  COLORS,
+  BREAKPOINTS,
+  MAP_CONFIG,
+};

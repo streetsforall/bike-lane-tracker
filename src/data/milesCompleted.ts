@@ -1,30 +1,30 @@
 import type { MilesCompleted } from '../@types/milesCompleted';
-const DISPLAY_CITY = import.meta.env.VITE_DISPLAY_CITY;
+const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY;
 
 export const milesCompletedDummyData: MilesCompleted[] = [
   {
     year: 2021,
-    city: DISPLAY_CITY,
+    city: DEFAULT_CITY,
     miles: 9.9,
   },
   {
     year: 2022,
-    city: DISPLAY_CITY,
+    city: DEFAULT_CITY,
     miles: 13.1,
   },
   {
     year: 2023,
-    city: DISPLAY_CITY,
+    city: DEFAULT_CITY,
     miles: 11.7,
   },
   {
     year: 2024,
-    city: DISPLAY_CITY,
+    city: DEFAULT_CITY,
     miles: 12.1,
   },
   {
     year: 2025,
-    city: DISPLAY_CITY,
+    city: DEFAULT_CITY,
     miles: 4.3,
   },
   {

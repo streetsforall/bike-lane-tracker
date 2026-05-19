@@ -3,11 +3,9 @@ import type {
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
-import { COLORS } from '../../../utils/constants';
+import { COLORS, DEFAULT_YEAR } from '../../../utils/constants';
 import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
 
 function ProjectMapCurrentYear({
   projectsMerged,
@@ -32,7 +30,7 @@ function ProjectMapCurrentYear({
   }));
 
   const legend = {
-    title: `${DISPLAY_YEAR} Projects: Status`,
+    title: `${DEFAULT_YEAR} Projects: Status`,
     items: legendItems,
   };
 

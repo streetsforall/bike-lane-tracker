@@ -12,6 +12,7 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
+  DEFAULT_YEAR,
   COLORS,
   FONT,
   LINE_HEIGHT,
@@ -19,8 +20,6 @@ import {
 } from '../../../utils/constants';
 
 import type { ProjectYearlySum } from '../../../@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
 
 ChartJS.register(
   CategoryScale,
@@ -47,7 +46,7 @@ function MilesCompletedSingleBarChart({
   completedMilesByYear: ProjectYearlySum[];
 }) {
   const filteredMilesByYear = completedMilesByYear.filter(
-    (data) => data.year > DISPLAY_YEAR - 4 && data.year <= DISPLAY_YEAR,
+    (data) => data.year > DEFAULT_YEAR - 4 && data.year <= DEFAULT_YEAR,
   );
 
   const datasets: ChartDataset<'bar', ProjectYearlySum[]>[] = [

@@ -1,7 +1,7 @@
 import { type ProjectTableColumn, type Project } from '../../../@types/project';
-import Table from '../../Table';
+import { DEFAULT_YEAR } from '../../../utils/constants';
 
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+import Table from '../../Table';
 
 function ProjectTableCompletedAllTime({
   projectsMergedCompleted,
@@ -28,7 +28,7 @@ function ProjectTableCompletedAllTime({
   // This ensures table focuses on recent completions.
   const filteredProjects = projectsMergedCompleted.filter((feature) => {
     const completionYear = feature.properties.completion_year ?? 0;
-    return completionYear > DISPLAY_YEAR - 4 && completionYear <= DISPLAY_YEAR;
+    return completionYear > DEFAULT_YEAR - 4 && completionYear <= DEFAULT_YEAR;
   });
 
   const tableData = filteredProjects.map((feature) => {
@@ -39,16 +39,16 @@ function ProjectTableCompletedAllTime({
 
     let backgroundColorClass;
     switch (completion_year) {
-      case DISPLAY_YEAR:
+      case DEFAULT_YEAR:
         backgroundColorClass = 'bg-purple-dark';
         break;
-      case DISPLAY_YEAR - 1:
+      case DEFAULT_YEAR - 1:
         backgroundColorClass = 'bg-green';
         break;
-      case DISPLAY_YEAR - 2:
+      case DEFAULT_YEAR - 2:
         backgroundColorClass = 'bg-blue';
         break;
-      case DISPLAY_YEAR - 3:
+      case DEFAULT_YEAR - 3:
         backgroundColorClass = 'bg-orange';
         break;
       default:

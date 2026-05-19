@@ -1,8 +1,7 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjectTableCurrentYear from './ProjectTableCurrentYear';
 import { STATUS_LABELS, type Project } from '../../../@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+import { DEFAULT_YEAR } from '../../../utils/constants';
 
 function CurrentYearProjects({
   projectsMerged,
@@ -14,7 +13,7 @@ function CurrentYearProjects({
     const status = STATUS_LABELS[feature.properties?.status];
     const completionYear = feature.properties?.completion_year ?? 0;
 
-    return status !== STATUS_LABELS.complete || completionYear === DISPLAY_YEAR;
+    return status !== STATUS_LABELS.complete || completionYear === DEFAULT_YEAR;
   });
 
   return (
