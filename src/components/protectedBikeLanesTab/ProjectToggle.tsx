@@ -106,9 +106,7 @@ function ProjectToggle({ projects }: { projects: Projects }) {
 
   return (
     <section>
-      <h2 className="mb-6 font-bold text-2xl">
-        SF Protected Bike Lane Projects
-      </h2>
+      <h2 className="mb-6 font-bold text-2xl">Protected Bike Lane Projects</h2>
 
       <Tabs.Root className="flex flex-col" defaultValue={toggles[0].id}>
         <Tabs.List
