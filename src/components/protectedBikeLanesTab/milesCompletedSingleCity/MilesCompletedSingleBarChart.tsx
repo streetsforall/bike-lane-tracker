@@ -16,8 +16,8 @@ import {
   COLORS,
   FONT,
   LINE_HEIGHT,
-  SCALE_MAX_MILES,
 } from '../../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../../utils/styling';
 
 import type { ProjectYearlySum } from '../../../@types/project';
 
@@ -47,6 +47,9 @@ function MilesCompletedSingleBarChart({
 }) {
   const filteredMilesByYear = completedMilesByYear.filter(
     (data) => data.year > DEFAULT_YEAR - 4 && data.year <= DEFAULT_YEAR,
+  );
+  const scaleMaxMiles = getRoundedScaleMaxMiles(
+    Math.max(...filteredMilesByYear.map((data) => data.lane_miles), 0),
   );
 
   const datasets: ChartDataset<'bar', ProjectYearlySum[]>[] = [
@@ -104,7 +107,7 @@ function MilesCompletedSingleBarChart({
             return value + ' mi';
           },
         },
-        max: SCALE_MAX_MILES,
+        max: scaleMaxMiles,
       },
     },
     plugins: {

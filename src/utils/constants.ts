@@ -34,8 +34,6 @@ type MapConfig = {
 /* Chart Config */
 const LINE_HEIGHT = 1;
 
-const SCALE_MAX_MILES = 15;
-
 const FONT = getPropertyFromCss('--font-sans');
 
 const COLORS = {
@@ -92,7 +90,6 @@ export {
   DEFAULT_CITY,
   CITY_MAP,
   LINE_HEIGHT,
-  SCALE_MAX_MILES,
   FONT,
   COLORS,
   BREAKPOINTS,

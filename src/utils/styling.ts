@@ -14,4 +14,8 @@ function convertRemToPixels(remValue: number): number {
   return remValue * rootFontSize;
 }
 
-export { getPropertyFromCss, convertRemToPixels };
+function getRoundedScaleMaxMiles(maxValue: number, increment = 5) {
+  return Math.max(increment, Math.ceil(maxValue / increment) * increment);
+}
+
+export { getPropertyFromCss, convertRemToPixels, getRoundedScaleMaxMiles };
