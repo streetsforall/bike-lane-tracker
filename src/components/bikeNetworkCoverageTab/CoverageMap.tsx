@@ -7,8 +7,7 @@ import Map, {
   type LineLayerSpecification,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { COLORS, MAP_CONFIG } from '../../utils/constants';
-import { useCity } from '../../context/useCity';
+import { COLORS, MAP_CONFIG, type City } from '../../utils/constants';
 import type { LegendItem } from '../../@types/map';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -35,11 +34,12 @@ function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
 function ProjectMap({
   networksGeoJson,
   gapsGeoJson,
+  selectedCity,
 }: {
   networksGeoJson: GeoJSON.FeatureCollection;
   gapsGeoJson: GeoJSON.FeatureCollection;
+  selectedCity: City;
 }) {
-  const { selectedCity } = useCity();
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
 

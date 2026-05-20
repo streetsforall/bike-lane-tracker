@@ -1,5 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@iconify/react';
+import { useState } from 'react';
 
 import '@fontsource-variable/inter';
 import './App.css';
@@ -15,8 +16,12 @@ import {
   type Projects,
   type ProjectYearlySum,
 } from './@types/project';
-import { CITY_MAP, DEFAULT_YEAR } from './utils/constants';
-import { useCity } from './context/useCity';
+import {
+  CITY_MAP,
+  DEFAULT_CITY,
+  DEFAULT_YEAR,
+  type City,
+} from './utils/constants';
 
 /**
  * This function accumulates all bike segment data by completion year, returning
@@ -53,8 +58,7 @@ function getCompletedMilesByYear(
 }
 
 function App() {
-  // City is shared app state used by header and map sections.
-  const { selectedCity, setSelectedCity } = useCity();
+  const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
 
   // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
   const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
@@ -89,6 +93,7 @@ function App() {
           key={`protected-bike-lanes-${CITY_MAP[selectedCity].id}`} // forces remount and data refresh on city change
           projects={filteredCityBikewaySegmentData}
           completedMilesByYear={completedMilesByYear}
+          selectedCity={selectedCity}
         />
       ),
     },
@@ -102,6 +107,7 @@ function App() {
       content: (
         <BikeNetworkCoverageTab
           key={`bike-network-${CITY_MAP[selectedCity].id}`}
+          selectedCity={selectedCity}
         />
       ),
     },
@@ -120,7 +126,7 @@ function App() {
           {Object.keys(CITY_MAP).map((city) => (
             <button
               key={city}
-              onClick={() => setSelectedCity(city as keyof typeof CITY_MAP)}
+              onClick={() => setSelectedCity(city as City)}
               className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                 selectedCity === city
                   ? 'border-orange bg-orange-light text-black'
@@ -135,7 +141,6 @@ function App() {
       <div className="container mx-auto px-8">
         <section className="mb-12">
           <header className="mb-4">
-            {/* if San Francisco, use streetsforallsf else use streetsforall */}
             <a
               href={CITY_MAP[selectedCity].clickThroughUrl}
               className="inline-flex gap-1 items-center no-underline! text-gray"

@@ -12,8 +12,7 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { MAP_CONFIG } from '../../utils/constants';
-import { useCity } from '../../context/CityContext';
+import { MAP_CONFIG, type City } from '../../utils/constants';
 import type { Legend, LegendItem } from '../../@types/map';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -48,12 +47,13 @@ function ProjectMap({
   geoJson,
   legend,
   lineColorSpecification,
+  selectedCity,
 }: {
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+  selectedCity: City;
 }) {
-  const { selectedCity } = useCity();
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();

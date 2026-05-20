@@ -3,14 +3,16 @@ import type {
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
-import { COLORS, DEFAULT_YEAR } from '../../../utils/constants';
+import { COLORS, DEFAULT_YEAR, type City } from '../../../utils/constants';
 import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 function ProjectMapCurrentYear({
   projectsMerged,
+  selectedCity,
 }: {
   projectsMerged: Project[];
+  selectedCity: City;
 }) {
   // Compile legend
   const statuses = [
@@ -59,6 +61,7 @@ function ProjectMapCurrentYear({
       geoJson={projectsGeoJson}
       legend={legend}
       lineColorSpecification={lineColorSpecification}
+      selectedCity={selectedCity}
     />
   );
 }

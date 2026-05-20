@@ -1,12 +1,14 @@
 import ProjectMapCurrentYear from './ProjectMapCurrentYear';
 import ProjectTableCurrentYear from './ProjectTableCurrentYear';
 import { STATUS_LABELS, type Project } from '../../../@types/project';
-import { DEFAULT_YEAR } from '../../../utils/constants';
+import { DEFAULT_YEAR, type City } from '../../../utils/constants';
 
 function CurrentYearProjects({
   projectsMerged,
+  selectedCity,
 }: {
   projectsMerged: Project[];
+  selectedCity: City;
 }) {
   // Filter for projects still in progress or completed in current year
   const projectsCurrentYear = projectsMerged.filter((feature) => {
@@ -18,7 +20,10 @@ function CurrentYearProjects({
 
   return (
     <div className="flex flex-col gap-12">
-      <ProjectMapCurrentYear projectsMerged={projectsCurrentYear} />
+      <ProjectMapCurrentYear
+        projectsMerged={projectsCurrentYear}
+        selectedCity={selectedCity}
+      />
       <ProjectTableCurrentYear projectsMerged={projectsCurrentYear} />
     </div>
   );
