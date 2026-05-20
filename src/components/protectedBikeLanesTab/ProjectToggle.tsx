@@ -3,8 +3,7 @@ import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
 import { type Projects, type Project } from '../../@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
+import { DEFAULT_YEAR, type City } from '../../utils/constants';
 
 type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
 
@@ -88,19 +87,35 @@ function mergeProjects(projects: Project[]): Project[] {
   return Array.from(projectsByStreet.values());
 }
 
-function ProjectToggle({ projects }: { projects: Projects }) {
+function ProjectToggle({
+  projects,
+  selectedCity,
+}: {
+  projects: Projects;
+  selectedCity: City;
+}) {
   const projectsMerged = mergeProjects(projects.features);
 
   const toggles = [
     {
-      id: `${DISPLAY_YEAR}`,
-      title: `${DISPLAY_YEAR} Projects`,
-      content: <ProjectsCurrentYear projectsMerged={projectsMerged} />,
+      id: `${DEFAULT_YEAR}`,
+      title: `${DEFAULT_YEAR} Projects`,
+      content: (
+        <ProjectsCurrentYear
+          projectsMerged={projectsMerged}
+          selectedCity={selectedCity}
+        />
+      ),
     },
     {
       id: 'all-time',
       title: 'Completed All-Time',
-      content: <ProjectsCompletedAllTime projectsMerged={projectsMerged} />,
+      content: (
+        <ProjectsCompletedAllTime
+          projectsMerged={projectsMerged}
+          selectedCity={selectedCity}
+        />
+      ),
     },
   ];
 

@@ -4,8 +4,9 @@ import type { Projects } from '../../@types/project';
 import gapData from '../../data/gapsGeo.json';
 import networkData from '../../data/networksGeo.json';
 import CoverageTable from './CoverageTable';
+import type { City } from '../../utils/constants';
 
-function BikeNetworkCoverageTab() {
+function BikeNetworkCoverageTab({ selectedCity }: { selectedCity: City }) {
   // Extract list of features
   const gaps = (gapData as Gaps).features;
 
@@ -28,6 +29,7 @@ function BikeNetworkCoverageTab() {
       <CoverageMap
         networksGeoJson={networksGeoJson}
         gapsGeoJson={gapData as GeoJSON.FeatureCollection}
+        selectedCity={selectedCity}
       />
       <CoverageTable gaps={gaps} />
     </div>

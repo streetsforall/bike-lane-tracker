@@ -7,7 +7,7 @@ import Map, {
   type LineLayerSpecification,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { COLORS, MAP_CONFIG } from '../../utils/constants';
+import { COLORS, MAP_CONFIG, type City } from '../../utils/constants';
 import type { LegendItem } from '../../@types/map';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -34,10 +34,13 @@ function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
 function ProjectMap({
   networksGeoJson,
   gapsGeoJson,
+  selectedCity,
 }: {
   networksGeoJson: GeoJSON.FeatureCollection;
   gapsGeoJson: GeoJSON.FeatureCollection;
+  selectedCity: City;
 }) {
+  const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
 
   // Compile legend
@@ -105,12 +108,12 @@ function ProjectMap({
       <Map
         ref={mapRef}
         initialViewState={{
-          longitude: MAP_CONFIG.INIT_LON,
-          latitude: MAP_CONFIG.INIT_LAT,
-          zoom: MAP_CONFIG.INIT_ZOOM,
+          longitude: cityMapConfig.INIT_LON,
+          latitude: cityMapConfig.INIT_LAT,
+          zoom: cityMapConfig.INIT_ZOOM,
         }}
-        maxBounds={MAP_CONFIG.MAX_BOUNDS}
-        minZoom={MAP_CONFIG.MIN_ZOOM}
+        maxBounds={cityMapConfig.MAX_BOUNDS}
+        minZoom={cityMapConfig.MIN_ZOOM}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
         style={{ height: '100%', width: '100%' }}

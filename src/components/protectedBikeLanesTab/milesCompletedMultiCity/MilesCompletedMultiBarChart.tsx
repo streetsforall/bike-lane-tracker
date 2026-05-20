@@ -15,8 +15,8 @@ import {
   COLORS,
   FONT,
   LINE_HEIGHT,
-  SCALE_MAX_MILES,
 } from '../../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../../utils/styling';
 
 // data
 import { milesCompletedDummyData } from '../../../data/milesCompleted';
@@ -49,6 +49,10 @@ ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 const filteredData = milesCompletedDummyData
   .filter((entry) => entry.year >= CHART_MIN_YEAR)
   .sort((a, b) => a.year - b.year);
+
+const scaleMaxMiles = getRoundedScaleMaxMiles(
+  Math.max(...filteredData.map((entry) => entry.miles), 0),
+);
 
 const datasets: ChartDataset<'bar', MilesCompleted[]>[] = Object.entries(
   CITY_COLOR_MAP,
@@ -103,7 +107,7 @@ const options: ChartOptions<'bar'> = {
           return value + ' mi';
         },
       },
-      max: SCALE_MAX_MILES,
+      max: scaleMaxMiles,
     },
   },
   plugins: {

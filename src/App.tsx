@@ -1,5 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@iconify/react';
+import { useState } from 'react';
 
 import '@fontsource-variable/inter';
 import './App.css';
@@ -9,15 +10,18 @@ import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 
-import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysAll2026-05-12.json';
+import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysAll2026-05-19.json';
 import {
   STATUS_LABELS,
   type Projects,
   type ProjectYearlySum,
 } from './@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
-const DISPLAY_CITY = import.meta.env.VITE_DISPLAY_CITY;
+import {
+  CITY_MAP,
+  DEFAULT_CITY,
+  DEFAULT_YEAR,
+  type City,
+} from './utils/constants';
 
 /**
  * This function accumulates all bike segment data by completion year, returning
@@ -54,12 +58,14 @@ function getCompletedMilesByYear(
 }
 
 function App() {
+  const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
+
   // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
   const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
   const filteredCityBikewaySegmentData: Projects = {
     type: 'FeatureCollection',
     features: bikewaySegmentData.features.filter(
-      (feature) => feature.properties.city === DISPLAY_CITY,
+      (feature) => feature.properties.city === selectedCity,
     ),
   };
 
@@ -68,7 +74,7 @@ function App() {
     filteredCityBikewaySegmentData,
   );
   const displayYearData = completedMilesByYear.find(
-    (data) => data.year === DISPLAY_YEAR,
+    (data) => data.year === DEFAULT_YEAR,
   );
 
   const tabs = [
@@ -84,8 +90,10 @@ function App() {
       icon: bikerIcon,
       content: (
         <ProtectedBikeLanesTab
+          key={`protected-bike-lanes-${CITY_MAP[selectedCity].id}`} // forces remount and data refresh on city change
           projects={filteredCityBikewaySegmentData}
           completedMilesByYear={completedMilesByYear}
+          selectedCity={selectedCity}
         />
       ),
     },
@@ -96,29 +104,52 @@ function App() {
       stat: '27%',
       subtitle: 'as of August 2025',
       icon: networkIcon,
-      content: <BikeNetworkCoverageTab />,
+      content: (
+        <BikeNetworkCoverageTab
+          key={`bike-network-${CITY_MAP[selectedCity].id}`}
+          selectedCity={selectedCity}
+        />
+      ),
     },
   ];
 
   return (
     <div className="flex flex-col gap-12">
-      <header className="p-8">
-        <a href="https://www.streetsforallsf.org">
+      <header className="flex items-center justify-between p-8">
+        <a
+          href={CITY_MAP[selectedCity].clickThroughUrl}
+          className="no-underline!"
+        >
           <img src={sfaLogo} alt="Streets For All logo" className="h-32 w-32" />
         </a>
+        <div className="flex gap-2">
+          {Object.keys(CITY_MAP).map((city) => (
+            <button
+              key={city}
+              onClick={() => setSelectedCity(city as City)}
+              className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                selectedCity === city
+                  ? 'border-orange bg-orange-light text-black'
+                  : 'border-gray-light bg-white text-gray hover:border-gray'
+              }`}
+            >
+              {city}
+            </button>
+          ))}
+        </div>
       </header>
       <div className="container mx-auto px-8">
         <section className="mb-12">
           <header className="mb-4">
             <a
-              href="https://www.streetsforallsf.org"
+              href={CITY_MAP[selectedCity].clickThroughUrl}
               className="inline-flex gap-1 items-center no-underline! text-gray"
             >
-              {DISPLAY_CITY}
+              {selectedCity}
               <Icon icon="meteor-icons:chevron-right" />
             </a>
             <h1 className="font-bold text-3xl">
-              {DISPLAY_CITY}: Protected Bike Network Tracker
+              Protected Bike Network Tracker
             </h1>
           </header>
 

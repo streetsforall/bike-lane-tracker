@@ -12,7 +12,7 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { MAP_CONFIG } from '../../utils/constants';
+import { MAP_CONFIG, type City } from '../../utils/constants';
 import type { Legend, LegendItem } from '../../@types/map';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -47,11 +47,14 @@ function ProjectMap({
   geoJson,
   legend,
   lineColorSpecification,
+  selectedCity,
 }: {
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+  selectedCity: City;
 }) {
+  const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
@@ -179,12 +182,12 @@ function ProjectMap({
       <Map
         ref={mapRef}
         initialViewState={{
-          longitude: MAP_CONFIG.INIT_LON,
-          latitude: MAP_CONFIG.INIT_LAT,
-          zoom: MAP_CONFIG.INIT_ZOOM,
+          longitude: cityMapConfig.INIT_LON,
+          latitude: cityMapConfig.INIT_LAT,
+          zoom: cityMapConfig.INIT_ZOOM,
         }}
-        maxBounds={MAP_CONFIG.MAX_BOUNDS}
-        minZoom={MAP_CONFIG.MIN_ZOOM}
+        maxBounds={cityMapConfig.MAX_BOUNDS}
+        minZoom={cityMapConfig.MIN_ZOOM}
         mapStyle={mapStyle}
         attributionControl={{ compact: true }}
         onMouseMove={onHover}

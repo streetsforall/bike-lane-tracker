@@ -12,15 +12,14 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
+  DEFAULT_YEAR,
   COLORS,
   FONT,
   LINE_HEIGHT,
-  SCALE_MAX_MILES,
 } from '../../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../../utils/styling';
 
 import type { ProjectYearlySum } from '../../../@types/project';
-
-const DISPLAY_YEAR = Number(import.meta.env.VITE_DISPLAY_YEAR);
 
 ChartJS.register(
   CategoryScale,
@@ -47,7 +46,10 @@ function MilesCompletedSingleBarChart({
   completedMilesByYear: ProjectYearlySum[];
 }) {
   const filteredMilesByYear = completedMilesByYear.filter(
-    (data) => data.year > DISPLAY_YEAR - 4 && data.year <= DISPLAY_YEAR,
+    (data) => data.year > DEFAULT_YEAR - 4 && data.year <= DEFAULT_YEAR,
+  );
+  const scaleMaxMiles = getRoundedScaleMaxMiles(
+    Math.max(...filteredMilesByYear.map((data) => data.lane_miles), 0),
   );
 
   const datasets: ChartDataset<'bar', ProjectYearlySum[]>[] = [
@@ -105,7 +107,7 @@ function MilesCompletedSingleBarChart({
             return value + ' mi';
           },
         },
-        max: SCALE_MAX_MILES,
+        max: scaleMaxMiles,
       },
     },
     plugins: {
