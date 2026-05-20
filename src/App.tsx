@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@iconify/react';
 
@@ -16,12 +15,8 @@ import {
   type Projects,
   type ProjectYearlySum,
 } from './@types/project';
-import {
-  type City,
-  CITY_MAP,
-  DEFAULT_YEAR,
-  DEFAULT_CITY,
-} from './utils/constants';
+import { CITY_MAP, DEFAULT_YEAR } from './utils/constants';
+import { useCity } from './context/useCity';
 
 /**
  * This function accumulates all bike segment data by completion year, returning
@@ -58,7 +53,8 @@ function getCompletedMilesByYear(
 }
 
 function App() {
-  const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
+  // City is shared app state used by header and map sections.
+  const { selectedCity, setSelectedCity } = useCity();
 
   // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
   const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
@@ -124,7 +120,7 @@ function App() {
           {Object.keys(CITY_MAP).map((city) => (
             <button
               key={city}
-              onClick={() => setSelectedCity(city as City)}
+              onClick={() => setSelectedCity(city as keyof typeof CITY_MAP)}
               className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                 selectedCity === city
                   ? 'border-orange bg-orange-light text-black'
