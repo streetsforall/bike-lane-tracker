@@ -53,11 +53,8 @@ The current load process is simple. The output `.geojson` file from the data pro
 ## What Next
 
 1. Continue to build out data process.
-   - retreive source data from API's
    - move process from manually run workbook, to scheduled job
 2. Refine data structure and integrity
    - create logic for `created_at` and `updated_at` columns
    - move group by `street_name`, `completion_year`, `status` logic to ETL steps
    - general data validation
-3. Consider Bike Lane Network Gaps feature work in development
-4. How will upcoming changes affect our "Load" process?
