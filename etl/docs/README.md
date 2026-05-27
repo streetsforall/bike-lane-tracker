@@ -2,6 +2,12 @@
 
 This document details source data and current ETL process for the data used in the Bike Lane Tracker project.
 
+## Running Commands
+
+Run ETL commands from the `etl/` directory:
+
+- `cd etl && npm run notebook`
+
 ## Extraction
 
 Data is pulled from the following sources:

@@ -1,0 +1,8 @@
+{
+  "name": "@bike-lane-tracker/etl",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "notebook": "jupyter lab sample_workbook/bikeway_segments_all.ipynb"
+  }
+}
