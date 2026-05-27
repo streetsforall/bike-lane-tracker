@@ -11,7 +11,9 @@ type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
  * Turf combine only supports valid line geometries, so we guard before combining.
  */
 function isLineGeometry(geometry: GeoJSON.Geometry): geometry is LineGeometry {
-  return geometry.type === 'LineString' || geometry.type === 'MultiLineString';
+  return (
+    geometry?.type === 'LineString' || geometry?.type === 'MultiLineString'
+  );
 }
 
 /**

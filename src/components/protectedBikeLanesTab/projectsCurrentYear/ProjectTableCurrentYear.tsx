@@ -65,7 +65,7 @@ function ProjectTableCurrentYear({
         sortValue: status,
       },
       miles: {
-        content: `${lane_miles.toFixed(2)} mi`,
+        content: `${lane_miles?.toFixed(2)} mi`,
         sortValue: lane_miles,
       },
       completion_year: {

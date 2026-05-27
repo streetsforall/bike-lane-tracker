@@ -44,7 +44,7 @@ function MilesCompletedSingleCity({
         <div className="flex items-center bg-gray-blue-light p-4 rounded-lg mt-4">
           <Icon icon="material-symbols:info-outline" className="text-xl mr-1" />
           <span>
-            At this time last year, {proratedMiles.toFixed(1)} miles of
+            At this time last year, {proratedMiles?.toFixed(1)} miles of
             protected bike lanes had been completed.
           </span>
         </div>

@@ -74,7 +74,7 @@ function ProjectTableCompletedAllTime({
         content: street_name ?? '-',
       },
       lane_miles: {
-        content: `${lane_miles.toFixed(2)} mi`,
+        content: `${lane_miles?.toFixed(2)} mi`,
         sortValue: lane_miles,
       },
     };

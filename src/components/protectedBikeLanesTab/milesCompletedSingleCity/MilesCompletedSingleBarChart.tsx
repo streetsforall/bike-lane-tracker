@@ -126,7 +126,7 @@ function MilesCompletedSingleBarChart({
           };
         },
         formatter: function (value) {
-          return value.lane_miles.toFixed(1) + ' mi';
+          return value.lane_miles?.toFixed(1) + ' mi';
         },
       },
       legend: {

@@ -82,7 +82,7 @@ function App() {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
       stat: displayYearData
-        ? `${displayYearData.lane_miles.toFixed(1)} miles`
+        ? `${displayYearData.lane_miles?.toFixed(1)} miles`
         : 'N/A',
       subtitle: displayYearData
         ? `completed in ${displayYearData.year}`
