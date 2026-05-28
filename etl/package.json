@@ -5,6 +5,10 @@
   "scripts": {
     "start": "poetry run python main.py",
     "run": "npm run start",
-    "notebook": "poetry run jupyter lab docs/bikeway_segments_all.ipynb"
+    "notebook": "poetry run jupyter lab docs/bikeway_segments_all.ipynb",
+    "lint": "poetry run ruff check src main.py",
+    "lint:fix": "poetry run ruff check --fix src main.py && poetry run ruff format src main.py",
+    "typecheck": "poetry run mypy src main.py",
+    "check": "npm run lint && npm run typecheck"
   }
 }

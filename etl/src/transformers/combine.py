@@ -1,10 +1,9 @@
-import datetime
 import os
 
 import geopandas as gpd
 import pandas as pd
 
-from src.config import BikewayClass, DESIRED_DIMENSIONS
+from src.config import DESIRED_DIMENSIONS, BikewayClass
 
 
 def combine_frames(
@@ -32,7 +31,15 @@ def standardize_combined(gdf_union_stage: pd.DataFrame) -> pd.DataFrame:
 
     # If 'street_name' is missing and bikeway_class is "I" fill "BIKE PATH" else fill "UNLABELED"
     gdf_combined_stage["street_name"] = gdf_combined_stage.apply(
-        lambda row: "BIKE PATH" if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value else ("UNLABELED" if pd.isna(row["street_name"]) else row["street_name"]),
+        lambda row: (
+            "BIKE PATH" 
+            if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value 
+            else (
+                "UNLABELED" 
+                if pd.isna(row["street_name"]) 
+                else row["street_name"]
+            ),
+        ),
         axis=1,
     )
     gdf_combined_stage["street_name"] = gdf_combined_stage["street_name"].str.upper()
@@ -67,7 +74,6 @@ def filter_protected(gdf_combined_stage: pd.DataFrame) -> pd.DataFrame:
 
 def export_outputs(df_export: pd.DataFrame, output_dir: str = "data/final") -> str:
     os.makedirs(output_dir, exist_ok=True)
-    short_timestamp_str = datetime.datetime.now().strftime("%Y-%m-%d")
 
     json_path = f"{output_dir}/protectedBikewaysAll.final.json"
 
