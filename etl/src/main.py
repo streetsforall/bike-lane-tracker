@@ -2,18 +2,25 @@ import geopandas as gpd
 import pandas as pd
 from dotenv import load_dotenv
 
-from src.fetchers.arcgis_bikeways_la import fetch_arcgis_bikeways_la
-from src.fetchers.baserow_manual_projects_la import fetch_baserow_manual_projects_la
-from src.fetchers.baserow_manual_projects_sf import fetch_baserow_manual_projects_sf
-from src.fetchers.socrata_bikeways_sf import fetch_socrata_bikeways_sf
-from src.fetchers.socrata_slow_streets_sf import fetch_socrata_slow_streets_sf
-from src.transformers.arcgis_bikeways_la import transform_arcgis_bikeways_la
-from src.transformers.baserow_manual_projects_la import transform_baserow_manual_projects_la
-from src.transformers.baserow_manual_projects_sf import transform_baserow_manual_projects_sf
-from src.transformers.combine import combine_frames, export_outputs, filter_protected, standardize_combined
-from src.transformers.socrata_bikeways_sf import transform_socrata_bikeways_sf
-from src.transformers.socrata_slow_streets_sf import transform_socrata_slow_streets_sf
+from src.fetchers import (
+    fetch_arcgis_bikeways_la,
+    fetch_baserow_manual_projects_la,
+    fetch_baserow_manual_projects_sf,
+    fetch_socrata_bikeways_sf,
+    fetch_socrata_slow_streets_sf,
+)
 
+from src.transformers import (
+    transform_arcgis_bikeways_la,
+    transform_baserow_manual_projects_la,
+    transform_baserow_manual_projects_sf,
+    transform_socrata_bikeways_sf,
+    transform_socrata_slow_streets_sf,
+    combine_frames,
+    export_outputs,
+    filter_protected,
+    standardize_combined,
+)
 
 def run() -> None:
     load_dotenv()

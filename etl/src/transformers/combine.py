@@ -30,7 +30,6 @@ def standardize_combined(gdf_union_stage: pd.DataFrame) -> pd.DataFrame:
     # update fields for grouping logic and update data types (coerce errors)
     gdf_combined_stage = gdf_union_stage.copy()
 
-    # street name field standardization
     # If 'street_name' is missing and bikeway_class is "I" fill "BIKE PATH" else fill "UNLABELED"
     gdf_combined_stage["street_name"] = gdf_combined_stage.apply(
         lambda row: "BIKE PATH" if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value else ("UNLABELED" if pd.isna(row["street_name"]) else row["street_name"]),
