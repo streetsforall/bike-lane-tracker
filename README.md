@@ -32,7 +32,8 @@ Install ETL dependencies:
 
 Run ETL pipeline:
 
-- `cd etl && npm run run`
+- `cd etl && npm run start`
+- `npm run etl:start`
 
 Run ETL notebook:
 
@@ -44,3 +45,7 @@ Environment variables used by ETL:
 - `SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow)
 - `SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required)
 - `SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)
+
+## Data Notes
+
+Currently, bike segments are being grouped on the following fields (`street_name`, `status`, `completion_year`)

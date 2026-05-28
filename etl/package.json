@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "run": "poetry run python main.py",
+    "start": "poetry run python main.py",
+    "run": "npm run start",
     "notebook": "poetry run jupyter lab docs/bikeway_segments_all.ipynb"
   }
 }

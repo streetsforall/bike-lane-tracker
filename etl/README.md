@@ -48,7 +48,7 @@ Set these before running in your `.env` file:
 From the `etl/` directory:
 
 ```bash
-npm run run
+npm run start
 ```
 
 ## Notebook

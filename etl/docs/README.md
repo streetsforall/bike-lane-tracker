@@ -8,7 +8,7 @@ Run ETL commands from the `etl/` directory:
 
 - `cd etl && poetry install`
 - `cd etl && npm run notebook`
-- `cd etl && npm run run`
+- `cd etl && npm run start`
 
 ## Extraction
 

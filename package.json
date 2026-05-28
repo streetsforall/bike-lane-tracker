@@ -8,7 +8,8 @@
     "etl"
   ],
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "etl:start": "npm run -w etl start"
   },
   "lint-staged": {
     "!(*.js|*.jsx|*.ts|*.tsx)": "prettier --write --ignore-unknown",
