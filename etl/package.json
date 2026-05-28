@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "scripts": {
     "start": "poetry run python main.py",
-    "format": "poetry run ruff format",
-    "fix": "poetry run ruff check --fix",
+    "format": "poetry run ruff format src main.py",
+    "fix": "poetry run ruff check --fix src main.py",
     "lint": "poetry run ruff check src main.py",
-    "typecheck": "poetry run mypy"
+    "typecheck": "poetry run mypy src main.py"
   }
 }
