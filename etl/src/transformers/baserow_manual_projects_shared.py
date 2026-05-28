@@ -11,7 +11,12 @@ from src.config import DESIRED_DIMENSIONS, Source
 def clean_geometry_input(geom_raw):
     if isinstance(geom_raw, str):
         geom_raw = geom_raw.strip()
-        geom_raw = geom_raw.replace("\u201c", '"').replace("\u201d", '"').replace("\u2018", "'").replace("\u2019", "'")
+        geom_raw = (
+            geom_raw.replace("\u201c", '"')
+            .replace("\u201d", '"')
+            .replace("\u2018", "'")
+            .replace("\u2019", "'")
+        )
 
         if geom_raw.startswith("{") and geom_raw.endswith("}"):
             try:
@@ -24,7 +29,11 @@ def clean_geometry_input(geom_raw):
                         geom_obj = features[0].get("geometry")
 
                 # if there is no type but there is coordinates. infer type by coordinates structure
-                if isinstance(geom_obj, dict) and "coordinates" in geom_obj and "type" not in geom_obj:
+                if (
+                    isinstance(geom_obj, dict)
+                    and "coordinates" in geom_obj
+                    and "type" not in geom_obj
+                ):
                     coords = geom_obj["coordinates"]
                     if isinstance(coords, list):
                         if all(
@@ -64,7 +73,8 @@ def transform_baserow_manual_projects_by_city(
 
             if geom is not None and not geom.is_empty:
                 base_miles = (
-                    gpd.GeoSeries([geom], crs="EPSG:4326").to_crs("EPSG:26910").length.iloc[0] / 1609.344
+                    gpd.GeoSeries([geom], crs="EPSG:4326").to_crs("EPSG:26910").length.iloc[0]
+                    / 1609.344
                 )
                 multiplier = 2.0 if bool(rec.get("two_way")) else 1.0
                 lane_miles = round(base_miles * multiplier, 5)
@@ -99,7 +109,9 @@ def transform_baserow_manual_projects_by_city(
             )
 
     # Build intermediate table with predictable columns even when empty
-    df_incomplete_raw = pd.DataFrame(flat_records).reindex(columns=DESIRED_DIMENSIONS, fill_value=pd.NA)
+    df_incomplete_raw = pd.DataFrame(flat_records).reindex(
+        columns=DESIRED_DIMENSIONS, fill_value=pd.NA
+    )
     df_row_errors = pd.DataFrame(row_errors)
 
     # Build GeoDataFrame in EPSG:4326 (source coordinates are lon/lat)

@@ -30,10 +30,16 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
     gdf_slow_streets_sf_proc["install_date_type_temp"] = pd.to_datetime(
         gdf_slow_streets_sf_proc["install_date"], errors="coerce"
     )
-    gdf_slow_streets_sf_proc["completion_year"] = gdf_slow_streets_sf_proc["install_date_type_temp"].dt.year
-    gdf_slow_streets_sf_proc["completion_month"] = gdf_slow_streets_sf_proc["install_date_type_temp"].dt.month
+    gdf_slow_streets_sf_proc["completion_year"] = gdf_slow_streets_sf_proc[
+        "install_date_type_temp"
+    ].dt.year
+    gdf_slow_streets_sf_proc["completion_month"] = gdf_slow_streets_sf_proc[
+        "install_date_type_temp"
+    ].dt.month
     gdf_slow_streets_sf_proc["source"] = Source.SLOW_STREETS.value
-    gdf_slow_streets_sf_proc["status"] = gdf_slow_streets_sf_proc.apply(map_status_slow_streets, axis=1)
+    gdf_slow_streets_sf_proc["status"] = gdf_slow_streets_sf_proc.apply(
+        map_status_slow_streets, axis=1
+    )
     gdf_slow_streets_sf_proc["city"] = City.SAN_FRANCISCO.value
     gdf_slow_streets_sf_proc["source_updated_at"] = gdf_slow_streets_sf_proc["data_loaded_at"]
 

@@ -32,13 +32,9 @@ def standardize_combined(gdf_union_stage: pd.DataFrame) -> pd.DataFrame:
     # If 'street_name' is missing and bikeway_class is "I" fill "BIKE PATH" else fill "UNLABELED"
     gdf_combined_stage["street_name"] = gdf_combined_stage.apply(
         lambda row: (
-            "BIKE PATH" 
-            if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value 
-            else (
-                "UNLABELED" 
-                if pd.isna(row["street_name"]) 
-                else row["street_name"]
-            ),
+            "BIKE PATH"
+            if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value
+            else ("UNLABELED" if pd.isna(row["street_name"]) else row["street_name"]),
         ),
         axis=1,
     )

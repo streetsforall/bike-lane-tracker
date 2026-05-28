@@ -27,13 +27,27 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
     )
 
     # temp float columns to calculate completion year and month
-    gdf_network_sf_proc["temp_float_install_yr"] = pd.to_numeric(gdf_network_sf_proc["install_yr"], errors="coerce")
-    gdf_network_sf_proc["temp_float_update_yr"] = pd.to_numeric(gdf_network_sf_proc["update_yr"], errors="coerce")
-    gdf_network_sf_proc["temp_float_install_mo"] = pd.to_numeric(gdf_network_sf_proc["install_mo"], errors="coerce")
-    gdf_network_sf_proc["temp_float_update_mo"] = pd.to_numeric(gdf_network_sf_proc["update_mo"], errors="coerce")
-    gdf_network_sf_proc["completion_year"] = gdf_network_sf_proc[["temp_float_install_yr", "temp_float_update_yr"]].max(axis=1)
+    gdf_network_sf_proc["temp_float_install_yr"] = pd.to_numeric(
+        gdf_network_sf_proc["install_yr"], errors="coerce"
+    )
+    gdf_network_sf_proc["temp_float_update_yr"] = pd.to_numeric(
+        gdf_network_sf_proc["update_yr"], errors="coerce"
+    )
+    gdf_network_sf_proc["temp_float_install_mo"] = pd.to_numeric(
+        gdf_network_sf_proc["install_mo"], errors="coerce"
+    )
+    gdf_network_sf_proc["temp_float_update_mo"] = pd.to_numeric(
+        gdf_network_sf_proc["update_mo"], errors="coerce"
+    )
+    gdf_network_sf_proc["completion_year"] = gdf_network_sf_proc[
+        ["temp_float_install_yr", "temp_float_update_yr"]
+    ].max(axis=1)
     gdf_network_sf_proc["completion_month"] = gdf_network_sf_proc.apply(
-        lambda row: row["temp_float_update_mo"] if row["temp_float_update_yr"] > row["temp_float_install_yr"] else row["temp_float_install_mo"],
+        lambda row: (
+            row["temp_float_update_mo"]
+            if row["temp_float_update_yr"] > row["temp_float_install_yr"]
+            else row["temp_float_install_mo"]
+        ),
         axis=1,
     )
 

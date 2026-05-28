@@ -50,4 +50,3 @@ def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
     gdf_network_la.columns = gdf_network_la.columns.str.lower()
     print(f"[fetch][arcgis_bikeways_la] Loaded {len(gdf_network_la)} records.")
     return gdf_network_la
-

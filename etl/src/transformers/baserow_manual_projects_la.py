@@ -7,5 +7,7 @@ from src.transformers.baserow_manual_projects_shared import (
 )
 
 
-def transform_baserow_manual_projects_la(rows_data_la: list[dict]) -> tuple[gpd.GeoDataFrame, pd.DataFrame]:
+def transform_baserow_manual_projects_la(
+    rows_data_la: list[dict],
+) -> tuple[gpd.GeoDataFrame, pd.DataFrame]:
     return transform_baserow_manual_projects_by_city(rows_data_la, City.LOS_ANGELES.value)

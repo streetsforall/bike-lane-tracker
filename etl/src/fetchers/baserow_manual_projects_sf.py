@@ -12,7 +12,9 @@ def fetch_baserow_manual_projects_sf() -> list[dict]:
         "Authorization": f"Token {token}",
     }
 
-    print(f"[fetch][baserow_manual_projects_sf] Starting request to Baserow table_id={sf_table_id}...")
+    print(
+        f"[fetch][baserow_manual_projects_sf] Starting request to Baserow table_id={sf_table_id}..."
+    )
     res_sf = requests.get(
         base_url.format(table_id=sf_table_id),
         headers=headers,
