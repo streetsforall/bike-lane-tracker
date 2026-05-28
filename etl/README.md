@@ -13,37 +13,50 @@ No new business logic was introduced in this step.
 
 ## Setup
 
-1. Create and activate the ETL-local virtual environment:
+1. Install Poetry (one-time):
+
+```bash
+curl -sSL https://install.python-poetry.org | python3 -
+```
+
+2. Install ETL dependencies:
 
 ```bash
 cd etl
-python3 -m venv .venv
-source .venv/bin/activate
+poetry install
 ```
 
-2. Install dependencies:
+3. Enter the virtual environment (optional):
 
 ```bash
-pip install -r requirements.txt
+poetry shell
 ```
+
+You can also run commands without entering a shell by using `poetry run ...`.
 
 ## Environment Variables
 
-Set these before running in your .env file:
+Set these before running in your `.env` file:
 
 - `SOCRATA_APP_TOKEN` (optional, recommended)
 - `SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow)
 - `SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required)
 - `SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)
 
-Example:
-
 ## Run
 
 From the `etl/` directory:
 
 ```bash
-./.venv/bin/python main.py
+npm run run
+```
+
+## Notebook
+
+From the `etl/` directory:
+
+```bash
+npm run notebook
 ```
 
 ## Output

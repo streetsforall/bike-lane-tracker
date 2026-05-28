@@ -6,7 +6,9 @@ This document details source data and current ETL process for the data used in t
 
 Run ETL commands from the `etl/` directory:
 
+- `cd etl && poetry install`
 - `cd etl && npm run notebook`
+- `cd etl && npm run run`
 
 ## Extraction
 
@@ -31,7 +33,7 @@ Source files are currently being downloaded manually. A shift to source API's is
 
 The transformation process details taking data from the above sources and wrangling them into the same schema, detailed below. Non-protected bike lane segments (Class II, Class III) are also filtered out in the process.
 
-The full transformation process is detailed and documented in the python workbook [bikeway_segments_all.ipynb](../sample_workbook/bikeway_segments_all.ipynb).
+The full transformation process is detailed and documented in the python workbook [bikeway_segments_all.ipynb](bikeway_segments_all.ipynb).
 
 #### Schema
 

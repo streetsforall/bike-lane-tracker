@@ -9,9 +9,9 @@ This repository uses npm workspaces with package-local commands.
 
 ## Frontend Node Version
 
-- Frontend Node version is pinned via `frontend/.nvmrc`.
-- Run `nvm use` inside `frontend/` before any npm command.
-- Engine requirements are enforced via `frontend/package.json` (`engines`) and `frontend/.npmrc` (`engine-strict=true`).
+- Node version is pinned via repo-root `.nvmrc`.
+- Run `nvm use` at repo root (or inside `frontend/`) before any npm command.
+- Engine requirements are enforced via `frontend/package.json` (`engines`) and repo-root `.npmrc` (`engine-strict=true`).
 
 Run frontend commands from `frontend/`:
 
@@ -20,8 +20,27 @@ Run frontend commands from `frontend/`:
 - `cd frontend && nvm use && npm run lint`
 - `cd frontend && nvm use && npm run preview`
 
-Run ETL notebook command from `etl/`:
+## ETL Poetry Setup
+
+Install Poetry (one-time):
+
+- `curl -sSL https://install.python-poetry.org | python3 -`
+
+Install ETL dependencies:
+
+- `cd etl && poetry install`
+
+Run ETL pipeline:
+
+- `cd etl && npm run run`
+
+Run ETL notebook:
 
 - `cd etl && npm run notebook`
 
-- Bikeway segment data is currently being grouped by a multi-key of (`street_name`, `completion_year`, and `status`).
+Environment variables used by ETL:
+
+- `SOCRATA_APP_TOKEN` (optional, recommended)
+- `SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow)
+- `SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required)
+- `SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)

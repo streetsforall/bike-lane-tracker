@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "bike-lane-tracker-etl"
+version = "0.1.0"
+description = "ETL pipeline for Bike Lane Tracker datasets"
+authors = []
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.14"
+pandas = ">=2.0"
+geopandas = ">=0.14"
+shapely = ">=2.0"
+requests = ">=2.31"
+pyogrio = ">=0.7"
+python-dotenv = ">=1.0"
+
+[tool.poetry.group.dev.dependencies]
+jupyterlab = ">=4.0"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
