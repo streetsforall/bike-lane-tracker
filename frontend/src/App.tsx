@@ -101,6 +101,14 @@ function App() {
     };
   }, []);
 
+  if (isDataLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-lg text-gray">Loading bikeway data...</p>
+      </div>
+    );
+  }
+
   // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
   const filteredCityBikewaySegmentData: Projects = {
     type: 'FeatureCollection',
