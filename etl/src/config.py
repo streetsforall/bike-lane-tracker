@@ -29,19 +29,19 @@ class BikewayClass(enum.Enum):
 
 
 DESIRED_DIMENSIONS = [
-    "source_id",  # renamed from objectid
-    "street_name",  # renamed from streetname
-    "street_from",  # renamed from from_st & f_st
-    "street_to",  # renamed from to_st & t_st
-    "project_name",  # NULL, manually matched later in processing
-    "project_url",  # NULL, manually matched later in processing
-    "bikeway_class",  # calculated column for bike lane type
-    "completion_year",  # calculated column from install and update dates
-    "completion_month",  # calculated column from install and update dates
-    "status",  # calculated column using source dependent mapping function
-    "lane_miles",  # rename length
+    "source_id",
+    "street_name",
+    "street_from",
+    "street_to",
+    "project_name",
+    "project_url",
+    "bikeway_class",
+    "completion_year",
+    "completion_month",
+    "status",
+    "lane_miles",
     "geometry",
-    "city",  # 'San Francisco'
-    "source",  # calculated column designating source file
-    "source_updated_at",  # renamed from data_loaded_at
+    "city",
+    "source",
+    "source_updated_at",
 ]
