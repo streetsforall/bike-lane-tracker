@@ -51,6 +51,12 @@ From the `etl/` directory:
 npm run start
 ```
 
+From the repo root, the same pipeline can be launched with:
+
+```bash
+npm run etl:start
+```
+
 ## Notebook
 
 From the `etl/` directory:

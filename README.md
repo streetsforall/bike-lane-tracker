@@ -32,8 +32,8 @@ Install ETL dependencies:
 
 Run ETL pipeline:
 
-- `cd etl && npm run start`
 - `npm run etl:start`
+- or `cd etl && npm run start`
 
 Run ETL notebook:
 

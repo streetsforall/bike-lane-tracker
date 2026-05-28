@@ -13,8 +13,10 @@ frontend/dist
 dist-ssr
 *.local
 
+# etl
 __pycache__/
 *.pyc
+.ruff_cache/
 
 # Editor directories and files
 .vscode/*
