@@ -1,6 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@iconify/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import '@fontsource-variable/inter';
 import './App.css';
@@ -9,8 +9,6 @@ import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
-
-import BIKEWAY_SEGMENT_DATA from './data/protectedBikewaysAll2026-05-19.json';
 import {
   STATUS_LABELS,
   type Projects,
@@ -59,9 +57,51 @@ function getCompletedMilesByYear(
 
 function App() {
   const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
+  const [bikewaySegmentData, setBikewaySegmentData] = useState<Projects>({
+    type: 'FeatureCollection',
+    features: [],
+  });
+  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [dataLoadError, setDataLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadBikewayData() {
+      setIsDataLoading(true);
+      setDataLoadError(null);
+
+      try {
+        const response = await fetch('/data/protectedBikewaysAll.final.json');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = (await response.json()) as Projects;
+        if (!cancelled) {
+          setBikewaySegmentData(data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setDataLoadError(
+            `Could not load bikeway data from /data/protectedBikewaysAll.final.json (${String(error)}).`,
+          );
+          setBikewaySegmentData({ type: 'FeatureCollection', features: [] });
+        }
+      } finally {
+        if (!cancelled) {
+          setIsDataLoading(false);
+        }
+      }
+    }
+
+    loadBikewayData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
-  const bikewaySegmentData = BIKEWAY_SEGMENT_DATA as Projects;
   const filteredCityBikewaySegmentData: Projects = {
     type: 'FeatureCollection',
     features: bikewaySegmentData.features.filter(
@@ -83,10 +123,14 @@ function App() {
       title: 'Protected Bike Lanes',
       stat: displayYearData
         ? `${displayYearData.lane_miles?.toFixed(1)} miles`
-        : 'N/A',
+        : isDataLoading
+          ? 'Loading...'
+          : 'N/A',
       subtitle: displayYearData
         ? `completed in ${displayYearData.year}`
-        : 'N/A',
+        : isDataLoading
+          ? 'loading dataset'
+          : 'N/A',
       icon: bikerIcon,
       content: (
         <ProtectedBikeLanesTab
@@ -161,6 +205,9 @@ function App() {
             year, but also the coverage our network provides.{' '}
             <a href="#">Learn more</a>
           </p>
+          {dataLoadError && (
+            <p className="mt-3 text-sm text-red-700">{dataLoadError}</p>
+          )}
         </section>
 
         <Tabs.Root className="flex flex-col" defaultValue={tabs[0].id}>

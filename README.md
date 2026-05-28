@@ -7,12 +7,18 @@
 
 This repository uses npm workspaces with package-local commands.
 
+## Frontend Node Version
+
+- Frontend Node version is pinned via `frontend/.nvmrc`.
+- Run `nvm use` inside `frontend/` before any npm command.
+- Engine requirements are enforced via `frontend/package.json` (`engines`) and `frontend/.npmrc` (`engine-strict=true`).
+
 Run frontend commands from `frontend/`:
 
-- `cd frontend && npm run dev`
-- `cd frontend && npm run build`
-- `cd frontend && npm run lint`
-- `cd frontend && npm run preview`
+- `cd frontend && nvm use && npm run dev`
+- `cd frontend && nvm use && npm run build`
+- `cd frontend && nvm use && npm run lint`
+- `cd frontend && nvm use && npm run preview`
 
 Run ETL notebook command from `etl/`:
 
