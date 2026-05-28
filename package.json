@@ -14,8 +14,9 @@
   "lint-staged": {
     "!(*.js|*.jsx|*.ts|*.tsx)": "prettier --write --ignore-unknown",
     "etl/**/*.py": [
-      "npm exec -w etl check",
-      "npm exec -w etl lint:fix"
+      "npm run -w etl format --",
+      "npm run -w etl fix --",
+      "npm run -w etl typecheck --"
     ],
     "frontend/**/*.{js,jsx,ts,tsx}": [
       "npm exec -w frontend eslint --",
