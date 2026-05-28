@@ -17,10 +17,10 @@ def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
 
     print("[fetch][arcgis_bikeways_la] Starting paginated request to LA Bikeways source...")
     while loop_count < max_loops:
-        query_params = {
+        query_params: dict[str, str | int] = {
             "where": "1=1",
             "outFields": "*",
-            "outSR": 4326,
+            "outSR": "4326",
             "f": "geojson",
             "resultOffset": offset,
             "resultRecordCount": limit,
@@ -28,6 +28,7 @@ def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
 
         print(f"[fetch][arcgis_bikeways_la] Requesting page with offset={offset}, limit={limit}...")
         res = requests.get(url, params=query_params)
+
         res.raise_for_status()
         print("[fetch][arcgis_bikeways_la] Page request completed successfully.")
         data = res.json()
