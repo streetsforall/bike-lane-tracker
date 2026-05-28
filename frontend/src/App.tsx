@@ -1,6 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@iconify/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import '@fontsource-variable/inter';
 import './App.css';
@@ -9,6 +9,7 @@ import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
+import { useBikewayData } from './hooks/useBikewayData';
 import {
   STATUS_LABELS,
   type Projects,
@@ -55,51 +56,26 @@ function getCompletedMilesByYear(
   }));
 }
 
+/**
+ * This function filters the full set of bike segment data to just the projects
+ * for a given city, based on the `city` property in each segment's properties
+ *
+ * @param projects - all bikeway segments detailed in data file
+ * @param selectedCity - the city to filter projects by
+ * @returns A filtered set of bikeway segments for the selected city
+ */
+function getCityProjects(projects: Projects, selectedCity: City): Projects {
+  return {
+    type: 'FeatureCollection',
+    features: projects.features.filter(
+      (feature) => feature.properties.city === selectedCity,
+    ),
+  };
+}
+
 function App() {
   const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
-  const [bikewaySegmentData, setBikewaySegmentData] = useState<Projects>({
-    type: 'FeatureCollection',
-    features: [],
-  });
-  const [isDataLoading, setIsDataLoading] = useState(true);
-  const [dataLoadError, setDataLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadBikewayData() {
-      setIsDataLoading(true);
-      setDataLoadError(null);
-
-      try {
-        const response = await fetch('/data/protectedBikewaysAll.final.json');
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = (await response.json()) as Projects;
-        if (!cancelled) {
-          setBikewaySegmentData(data);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setDataLoadError(
-            `Could not load bikeway data from /data/protectedBikewaysAll.final.json (${String(error)}).`,
-          );
-          setBikewaySegmentData({ type: 'FeatureCollection', features: [] });
-        }
-      } finally {
-        if (!cancelled) {
-          setIsDataLoading(false);
-        }
-      }
-    }
-
-    loadBikewayData();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { bikewaySegmentData, isDataLoading, dataLoadError } = useBikewayData();
 
   if (isDataLoading) {
     return (
@@ -109,18 +85,15 @@ function App() {
     );
   }
 
-  // protected bikeway segment data for the selected city - source for all bikeway segment props passed in bike-lanes tab components
-  const filteredCityBikewaySegmentData: Projects = {
-    type: 'FeatureCollection',
-    features: bikewaySegmentData.features.filter(
-      (feature) => feature.properties.city === selectedCity,
-    ),
-  };
+  const filteredCityBikewaySegmentData = getCityProjects(
+    bikewaySegmentData,
+    selectedCity,
+  );
 
-  // yearly totals for tab header and charts
   const completedMilesByYear = getCompletedMilesByYear(
     filteredCityBikewaySegmentData,
   );
+
   const displayYearData = completedMilesByYear.find(
     (data) => data.year === DEFAULT_YEAR,
   );
@@ -130,15 +103,11 @@ function App() {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
       stat: displayYearData
-        ? `${displayYearData.lane_miles?.toFixed(1)} miles`
-        : isDataLoading
-          ? 'Loading...'
-          : 'N/A',
+        ? `${displayYearData.lane_miles.toFixed(1)} miles`
+        : 'N/A',
       subtitle: displayYearData
         ? `completed in ${displayYearData.year}`
-        : isDataLoading
-          ? 'loading dataset'
-          : 'N/A',
+        : 'N/A',
       icon: bikerIcon,
       content: (
         <ProtectedBikeLanesTab
@@ -213,8 +182,9 @@ function App() {
             year, but also the coverage our network provides.{' '}
             <a href="#">Learn more</a>
           </p>
+
           {dataLoadError && (
-            <p className="mt-3 text-sm text-red-700">{dataLoadError}</p>
+            <p className="mt-3 text-sm text-red">{dataLoadError}</p>
           )}
         </section>
 
