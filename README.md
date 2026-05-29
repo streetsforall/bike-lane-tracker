@@ -20,32 +20,100 @@ Run frontend commands from `frontend/`:
 - `cd frontend && nvm use && npm run lint`
 - `cd frontend && nvm use && npm run preview`
 
-## ETL Poetry Setup
+## ETL (Python Modules)
 
-Install Poetry (one-time):
+This ETL flow fetches, processes, and writes data from relevant endpoints
 
-- `curl -sSL https://install.python-poetry.org | python3 -`
+#### Sources
 
-Install ETL dependencies:
+| Table                                                                                                                           | Source         | API                                                                                               | Description                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [MTA Bike Network Linear Features](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data) | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/ygmz-vaxd)                           | San Franscisco bikeway dataset used for completed bikeway segment coverage.                                                                                    |
+| [Slow Streets](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data)                                         | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/hkz3-itiu)                           | San Francisco Slow Streets segments used to capture implemented and planned slow street projects.                                                              |
+| [City of Los Angeles Bikeways](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about)                  | LA GeoHub      | [ArcGIS API Helper](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/api) | Los Angeles bikeway dataset used for completed bikeway segment coverage.                                                                                       |
+| [Custom In-Progress Project Table](https://baserow.io/database/434089/table/964704/1891281)                                     | Baserow.io     | [REST API](https://baserow.io/api-docs/database/434089)                                           | Manually maintained table for yet-to-be-completed projects and project details. Manual edit process detailed at [BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md). |
 
-- `cd etl && poetry install`
+\*Note: For additional info on these sources, check out [etl/docs/SOURCES.md](etl/docs/SOURCES.md).
 
-Run ETL pipeline:
+### Output Schema
 
-- `npm run etl:start`
-- or `cd etl && npm run start`
+| Column Name       | Description                                                                                          | Data Type |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | --------- |
+| source_id         | Unique segment identifier for the record from source file. Pair with `source` for unique identifier. | String    |
+| street_name       | Primary street name for the segment                                                                  | String    |
+| street_from       | Starting cross street                                                                                | String    |
+| street_to         | Ending cross street                                                                                  | String    |
+| project_name      | Name of project associated with street segment                                                       | String    |
+| bikeway_class     | Bikeway classification value for the project                                                         | String    |
+| completion_year   | Final or computed completion year of project                                                         | Number    |
+| completion_month  | Month the segment was completed when available                                                       | Number    |
+| status            | Project status mapped from the Baserow select field                                                  | String    |
+| lane_miles        | Segment length in miles, counting both directions when applicable                                    | Number    |
+| geometry          | Spatial geometry for the segment                                                                     | geometry  |
+| city              | City data represents                                                                                 | String    |
+| source            | Source system/category                                                                               | String    |
+| source_updated_at | Last time source row was updated                                                                     |
 
-Run ETL notebook:
+### Structure
 
-- `cd etl && npm run notebook`
+- `etl/main.py`: thin entrypoint wrapper (`from src.main import run`)
+- `etl/src/main.py`: ETL pipeline entrypoint
+- `etl/src/config.py`: enums and shared constants
+- `etl/src/fetchers/`: source data fetch logic
+- `etl/src/transformers/`: source transforms, combine/filter, export
 
-Environment variables used by ETL:
+### Output
 
-- `SOCRATA_APP_TOKEN` (optional, recommended)
-- `SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow)
-- `SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required)
+Exports a static.json `protectedBikewaysAll.final.json` written to `etl/data/final/`. This file is currently manually added to the `frontend/public/data` folder, but will become a daily scheduled job.
+
+### Setup
+
+1. Install Poetry (one-time):
+
+```bash
+curl -sSL https://install.python-poetry.org | python3 -
+```
+
+_Note: Other methods available_
+
+2. Install ETL dependencies:
+
+```bash
+cd etl
+poetry install
+```
+
+3. Enter the virtual environment (optional):
+
+```bash
+poetry shell
+```
+
+You can also run commands without entering a shell by using `poetry run ...`.
+
+### Environment Variables
+
+Set these before running in your `.env` file:
+
+- `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
+- `SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
+- `SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
 - `SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)
 
-## Data Notes
+### Run
 
-Currently, bike segments are being grouped on the following fields (`street_name`, `status`, `completion_year`)
+From the `etl/` directory:
+
+```bash
+npm run start
+```
+
+From the repo root, the same pipeline can be launched with:
+
+```bash
+npm run etl:start
+```
+
+### Data Notes
+
+Currently, bike segments are being grouped (on the front end) by the following fields (`street_name`, `status`, `completion_year`)
