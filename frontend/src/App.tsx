@@ -56,26 +56,10 @@ function getCompletedMilesByYear(
   }));
 }
 
-/**
- * This function filters the full set of bike segment data to just the projects
- * for a given city, based on the `city` property in each segment's properties
- *
- * @param projects - all bikeway segments detailed in data file
- * @param selectedCity - the city to filter projects by
- * @returns A filtered set of bikeway segments for the selected city
- */
-function getCityProjects(projects: Projects, selectedCity: City): Projects {
-  return {
-    type: 'FeatureCollection',
-    features: projects.features.filter(
-      (feature) => feature.properties.city === selectedCity,
-    ),
-  };
-}
-
 function App() {
   const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
-  const { bikewaySegmentData, isDataLoading, dataLoadError } = useBikewayData();
+  const { bikewaySegmentData, isDataLoading, dataLoadError } =
+    useBikewayData(selectedCity);
 
   if (isDataLoading) {
     return (
@@ -85,14 +69,7 @@ function App() {
     );
   }
 
-  const filteredCityBikewaySegmentData = getCityProjects(
-    bikewaySegmentData,
-    selectedCity,
-  );
-
-  const completedMilesByYear = getCompletedMilesByYear(
-    filteredCityBikewaySegmentData,
-  );
+  const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
 
   const displayYearData = completedMilesByYear.find(
     (data) => data.year === DEFAULT_YEAR,
@@ -112,7 +89,7 @@ function App() {
       content: (
         <ProtectedBikeLanesTab
           key={`protected-bike-lanes-${CITY_MAP[selectedCity].id}`} // forces remount and data refresh on city change
-          projects={filteredCityBikewaySegmentData}
+          projects={bikewaySegmentData}
           completedMilesByYear={completedMilesByYear}
           selectedCity={selectedCity}
         />

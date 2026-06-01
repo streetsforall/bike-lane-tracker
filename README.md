@@ -64,7 +64,12 @@ This ETL flow fetches, processes, and writes data from relevant endpoints
 
 ### Output
 
-Exports a static.json `protectedBikewaysAll.final.json` written to `etl/data/final/`. This file is currently manually added to the `frontend/public/data` folder, but will become a daily scheduled job.
+Exports two city-specific static JSON files to `etl/data/final/`:
+
+- `protectedBikewaysLosAngeles.final.json`
+- `protectedBikewaysSanFrancisco.final.json`
+
+These files are currently manually added to the `frontend/public/data` folder, but will become a daily scheduled job.
 
 ### Setup
 

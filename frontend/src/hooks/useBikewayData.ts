@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 
 import { type Projects } from '../@types/project';
+import { type City } from '../utils/constants';
 
-const DATA_FILE_PATH = '/data/protectedBikewaysAll.final.json';
+const CITY_DATA_FILE_PATHS: Record<City, string> = {
+  'Los Angeles': '/data/protectedBikewaysLosAngeles.final.json',
+  'San Francisco': '/data/protectedBikewaysSanFrancisco.final.json',
+};
 
 const EMPTY_PROJECTS: Projects = {
   type: 'FeatureCollection',
   features: [],
 };
 
-export function useBikewayData() {
+export function useBikewayData(selectedCity: City) {
   const [bikewaySegmentData, setBikewaySegmentData] =
     useState<Projects>(EMPTY_PROJECTS);
   const [isDataLoading, setIsDataLoading] = useState(true);
@@ -17,13 +21,14 @@ export function useBikewayData() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const dataFilePath = CITY_DATA_FILE_PATHS[selectedCity];
 
     const loadBikewayData = async () => {
       setIsDataLoading(true);
       setDataLoadError(null);
 
       try {
-        const response = await fetch(DATA_FILE_PATH, {
+        const response = await fetch(dataFilePath, {
           signal: controller.signal,
         });
         if (!response.ok) {
@@ -37,7 +42,7 @@ export function useBikewayData() {
       } catch (error) {
         if (!controller.signal.aborted) {
           setDataLoadError(
-            `Could not load bikeway data from ${DATA_FILE_PATH} (${String(error)}).`,
+            `Could not load bikeway data from ${dataFilePath} (${String(error)}).`,
           );
           setBikewaySegmentData(EMPTY_PROJECTS);
         }
@@ -53,7 +58,7 @@ export function useBikewayData() {
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [selectedCity]);
 
   return {
     bikewaySegmentData,

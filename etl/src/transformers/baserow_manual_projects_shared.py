@@ -109,19 +109,21 @@ def transform_baserow_manual_projects_by_city(
             )
 
     # Build intermediate table with predictable columns even when empty
-    df_incomplete_raw = pd.DataFrame(flat_records).reindex(
+    df_baserow_manual_raw = pd.DataFrame(flat_records).reindex(
         columns=DESIRED_DIMENSIONS, fill_value=pd.NA
     )
     df_row_errors = pd.DataFrame(row_errors)
 
     # Build GeoDataFrame in EPSG:4326 (source coordinates are lon/lat)
-    gdf_incomplete_stage = gpd.GeoDataFrame(df_incomplete_raw, geometry="geometry", crs="EPSG:4326")
+    gdf_baserow_manual_stage = gpd.GeoDataFrame(
+        df_baserow_manual_raw, geometry="geometry", crs="EPSG:4326"
+    )
 
     # Coerce timestamps and store as ISO-like strings for downstream JSON output.
-    gdf_incomplete_stage["source_updated_at"] = (
-        pd.to_datetime(gdf_incomplete_stage["source_updated_at"], utc=True, errors="coerce")
+    gdf_baserow_manual_stage["source_updated_at"] = (
+        pd.to_datetime(gdf_baserow_manual_stage["source_updated_at"], utc=True, errors="coerce")
         .dt.tz_localize(None)
         .dt.strftime("%Y-%m-%dT%H:%M:%S")
     )
 
-    return gdf_incomplete_stage, df_row_errors
+    return gdf_baserow_manual_stage, df_row_errors
