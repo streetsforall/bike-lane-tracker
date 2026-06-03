@@ -69,7 +69,7 @@ Exports two city-specific static JSON files to `etl/data/final/`:
 - `protectedBikewaysLosAngeles.final.json`
 - `protectedBikewaysSanFrancisco.final.json`
 
-These files are currently manually added to the `frontend/public/data` folder, but will become a daily scheduled job.
+These files are currently manually added to the `frontend/src/assets/data` folder, but will become a daily scheduled job.
 
 ### Setup
 
@@ -103,7 +103,7 @@ Set these before running in your `.env` file:
 - `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)
+- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
 
 ### Run
 
