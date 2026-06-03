@@ -101,9 +101,9 @@ You can also run commands without entering a shell by using `poetry run ...`.
 Set these before running in your `.env` file:
 
 - `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
-- `SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
-- `SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)
+- `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required)
 
 ### Run
 

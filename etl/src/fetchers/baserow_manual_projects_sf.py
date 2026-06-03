@@ -5,9 +5,9 @@ import requests
 
 def fetch_baserow_manual_projects_sf() -> list[dict]:
     base_url = "https://api.baserow.io/api/database/rows/table/{table_id}/?user_field_names=true"
-    sf_table_id = os.getenv("SFA_BIKE_LANE_TRACKER_SF_TABLE_ID")
+    sf_table_id = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID")
 
-    token = os.getenv("SFA_BIKE_LANE_TRACKER_TOKEN")
+    token = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN")
     headers = {
         "Authorization": f"Token {token}",
     }
