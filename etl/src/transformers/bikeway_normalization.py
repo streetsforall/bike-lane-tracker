@@ -33,6 +33,8 @@ def normalize_values(gdf_combined: pd.DataFrame) -> pd.DataFrame:
 def normalize_types(gdf_combined: pd.DataFrame) -> pd.DataFrame:
     gdf = gdf_combined.copy()
 
+    gdf["source_id"] = gdf["source_id"].astype("string")
+
     # Update Data Types - coerce errors
     gdf["completion_year"] = pd.to_numeric(gdf["completion_year"], errors="coerce").astype("Int64")
     gdf["completion_month"] = pd.to_numeric(gdf["completion_month"], errors="coerce").astype(

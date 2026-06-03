@@ -9,7 +9,6 @@ import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
-import { useBikewayData } from './hooks/useBikewayData';
 import {
   STATUS_LABELS,
   type Projects,
@@ -58,16 +57,7 @@ function getCompletedMilesByYear(
 
 function App() {
   const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
-  const { bikewaySegmentData, isDataLoading, dataLoadError } =
-    useBikewayData(selectedCity);
-
-  if (isDataLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-lg text-gray">Loading bikeway data...</p>
-      </div>
-    );
-  }
+  const bikewaySegmentData = CITY_MAP[selectedCity]?.bikewayData;
 
   const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
 
@@ -136,6 +126,7 @@ function App() {
           ))}
         </div>
       </header>
+
       <div className="container mx-auto px-8">
         <section className="mb-12">
           <header className="mb-4">
@@ -159,10 +150,6 @@ function App() {
             year, but also the coverage our network provides.{' '}
             <a href="#">Learn more</a>
           </p>
-
-          {dataLoadError && (
-            <p className="mt-3 text-sm text-red">{dataLoadError}</p>
-          )}
         </section>
 
         <Tabs.Root className="flex flex-col" defaultValue={tabs[0].id}>

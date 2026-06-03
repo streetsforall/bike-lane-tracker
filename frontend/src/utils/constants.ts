@@ -1,6 +1,10 @@
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import { getPropertyFromCss, convertRemToPixels } from './styling';
 
+import losAngelesBikewayData from '../assets/data/protectedBikewaysLosAngeles.final.json';
+import sanFranciscoBikewayData from '../assets/data/protectedBikewaysSanFrancisco.final.json';
+import type { Projects } from '../@types/project';
+
 /* App Config */
 
 const DEFAULT_YEAR =
@@ -13,11 +17,13 @@ const CITY_MAP = {
     id: 'san-francisco',
     name: 'San Francisco',
     clickThroughUrl: 'https://www.streetsforallsf.org',
+    bikewayData: sanFranciscoBikewayData as Projects,
   },
   'Los Angeles': {
     id: 'los-angeles',
     name: 'Los Angeles',
     clickThroughUrl: 'https://www.streetsforall.org',
+    bikewayData: losAngelesBikewayData as Projects,
   },
 };
 
