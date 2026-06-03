@@ -50,6 +50,7 @@ def run() -> None:
         geometry="geometry",
         crs="EPSG:4326",
     )
+
     gdf_union_sf_proc = normalize_columns(gdf_union_sf)
     gdf_union_sf_proc = normalize_values(gdf_union_sf_proc)
     gdf_union_sf_proc = normalize_types(gdf_union_sf_proc)

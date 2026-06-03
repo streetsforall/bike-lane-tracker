@@ -19,7 +19,9 @@ def normalize_values(gdf_combined: pd.DataFrame) -> pd.DataFrame:
         lambda row: (
             "BIKE PATH"
             if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value
-            else ("UNLABELED" if pd.isna(row["street_name"]) else row["street_name"]),
+            else "UNLABELED"
+            if pd.isna(row["street_name"])
+            else row["street_name"]
         ),
         axis=1,
     )
