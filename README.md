@@ -69,7 +69,7 @@ Exports two city-specific static JSON files to `etl/data/final/`:
 - `protectedBikewaysLosAngeles.final.json`
 - `protectedBikewaysSanFrancisco.final.json`
 
-These files are currently manually added to the `frontend/src/assets/data` folder, but will become a daily scheduled job.
+These files are currently manually added to the `frontend/src/data` folder, but will become a daily scheduled job.
 
 ### Setup
 

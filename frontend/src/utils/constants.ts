@@ -1,8 +1,8 @@
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import { getPropertyFromCss, convertRemToPixels } from './styling';
 
-import losAngelesBikewayData from '../assets/data/protectedBikewaysLosAngeles.final.json';
-import sanFranciscoBikewayData from '../assets/data/protectedBikewaysSanFrancisco.final.json';
+import losAngelesBikewayData from '../data/protectedBikewaysLosAngeles.final.json';
+import sanFranciscoBikewayData from '../data/protectedBikewaysSanFrancisco.final.json';
 import type { Projects } from '../@types/project';
 
 /* App Config */
