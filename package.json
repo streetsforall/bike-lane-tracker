@@ -8,7 +8,7 @@
     "etl"
   ],
   "scripts": {
-    "prepare": "husky",
+    "prepare": "husky || true",
     "etl:start": "npm run -w etl start"
   },
   "lint-staged": {
