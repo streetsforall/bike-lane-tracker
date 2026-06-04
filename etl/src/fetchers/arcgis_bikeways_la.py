@@ -1,0 +1,53 @@
+import geopandas as gpd
+import requests
+
+
+def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
+    title = "LA_City_Bikeways"
+    identifier = "tp9wqSVX1AitKgjd"
+    url = f"https://services1.arcgis.com/{identifier}/arcgis/rest/services/{title}/FeatureServer/0/query"
+
+    # iterate response to iterate through pages
+    all_features = []
+    max_loops = 15
+    loop_count = 0
+
+    offset = 0
+    limit = 1000
+
+    print("[fetch][arcgis_bikeways_la] Starting paginated request to LA Bikeways source...")
+    while loop_count < max_loops:
+        query_params: dict[str, str | int] = {
+            "where": "1=1",
+            "outFields": "*",
+            "outSR": "4326",
+            "f": "geojson",
+            "resultOffset": offset,
+            "resultRecordCount": limit,
+        }
+
+        print(f"[fetch][arcgis_bikeways_la] Requesting page with offset={offset}, limit={limit}...")
+        res = requests.get(url, params=query_params)
+
+        res.raise_for_status()
+        print("[fetch][arcgis_bikeways_la] Page request completed successfully.")
+        data = res.json()
+        all_features.extend(data.get("features", []))
+
+        exceeded_limit = data.get("properties", {}).get("exceededTransferLimit", False)
+
+        if exceeded_limit:
+            offset += limit
+        else:
+            break
+
+        loop_count += 1
+
+    gdf_network_la = gpd.GeoDataFrame.from_features(all_features)
+    if gdf_network_la.crs is None:
+        gdf_network_la.set_crs(epsg=4326, inplace=True)
+
+    # all columns to lowercase
+    gdf_network_la.columns = gdf_network_la.columns.str.lower()
+    print(f"[fetch][arcgis_bikeways_la] Loaded {len(gdf_network_la)} records.")
+    return gdf_network_la

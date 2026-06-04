@@ -1,0 +1,49 @@
+[tool.poetry]
+name = "bike-lane-tracker-etl"
+version = "0.1.0"
+description = "ETL pipeline for Bike Lane Tracker datasets"
+authors = []
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.14"
+pandas = ">=2.0"
+geopandas = ">=0.14"
+shapely = ">=2.0"
+requests = ">=2.31"
+pyogrio = ">=0.7"
+python-dotenv = ">=1.0"
+
+[tool.poetry.group.dev.dependencies]
+jupyterlab = ">=4.0"
+ruff = ">=0.12.0"
+mypy = ">=1.16.0"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [
+	".venv",
+	"data",
+	"docs",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "main.py"]
+ignore_missing_imports = true
+check_untyped_defs = true
+disallow_untyped_defs = false
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"

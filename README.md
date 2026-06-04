@@ -1,77 +1,124 @@
 # Project Notes
 
-- Bikeway segment data is currently being grouped by a multi-key of (`street_name`, `completion_year`, and `status`).
+## Repository Layout
 
-## React + TypeScript + Vite
+- `frontend/`: React + TypeScript + Vite application code (previously at repo root)
+- `etl/`: ETL notebooks, docs, and data-processing assets
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This repository uses npm workspaces with package-local commands.
 
-Currently, two official plugins are available:
+## Frontend Node Version
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node version is pinned via repo-root `.nvmrc`.
+- Run `nvm use` at repo root (or inside `frontend/`) before any npm command.
+- Engine requirements are enforced via `frontend/package.json` (`engines`) and repo-root `.npmrc` (`engine-strict=true`).
 
-## React Compiler
+Run frontend commands from `frontend/`:
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+- `cd frontend && nvm use && npm run dev`
+- `cd frontend && nvm use && npm run build`
+- `cd frontend && nvm use && npm run lint`
+- `cd frontend && nvm use && npm run preview`
 
-## Expanding the ESLint configuration
+## ETL (Python Modules)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+This ETL flow fetches, processes, and writes data from relevant endpoints
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+#### Sources
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Table                                                                                                                           | Source         | API                                                                                               | Description                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [MTA Bike Network Linear Features](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data) | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/ygmz-vaxd)                           | San Franscisco bikeway dataset used for completed bikeway segment coverage.                                                                                    |
+| [Slow Streets](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data)                                         | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/hkz3-itiu)                           | San Francisco Slow Streets segments used to capture implemented and planned slow street projects.                                                              |
+| [City of Los Angeles Bikeways](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about)                  | LA GeoHub      | [ArcGIS API Helper](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/api) | Los Angeles bikeway dataset used for completed bikeway segment coverage.                                                                                       |
+| [Custom In-Progress Project Table](https://baserow.io/database/434089/table/964704/1891281)                                     | Baserow.io     | [REST API](https://baserow.io/api-docs/database/434089)                                           | Manually maintained table for yet-to-be-completed projects and project details. Manual edit process detailed at [BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md). |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+\*Note: For additional info on these sources, check out [etl/docs/SOURCES.md](etl/docs/SOURCES.md).
+
+### Output Schema
+
+| Column Name       | Description                                                                                          | Data Type |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | --------- |
+| source_id         | Unique segment identifier for the record from source file. Pair with `source` for unique identifier. | String    |
+| street_name       | Primary street name for the segment                                                                  | String    |
+| street_from       | Starting cross street                                                                                | String    |
+| street_to         | Ending cross street                                                                                  | String    |
+| project_name      | Name of project associated with street segment                                                       | String    |
+| bikeway_class     | Bikeway classification value for the project                                                         | String    |
+| completion_year   | Final or computed completion year of project                                                         | Number    |
+| completion_month  | Month the segment was completed when available                                                       | Number    |
+| status            | Project status mapped from the Baserow select field                                                  | String    |
+| lane_miles        | Segment length in miles, counting both directions when applicable                                    | Number    |
+| geometry          | Spatial geometry for the segment                                                                     | geometry  |
+| city              | City data represents                                                                                 | String    |
+| source            | Source system/category                                                                               | String    |
+| source_updated_at | Last time source row was updated                                                                     |
+
+### Structure
+
+- `etl/main.py`: thin entrypoint wrapper (`from src.main import run`)
+- `etl/src/main.py`: ETL pipeline entrypoint
+- `etl/src/config.py`: enums and shared constants
+- `etl/src/fetchers/`: source data fetch logic
+- `etl/src/transformers/`: source transforms, combine/filter, export
+
+### Output
+
+Exports two city-specific static JSON files to `etl/data/final/`:
+
+- `protectedBikewaysLosAngeles.final.json`
+- `protectedBikewaysSanFrancisco.final.json`
+
+These files are currently manually added to the `frontend/src/data` folder, but will become a daily scheduled job.
+
+### Setup
+
+1. Install Poetry (one-time):
+
+```bash
+curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+_Note: Other methods available_
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
+2. Install ETL dependencies:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```bash
+cd etl
+poetry install
 ```
+
+3. Enter the virtual environment (optional):
+
+```bash
+poetry shell
+```
+
+You can also run commands without entering a shell by using `poetry run ...`.
+
+### Environment Variables
+
+Set these before running in your `.env` file:
+
+- `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+
+### Run
+
+From the `etl/` directory:
+
+```bash
+npm run start
+```
+
+From the repo root, the same pipeline can be launched with:
+
+```bash
+npm run etl:start
+```
+
+### Data Notes
+
+Currently, bike segments are being grouped (on the front end) by the following fields (`street_name`, `status`, `completion_year`)
