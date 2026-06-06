@@ -5,8 +5,10 @@ from dotenv import load_dotenv
 from src.config import City
 from src.fetchers import (
     fetch_arcgis_bikeways_la,
+    fetch_arcgis_bikeways_sea,
     fetch_baserow_manual_projects_la,
     fetch_baserow_manual_projects_sf,
+    fetch_socrata_bikeways_nyc,
     fetch_socrata_bikeways_sf,
     fetch_socrata_slow_streets_sf,
 )
@@ -24,18 +26,55 @@ from src.transformers import (
 from src.writers.writers import export_output_for_city
 
 
-def run() -> None:
-    load_dotenv()
-
-    # San Francisco Protected Bikeway Network ETL
+def extract_networks_raw() -> tuple[
+    gpd.GeoDataFrame,
+    gpd.GeoDataFrame,
+    gpd.GeoDataFrame,
+    gpd.GeoDataFrame,
+    gpd.GeoDataFrame,
+]:
+    # SF Bike Network Extract
     gdf_bike_network_sf_raw = fetch_socrata_bikeways_sf()
     gdf_slow_streets_sf_raw = fetch_socrata_slow_streets_sf()
-    gdf_baserow_manual_sf_raw = fetch_baserow_manual_projects_sf()
+
+    # LA Bike Network Extract
+    gdf_bike_network_la_raw = fetch_arcgis_bikeways_la()
+
+    # NYC Extract (not included in final output, but run for testing and potential future use)
+    gdf_bike_network_nyc_raw = fetch_socrata_bikeways_nyc()
+
+    # SEA Extract (not included in final output, but run for testing and potential future use)
+    gdf_bike_network_sea_raw = fetch_arcgis_bikeways_sea()
+
+    return (
+        gdf_bike_network_sf_raw,
+        gdf_slow_streets_sf_raw,
+        gdf_bike_network_la_raw,
+        gdf_bike_network_nyc_raw,
+        gdf_bike_network_sea_raw,
+    )
+
+
+def extract_baserow_raw() -> tuple[list[dict], list[dict]]:
+    # SF Baserow Manual Records Extract
+    baserow_manual_rows_sf_raw = fetch_baserow_manual_projects_sf()
+
+    # LA Baserow Manual Records Extract
+    baserow_manual_rows_la_raw = fetch_baserow_manual_projects_la()
+
+    return baserow_manual_rows_sf_raw, baserow_manual_rows_la_raw
+
+
+def transform_bikeway_networks_sf(
+    gdf_bike_network_sf_raw: gpd.GeoDataFrame,
+    gdf_slow_streets_sf_raw: gpd.GeoDataFrame,
+    baserow_manual_rows_sf_raw: list[dict],
+) -> gpd.GeoDataFrame:
 
     gdf_bike_network_sf_transformed = transform_socrata_bikeways_sf(gdf_bike_network_sf_raw)
     gdf_slow_streets_sf_transformed = transform_socrata_slow_streets_sf(gdf_slow_streets_sf_raw)
     gdf_baserow_manual_sf_transformed, _ = transform_baserow_manual_projects_sf(
-        gdf_baserow_manual_sf_raw
+        baserow_manual_rows_sf_raw
     )
 
     gdf_union_sf = gpd.GeoDataFrame(
@@ -56,13 +95,17 @@ def run() -> None:
     gdf_union_sf_proc = normalize_types(gdf_union_sf_proc)
     gdf_union_sf_stage = filter_protected(gdf_union_sf_proc)
 
-    # Los Angeles Protected Bikeway Network ETL
-    gdf_bike_network_la_raw = fetch_arcgis_bikeways_la()
-    gdf_baserow_manual_la_raw = fetch_baserow_manual_projects_la()
+    return gdf_union_sf_stage
+
+
+def transform_bikeway_networks_la(
+    gdf_bike_network_la_raw: gpd.GeoDataFrame,
+    baserow_manual_rows_la_raw: list[dict],
+) -> gpd.GeoDataFrame:
 
     gdf_bike_network_la_transformed = transform_arcgis_bikeways_la(gdf_bike_network_la_raw)
     gdf_baserow_manual_la_transformed, _ = transform_baserow_manual_projects_la(
-        gdf_baserow_manual_la_raw
+        baserow_manual_rows_la_raw
     )
 
     gdf_union_la = gpd.GeoDataFrame(
@@ -72,16 +115,43 @@ def run() -> None:
         geometry="geometry",
         crs="EPSG:4326",
     )
+
     gdf_union_la_proc = normalize_columns(gdf_union_la)
     gdf_union_la_proc = normalize_values(gdf_union_la_proc)
     gdf_union_la_proc = normalize_types(gdf_union_la_proc)
     gdf_union_la_stage = filter_protected(gdf_union_la_proc)
 
-    # Export outputs
-    sf_json_path = export_output_for_city(gdf_union_sf_stage, City.SAN_FRANCISCO.value)
-    la_json_path = export_output_for_city(gdf_union_la_stage, City.LOS_ANGELES.value)
-    print(f"Exported JSON (San Francisco): {sf_json_path}")
-    print(f"Exported JSON (Los Angeles): {la_json_path}")
+    return gdf_union_la_stage
+
+
+def run() -> None:
+    load_dotenv()
+
+    # extract raw data from bike lane network sources
+    (
+        gdf_bike_network_sf_raw,
+        gdf_slow_streets_sf_raw,
+        gdf_bike_network_la_raw,
+        gdf_bike_network_nyc_raw,
+        gdf_bike_network_sea_raw,
+    ) = extract_networks_raw()
+
+    # extract raw data from baserow manual project sources
+    (baserow_manual_rows_la_raw, baserow_manual_rows_sf_raw) = extract_baserow_raw()
+
+    # SF Bike Network Transform
+    gdf_union_sf_stage = transform_bikeway_networks_sf(
+        gdf_bike_network_sf_raw, gdf_slow_streets_sf_raw, baserow_manual_rows_sf_raw
+    )
+
+    # LA Bike Network Transform
+    gdf_union_la_stage = transform_bikeway_networks_la(
+        gdf_bike_network_la_raw, baserow_manual_rows_la_raw
+    )
+
+    # Export Bike Network JSONs
+    export_output_for_city(gdf_union_sf_stage, City.SAN_FRANCISCO.value)
+    export_output_for_city(gdf_union_la_stage, City.LOS_ANGELES.value)
 
 
 if __name__ == "__main__":

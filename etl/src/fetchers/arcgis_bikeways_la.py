@@ -1,11 +1,12 @@
 import geopandas as gpd
 import requests
 
+DOMAIN_IDENTIFIER = "tp9wqSVX1AitKgjd"
+TITLE = "LA_City_Bikeways"
+
 
 def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
-    title = "LA_City_Bikeways"
-    identifier = "tp9wqSVX1AitKgjd"
-    url = f"https://services1.arcgis.com/{identifier}/arcgis/rest/services/{title}/FeatureServer/0/query"
+    url = f"https://services1.arcgis.com/{DOMAIN_IDENTIFIER}/arcgis/rest/services/{TITLE}/FeatureServer/0/query"
 
     # iterate response to iterate through pages
     all_features = []

@@ -3,11 +3,12 @@ import os
 import geopandas as gpd
 import requests
 
+BASE_DOMAIN = "data.sfgov.org"
+IDENTIFIER_SF_BIKES = "ygmz-vaxd"
+
 
 def fetch_socrata_bikeways_sf() -> gpd.GeoDataFrame:
-    base_domain = "data.sfgov.org"
-    identifier_sf_bln = "ygmz-vaxd"
-    url = f"https://{base_domain}/api/v3/views/{identifier_sf_bln}/query.geojson"
+    url = f"https://{BASE_DOMAIN}/api/v3/views/{IDENTIFIER_SF_BIKES}/query.geojson"
     app_token = os.getenv("SOCRATA_APP_TOKEN")
     headers = {"X-App-Token": app_token} if app_token else {}
 

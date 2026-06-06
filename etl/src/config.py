@@ -4,6 +4,8 @@ import enum
 class City(enum.Enum):
     LOS_ANGELES = "Los Angeles"
     SAN_FRANCISCO = "San Francisco"
+    NEW_YORK = "New York"
+    SEATTLE = "Seattle"
 
 
 class Source(enum.Enum):

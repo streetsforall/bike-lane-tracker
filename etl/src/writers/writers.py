@@ -24,4 +24,6 @@ def export_output_for_city(
     with open(json_path, "w", encoding="utf-8") as f:
         f.write(gdf_export.to_json())
 
+    print(f"Exported JSON ({city}): {json_path}")
+
     return json_path
