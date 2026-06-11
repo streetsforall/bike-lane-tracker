@@ -1,6 +1,7 @@
 import geopandas as gpd
 import pandas as pd
 from dotenv import load_dotenv
+from etl.src.writers import export_output_for_city, sort_network_rows_deterministic
 
 from src.config import City
 from src.fetchers import (
@@ -21,7 +22,6 @@ from src.transformers import (
     transform_socrata_bikeways_sf,
     transform_socrata_slow_streets_sf,
 )
-from src.writers.writers import export_output_for_city
 
 
 def run() -> None:
@@ -55,6 +55,7 @@ def run() -> None:
     gdf_union_sf_proc = normalize_values(gdf_union_sf_proc)
     gdf_union_sf_proc = normalize_types(gdf_union_sf_proc)
     gdf_union_sf_stage = filter_protected(gdf_union_sf_proc)
+    gdf_union_sf_stage = sort_network_rows_deterministic(gdf_union_sf_stage)
 
     # Los Angeles Protected Bikeway Network ETL
     gdf_bike_network_la_raw = fetch_arcgis_bikeways_la()
@@ -76,6 +77,7 @@ def run() -> None:
     gdf_union_la_proc = normalize_values(gdf_union_la_proc)
     gdf_union_la_proc = normalize_types(gdf_union_la_proc)
     gdf_union_la_stage = filter_protected(gdf_union_la_proc)
+    gdf_union_la_stage = sort_network_rows_deterministic(gdf_union_la_stage)
 
     # Export outputs
     sf_json_path = export_output_for_city(gdf_union_sf_stage, City.SAN_FRANCISCO.value)
