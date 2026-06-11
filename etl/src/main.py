@@ -1,7 +1,6 @@
 import geopandas as gpd
 import pandas as pd
 from dotenv import load_dotenv
-from etl.src.writers import export_output_for_city, sort_network_rows_deterministic
 
 from src.config import City
 from src.fetchers import (
@@ -22,6 +21,7 @@ from src.transformers import (
     transform_socrata_bikeways_sf,
     transform_socrata_slow_streets_sf,
 )
+from src.writers import export_output_for_city, sort_network_rows_deterministic
 
 
 def run() -> None:
