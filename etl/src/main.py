@@ -15,13 +15,14 @@ from src.transformers import (
     normalize_columns,
     normalize_types,
     normalize_values,
+    sort_network_rows_deterministic,
     transform_arcgis_bikeways_la,
     transform_baserow_manual_projects_la,
     transform_baserow_manual_projects_sf,
     transform_socrata_bikeways_sf,
     transform_socrata_slow_streets_sf,
 )
-from src.writers import export_output_for_city, sort_network_rows_deterministic
+from src.writers import export_output_for_city
 
 
 def run() -> None:

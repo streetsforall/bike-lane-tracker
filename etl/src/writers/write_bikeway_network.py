@@ -3,29 +3,10 @@ import os
 import geopandas as gpd
 import pandas as pd
 
-from src.config import DESIRED_DIMENSIONS
-
 CITY_OUTPUT_FILE_NAMES = {
     "Los Angeles": "protectedBikewaysLosAngeles.final.json",
     "San Francisco": "protectedBikewaysSanFrancisco.final.json",
 }
-
-ROW_SORT_COLUMNS = [column for column in DESIRED_DIMENSIONS if column != "geometry"]
-
-
-def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    gdf_sorted = gdf.copy()
-    gdf_sorted["_geometry_sort_key"] = gdf_sorted.geometry.to_wkt()
-
-    gdf_sorted = gdf_sorted.sort_values(
-        by=[*ROW_SORT_COLUMNS, "_geometry_sort_key"],
-        kind="mergesort",
-        na_position="last",
-    )
-
-    # TODO: formal id column
-
-    return gdf_sorted.drop(columns="_geometry_sort_key")
 
 
 def export_output_for_city(
