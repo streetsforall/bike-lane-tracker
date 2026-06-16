@@ -67,8 +67,8 @@ jobs:
       - name: Detect generated data changes
         id: changes
         run: |
-          git add etl/data/final frontend/src/data
-          if git diff --cached --quiet -- etl/data/final frontend/src/data; then
+          git add frontend/src/data/protectedBikewaysLosAngeles.final.json frontend/src/data/protectedBikewaysSanFrancisco.final.json
+          if git diff --cached --quiet -- frontend/src/data/protectedBikewaysLosAngeles.final.json frontend/src/data/protectedBikewaysSanFrancisco.final.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
