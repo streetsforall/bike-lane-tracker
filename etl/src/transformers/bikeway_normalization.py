@@ -1,12 +1,12 @@
 import pandas as pd
 
-from src.config import DESIRED_DIMENSIONS, BikewayClass
+from src.config import COLUMNS_NETWORK, BikewayClass
 
 
 def normalize_columns(gdf_combined: pd.DataFrame) -> pd.DataFrame:
     # Enforce canonical ETL output columns and order.
     gdf = gdf_combined.copy()
-    gdf = gdf.reindex(columns=DESIRED_DIMENSIONS, fill_value=pd.NA)
+    gdf = gdf.reindex(columns=COLUMNS_NETWORK, fill_value=pd.NA)
 
     return gdf
 

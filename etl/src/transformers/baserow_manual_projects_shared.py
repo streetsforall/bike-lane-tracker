@@ -4,7 +4,7 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import shape
 
-from src.config import DESIRED_DIMENSIONS, Source
+from src.config import COLUMNS_NETWORK, Source
 
 
 # handles both direct geometry objects and FeatureCollection with nested geometry
@@ -110,7 +110,7 @@ def transform_baserow_manual_projects_by_city(
 
     # Build intermediate table with predictable columns even when empty
     df_baserow_manual_raw = pd.DataFrame(flat_records).reindex(
-        columns=DESIRED_DIMENSIONS, fill_value=pd.NA
+        columns=COLUMNS_NETWORK, fill_value=pd.NA
     )
     df_row_errors = pd.DataFrame(row_errors)
 

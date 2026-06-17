@@ -30,7 +30,7 @@ class BikewayClass(enum.Enum):
     SLOW_STREET = "SLOW STREET"
 
 
-DESIRED_DIMENSIONS = [
+COLUMNS_NETWORK = [
     "source_id",
     "street_name",
     "street_from",
@@ -45,5 +45,20 @@ DESIRED_DIMENSIONS = [
     "geometry",
     "city",
     "source",
+    "source_updated_at",
+]
+
+COLUMNS_PROTECTED_TOTALS_SEGMENT = [
+    "city",
+    "completion_year",
+    "lane_miles",
+    "source_updated_at",
+]
+
+COLUMNS_PROTECTED_TOTALS_GROUPED = [
+    "city",
+    "completion_year",
+    "lane_miles",
+    "lane_miles_per_100k_population",
     "source_updated_at",
 ]

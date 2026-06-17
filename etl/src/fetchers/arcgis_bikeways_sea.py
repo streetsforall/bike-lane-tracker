@@ -3,10 +3,11 @@ import requests
 
 DOMAIN_IDENTIFIER = "ZOyb2t4B0UYuYNYH"
 TITLE = "SDOT_Bike_Facilities"
+LAYER_ID = 2
 
 
 def fetch_arcgis_bikeways_sea() -> gpd.GeoDataFrame:
-    url = f"https://services.arcgis.com/{DOMAIN_IDENTIFIER}/arcgis/rest/services/{TITLE}/FeatureServer/2/query"
+    url = f"https://services.arcgis.com/{DOMAIN_IDENTIFIER}/arcgis/rest/services/{TITLE}/FeatureServer/{LAYER_ID}/query"
 
     # iterate response to iterate through pages
     all_features = []
@@ -21,6 +22,7 @@ def fetch_arcgis_bikeways_sea() -> gpd.GeoDataFrame:
         query_params: dict[str, str | int] = {
             "where": "1=1",
             "outFields": "*",
+            "returnGeometry": "false",
             "outSR": "4326",
             "f": "geojson",
             "resultOffset": offset,
