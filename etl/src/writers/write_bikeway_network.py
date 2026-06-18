@@ -21,7 +21,8 @@ def export_output_for_city(
     json_path = os.path.join(output_dir, CITY_OUTPUT_FILE_NAMES[city])
 
     gdf_export = gpd.GeoDataFrame(df_export.copy(), geometry="geometry", crs="EPSG:4326")
+
     with open(json_path, "w", encoding="utf-8") as f:
-        f.write(gdf_export.to_json())
+        f.write(gdf_export.to_json(sort_keys=True))
 
     return json_path

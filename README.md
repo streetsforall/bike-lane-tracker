@@ -26,14 +26,14 @@ This ETL flow fetches, processes, and writes data from relevant endpoints
 
 #### Sources
 
-| Table                                                                                                                           | Source         | API                                                                                               | Description                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [MTA Bike Network Linear Features](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data) | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/ygmz-vaxd)                           | San Franscisco bikeway dataset used for completed bikeway segment coverage.                                                                                    |
-| [Slow Streets](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data)                                         | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/hkz3-itiu)                           | San Francisco Slow Streets segments used to capture implemented and planned slow street projects.                                                              |
-| [City of Los Angeles Bikeways](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about)                  | LA GeoHub      | [ArcGIS API Helper](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/api) | Los Angeles bikeway dataset used for completed bikeway segment coverage.                                                                                       |
-| [Custom In-Progress Project Table](https://baserow.io/database/434089/table/964704/1891281)                                     | Baserow.io     | [REST API](https://baserow.io/api-docs/database/434089)                                           | Manually maintained table for yet-to-be-completed projects and project details. Manual edit process detailed at [BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md). |
+| Table                                                                                                                           | Source         | API                                                                                               | Description                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [MTA Bike Network Linear Features](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data) | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/ygmz-vaxd)                           | San Franscisco bikeway dataset used for completed bikeway segment coverage.                                                                                             |
+| [Slow Streets](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data)                                         | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/hkz3-itiu)                           | San Francisco Slow Streets segments used to capture implemented and planned slow street projects.                                                                       |
+| [City of Los Angeles Bikeways](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about)                  | LA GeoHub      | [ArcGIS API Helper](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/api) | Los Angeles bikeway dataset used for completed bikeway segment coverage.                                                                                                |
+| [Custom In-Progress Project Table](https://baserow.io/database/434089/table/964704/1891281)                                     | Baserow.io     | [REST API](https://baserow.io/api-docs/database/434089)                                           | Manually maintained table for yet-to-be-completed projects and project details. Manual edit process detailed at [etl/docs/BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md). |
 
-\*Note: For additional info on these sources, check out [etl/docs/SOURCES.md](etl/docs/SOURCES.md).
+**Note**: For additional info on these sources, check out [etl/docs/SOURCES.md](etl/docs/SOURCES.md).
 
 ### Output Schema
 
@@ -118,6 +118,27 @@ From the repo root, the same pipeline can be launched with:
 ```bash
 npm run etl:start
 ```
+
+### Automated Refresh Workflow
+
+This repository includes a scheduled GitHub Actions workflow at `.github/workflows/refresh-data.yml`.
+
+What it does:
+
+1. Runs daily at `09:00 UTC (02:00 PDT)` (`schedule`) and can also be run manually (`workflow_dispatch`).
+2. Installs Python + Poetry dependencies for `etl/`.
+3. Runs the ETL pipeline with `poetry run python main.py`.
+4. Syncs generated ETL outputs from `etl/data/final/` into `frontend/src/data/`.
+5. Installs frontend dependencies and runs a production build check.
+6. Commits and pushes only when generated data changed.
+
+**Note:** Required repository secrets for the workflow are same for `etl/` secrets.
+
+Manual trigger:
+
+1. Go to `Actions` in GitHub.
+2. Open `Refresh Data`.
+3. Click `Run workflow`.
 
 ### Data Notes
 
