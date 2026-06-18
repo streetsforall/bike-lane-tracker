@@ -69,7 +69,9 @@ Exports two city-specific static JSON files to `etl/data/final/`:
 - `protectedBikewaysLosAngeles.final.json`
 - `protectedBikewaysSanFrancisco.final.json`
 
-These files are currently manually added to the `frontend/src/data` folder, but will become a daily scheduled job.
+These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually at [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml)
+
+**Note:** Files that end with `.final.json` are ommitted from `prettier` formatting and currently being written in a readable and consistent format so that the workflow can properly detect changes.
 
 ### Setup
 
