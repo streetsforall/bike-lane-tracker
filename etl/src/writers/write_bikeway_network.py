@@ -1,3 +1,4 @@
+import json
 import os
 
 import geopandas as gpd
@@ -22,7 +23,10 @@ def export_output_for_city(
 
     gdf_export = gpd.GeoDataFrame(df_export.copy(), geometry="geometry", crs="EPSG:4326")
 
+    # write GeoJSON with pretty formatting for data refresh yml workflow
+    geojson = json.loads(gdf_export.to_json(sort_keys=True))
     with open(json_path, "w", encoding="utf-8") as f:
-        f.write(gdf_export.to_json(sort_keys=True))
+        json.dump(geojson, f, indent=2, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
 
     return json_path

@@ -88,7 +88,7 @@ jobs:
           echo "branch=$REFRESH_BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: Open pull request
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' && steps.publish.outputs.branch != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

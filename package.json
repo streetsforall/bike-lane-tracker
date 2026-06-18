@@ -12,7 +12,7 @@
     "etl:start": "npm run -w etl start"
   },
   "lint-staged": {
-    "!(*.js|*.jsx|*.ts|*.tsx)": "prettier --write --ignore-unknown",
+    "!(*.js|*.jsx|*.ts|*.tsx|*.final.json)": "prettier --write --ignore-unknown",
     "etl/**/*.py": [
       "npm run -w etl fix --",
       "npm run -w etl format --",
