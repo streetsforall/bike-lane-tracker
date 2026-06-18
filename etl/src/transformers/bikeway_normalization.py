@@ -1,9 +1,10 @@
+import geopandas as gpd
 import pandas as pd
 
 from src.config import COLUMNS_NETWORK, BikewayClass
 
 
-def normalize_columns(gdf_combined: pd.DataFrame) -> pd.DataFrame:
+def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     # Enforce canonical ETL output columns and order.
     gdf = gdf_combined.copy()
     gdf = gdf.reindex(columns=COLUMNS_NETWORK, fill_value=pd.NA)
@@ -11,7 +12,7 @@ def normalize_columns(gdf_combined: pd.DataFrame) -> pd.DataFrame:
     return gdf
 
 
-def normalize_values(gdf_combined: pd.DataFrame) -> pd.DataFrame:
+def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     gdf = gdf_combined.copy()
 
     # If 'street_name' is missing and bikeway_class is "I" fill "BIKE PATH" else fill "UNLABELED"
@@ -30,7 +31,7 @@ def normalize_values(gdf_combined: pd.DataFrame) -> pd.DataFrame:
     return gdf
 
 
-def normalize_types(gdf_combined: pd.DataFrame) -> pd.DataFrame:
+def normalize_types(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     gdf = gdf_combined.copy()
 
     gdf["source_id"] = gdf["source_id"].astype("string")
@@ -52,7 +53,22 @@ def normalize_types(gdf_combined: pd.DataFrame) -> pd.DataFrame:
     return gdf
 
 
-def filter_protected(gdf_combined: pd.DataFrame) -> pd.DataFrame:
+def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    gdf_sorted = gdf.copy()
+    gdf_sorted["_geometry_sort_key"] = gdf_sorted.geometry.to_wkt()
+
+    gdf_sorted = gdf_sorted.sort_values(
+        by=["street_name", "_geometry_sort_key"],
+        kind="mergesort",
+        na_position="last",
+    )
+
+    # TODO: formal id column
+
+    return gdf_sorted.drop(columns="_geometry_sort_key")
+
+
+def filter_protected(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     # Filters for protected bike lanes (class I, IV, and safe street)
     gdf_protected = gdf_combined[
         gdf_combined["bikeway_class"].isin(

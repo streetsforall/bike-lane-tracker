@@ -14,9 +14,11 @@ def export_protected_totals(df_export: pd.DataFrame, output_dir: str = "data/fin
     os.makedirs(output_dir, exist_ok=True)
 
     json_path = os.path.join(output_dir, "protectedBikewaysTotals.final.json")
+    protected_totals = df_export.to_dict(orient="records")
 
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(df_export.to_dict(orient="records"), f, ensure_ascii=False, indent=2)
+        json.dump(protected_totals, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
 
     print(f"Exported JSON (Protected Totals): {json_path}")
 
@@ -34,7 +36,10 @@ def export_city_protected_network(
     json_path = os.path.join(output_dir, CITY_OUTPUT_FILE_NAMES[city])
     gdf_export = gpd.GeoDataFrame(gdf.copy(), geometry="geometry", crs="EPSG:4326")
 
+    # write GeoJSON with pretty formatting for data refresh yml workflow
+    geojson = json.loads(gdf_export.to_json(sort_keys=True))
     with open(json_path, "w", encoding="utf-8") as f:
-        f.write(gdf_export.to_json())
+        json.dump(geojson, f, indent=2, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
 
     print(f"Exported JSON ({city}): {json_path}")

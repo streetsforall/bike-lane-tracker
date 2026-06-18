@@ -81,7 +81,9 @@ Exports two city-specific static JSON files to `etl/data/final/`:
 - `protectedBikewaysLosAngeles.final.json`
 - `protectedBikewaysSanFrancisco.final.json`
 
-These files are currently manually added to the `frontend/src/data` folder, but will become a daily scheduled job.
+These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually at [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml)
+
+**Note:** Files that end with `.final.json` are ommitted from `prettier` formatting and are written in a readable, consistent format so that the workflow can properly detect changes.
 
 ### Setup
 
@@ -130,6 +132,27 @@ From the repo root, the same pipeline can be launched with:
 ```bash
 npm run etl:start
 ```
+
+### Automated Refresh Workflow
+
+This repository includes a scheduled GitHub Actions workflow at `.github/workflows/refresh-data.yml`.
+
+What it does:
+
+1. Runs daily at `09:00 UTC (02:00 PDT)` (`schedule`) and can also be run manually (`workflow_dispatch`).
+2. Installs Python + Poetry dependencies for `etl/`.
+3. Runs the ETL pipeline with `poetry run python main.py`.
+4. Syncs generated ETL outputs from `etl/data/final/` into `frontend/src/data/`.
+5. Installs frontend dependencies and runs a production build check.
+6. Commits and pushes only when generated data changed.
+
+**Note:** Required repository secrets for the workflow are same for `etl/` secrets.
+
+Manual trigger:
+
+1. Go to `Actions` in GitHub.
+2. Open `Refresh Data`.
+3. Click `Run workflow`.
 
 ### Data Notes
 

@@ -7,6 +7,7 @@ from .bikeway_normalization import (
     normalize_columns,
     normalize_types,
     normalize_values,
+    sort_network_rows_deterministic,
 )
 from .socrata_bikeways_sf import transform_socrata_bikeways_sf
 from .socrata_slow_streets_sf import transform_socrata_slow_streets_sf
@@ -22,4 +23,5 @@ __all__ = [
     "normalize_columns",
     "normalize_values",
     "normalize_types",
+    "sort_network_rows_deterministic",
 ]

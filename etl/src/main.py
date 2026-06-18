@@ -18,6 +18,7 @@ from src.transformers import (
     normalize_columns,
     normalize_types,
     normalize_values,
+    sort_network_rows_deterministic,
     transform_arcgis_bikeways_la,
     transform_arcgis_bikeways_sea,
     transform_baserow_manual_projects_la,
@@ -101,7 +102,8 @@ def transform_bikeway_networks_sf(
     gdf_union_sf_proc = normalize_columns(gdf_union_sf)
     gdf_union_sf_proc = normalize_values(gdf_union_sf_proc)
     gdf_union_sf_proc = normalize_types(gdf_union_sf_proc)
-    gdf_union_sf_stage = filter_protected(gdf_union_sf_proc)
+    gdf_union_sf_proc = filter_protected(gdf_union_sf_proc)
+    gdf_union_sf_stage = sort_network_rows_deterministic(gdf_union_sf_proc)
 
     return gdf_union_sf_stage
 
@@ -127,7 +129,8 @@ def transform_bikeway_networks_la(
     gdf_union_la_proc = normalize_columns(gdf_union_la)
     gdf_union_la_proc = normalize_values(gdf_union_la_proc)
     gdf_union_la_proc = normalize_types(gdf_union_la_proc)
-    gdf_union_la_stage = filter_protected(gdf_union_la_proc)
+    gdf_union_la_proc = filter_protected(gdf_union_la_proc)
+    gdf_union_la_stage = sort_network_rows_deterministic(gdf_union_la_proc)
 
     return gdf_union_la_stage
 
