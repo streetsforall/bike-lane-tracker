@@ -15,12 +15,14 @@ from src.fetchers import (
 )
 from src.transformers import (
     filter_protected,
+    group_by_year,
     normalize_columns,
     normalize_types,
     normalize_values,
     sort_network_rows_deterministic,
     transform_arcgis_bikeways_la,
     transform_arcgis_bikeways_sea,
+    transform_arcgis_multi_use_trails_sea,
     transform_baserow_manual_projects_la,
     transform_baserow_manual_projects_sf,
     transform_socrata_bikeways_sf,
@@ -137,9 +139,19 @@ def transform_bikeway_networks_la(
 
 def transform_protected_totals(
     gdf_bike_network_sea: gpd.GeoDataFrame,
+    gdf_multi_use_trails_sea: gpd.GeoDataFrame,
 ) -> gpd.GeoDataFrame:
     gdf_bike_network_sea_stage = transform_arcgis_bikeways_sea(gdf_bike_network_sea)
-    return gdf_bike_network_sea_stage
+    gdf_multi_use_trails_sea_stage = transform_arcgis_multi_use_trails_sea(gdf_multi_use_trails_sea)
+
+    gdf_union_protected_totals_segments = gpd.GeoDataFrame(
+        pd.concat(
+            [gdf_bike_network_sea_stage, gdf_multi_use_trails_sea_stage],
+            ignore_index=True,
+        )
+    )
+
+    return group_by_year(gdf_union_protected_totals_segments)
 
 
 def run() -> None:
@@ -169,7 +181,10 @@ def run() -> None:
     )
 
     # Sum Miles Grouped By Year Transforms
-    gdf_union_protected_totals_stage = transform_protected_totals(gdf_bike_network_sea_raw)
+    gdf_union_protected_totals_stage = transform_protected_totals(
+        gdf_bike_network_sea_raw,
+        gdf_multi_use_trails_sea_raw,
+    )
 
     # Export Bike Network JSONs
     export_city_protected_network(gdf_union_sf_stage, City.SAN_FRANCISCO.value)
