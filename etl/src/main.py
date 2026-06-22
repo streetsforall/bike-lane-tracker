@@ -3,16 +3,7 @@ import pandas as pd
 from dotenv import load_dotenv
 
 from src.config import City
-from src.fetchers import (
-    fetch_arcgis_bikeways_la,
-    fetch_arcgis_bikeways_sea,
-    fetch_arcgis_multi_use_trails_sea,
-    fetch_baserow_manual_projects_la,
-    fetch_baserow_manual_projects_sf,
-    fetch_socrata_bikeways_nyc,
-    fetch_socrata_bikeways_sf,
-    fetch_socrata_slow_streets_sf,
-)
+from src.fetchers import RawInputs, fetch_networks
 from src.transformers import (
     filter_protected,
     group_by_year,
@@ -34,46 +25,8 @@ from src.writers import (
 )
 
 
-def extract_networks_raw() -> tuple[
-    gpd.GeoDataFrame,
-    gpd.GeoDataFrame,
-    gpd.GeoDataFrame,
-    gpd.GeoDataFrame,
-    gpd.GeoDataFrame,
-    gpd.GeoDataFrame,
-]:
-    # SF Bike Network Extract
-    gdf_bike_network_sf_raw = fetch_socrata_bikeways_sf()
-    gdf_slow_streets_sf_raw = fetch_socrata_slow_streets_sf()
-
-    # LA Bike Network Extract
-    gdf_bike_network_la_raw = fetch_arcgis_bikeways_la()
-
-    # NYC Extract (not included in final output, but run for testing and potential future use)
-    gdf_bike_network_nyc_raw = fetch_socrata_bikeways_nyc()
-
-    # SEA Extract (not included in final output, but run for testing and potential future use)
-    gdf_bike_network_sea_raw = fetch_arcgis_bikeways_sea()
-    gdf_multi_use_trails_sea_raw = fetch_arcgis_multi_use_trails_sea()
-
-    return (
-        gdf_bike_network_sf_raw,
-        gdf_slow_streets_sf_raw,
-        gdf_bike_network_la_raw,
-        gdf_bike_network_nyc_raw,
-        gdf_bike_network_sea_raw,
-        gdf_multi_use_trails_sea_raw,
-    )
-
-
-def extract_baserow_raw() -> tuple[list[dict], list[dict]]:
-    # SF Baserow Manual Records Extract
-    baserow_manual_rows_sf_raw = fetch_baserow_manual_projects_sf()
-
-    # LA Baserow Manual Records Extract
-    baserow_manual_rows_la_raw = fetch_baserow_manual_projects_la()
-
-    return baserow_manual_rows_sf_raw, baserow_manual_rows_la_raw
+def extract_raw_inputs() -> RawInputs:
+    return fetch_networks()
 
 
 def transform_bikeway_networks_sf(
@@ -157,18 +110,15 @@ def transform_protected_totals(
 def run() -> None:
     load_dotenv()
 
-    # extract raw data from bike lane network sources
-    (
-        gdf_bike_network_sf_raw,
-        gdf_slow_streets_sf_raw,
-        gdf_bike_network_la_raw,
-        gdf_bike_network_nyc_raw,
-        gdf_bike_network_sea_raw,
-        gdf_multi_use_trails_sea_raw,
-    ) = extract_networks_raw()
+    raw_inputs = extract_raw_inputs()
 
-    # extract raw data from baserow manual project sources
-    (baserow_manual_rows_la_raw, baserow_manual_rows_sf_raw) = extract_baserow_raw()
+    gdf_bike_network_sf_raw = raw_inputs.gdf_bike_network_sf_raw
+    gdf_slow_streets_sf_raw = raw_inputs.gdf_slow_streets_sf_raw
+    gdf_bike_network_la_raw = raw_inputs.gdf_bike_network_la_raw
+    gdf_bike_network_sea_raw = raw_inputs.gdf_bike_network_sea_raw
+    gdf_multi_use_trails_sea_raw = raw_inputs.gdf_multi_use_trails_sea_raw
+    baserow_manual_rows_sf_raw = raw_inputs.baserow_manual_rows_sf_raw
+    baserow_manual_rows_la_raw = raw_inputs.baserow_manual_rows_la_raw
 
     # SF Bike Network Transform
     gdf_union_sf_stage = transform_bikeway_networks_sf(
