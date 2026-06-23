@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 
 from src.config import City
-from src.fetchers import fetch_networks
+from src.fetchers import fetch_networks, load_raw_files, write_raw_files
 from src.transformers import (
     transform_bike_network_la,
     transform_bike_network_sf,
@@ -19,8 +19,11 @@ from src.writers import (
 def run() -> None:
     load_dotenv()
 
-    # extract raw inputs
-    raw_inputs = fetch_networks()
+    # Use cached raw files when present; otherwise fetch and persist new raw snapshots.
+    raw_inputs = load_raw_files()
+    if raw_inputs is None:
+        raw_inputs = fetch_networks()
+        write_raw_files(raw_inputs)
 
     # SF Bike Network Transform
     gdf_network_sf = transform_bike_network_sf(
