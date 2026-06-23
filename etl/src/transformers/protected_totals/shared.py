@@ -12,9 +12,6 @@ def sort_protected_totals(df: pd.DataFrame) -> pd.DataFrame:
     sort_columns = [
         "city",
         "completion_year",
-        "source_updated_at",
-        "lane_miles",
-        "lane_miles_per_100k_population",
     ]
 
     return df.sort_values(
