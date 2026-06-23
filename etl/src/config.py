@@ -64,9 +64,9 @@ COLUMNS_PROTECTED_TOTALS_GROUPED = [
 ]
 
 CITY_CENSUS_POPULATION_2025 = {
-    City.LOS_ANGELES: 3869089,  # https://www.census.gov/quickfacts/fact/table/losangelescitycalifornia/PST045225
-    City.SAN_FRANCISCO: 826079,  # https://www.census.gov/quickfacts/fact/table/sanfranciscocitycalifornia/PST045225
-    City.NEW_YORK: 8584629,  # https://www.census.gov/quickfacts/fact/table/newyorkcitynewyork/PST045224
-    City.SEATTLE: 784777,  # https://www.census.gov/quickfacts/fact/table/seattlecitywashington/PST045224
+    City.LOS_ANGELES.value: 3869089,  # https://www.census.gov/quickfacts/fact/table/losangelescitycalifornia/PST045225
+    City.SAN_FRANCISCO.value: 826079,  # https://www.census.gov/quickfacts/fact/table/sanfranciscocitycalifornia/PST045225
+    City.NEW_YORK.value: 8584629,  # https://www.census.gov/quickfacts/fact/table/newyorkcitynewyork/PST045224
+    City.SEATTLE.value: 784777,  # https://www.census.gov/quickfacts/fact/table/seattlecitywashington/PST045224
 }
 POPULATION_ADJUSTMENT_FACTOR = 100000

@@ -10,11 +10,27 @@ CITY_OUTPUT_FILE_NAMES = {
 }
 
 
-def export_protected_totals(df_export: pd.DataFrame, output_dir: str = "data/final") -> None:
+def export_protected_totals(
+    df_export_la: pd.DataFrame,
+    df_export_sf: pd.DataFrame,
+    df_export_nyc: pd.DataFrame,
+    df_export_sea: pd.DataFrame,
+    output_dir: str = "data/final",
+) -> None:
     os.makedirs(output_dir, exist_ok=True)
 
+    df_export_all = pd.concat(
+        [
+            df_export_la,
+            df_export_sf,
+            df_export_nyc,
+            df_export_sea,
+        ],
+        ignore_index=True,
+    )
+
     json_path = os.path.join(output_dir, "protectedBikewaysTotals.final.json")
-    protected_totals = df_export.to_dict(orient="records")
+    protected_totals = df_export_all.to_dict(orient="records")
 
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(protected_totals, f, ensure_ascii=False, indent=2, sort_keys=True)

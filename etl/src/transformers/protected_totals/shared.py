@@ -7,6 +7,23 @@ from src.config import (
 )
 
 
+def sort_protected_totals(df: pd.DataFrame) -> pd.DataFrame:
+    # Use a stable, explicit ordering so JSON output is deterministic across runs.
+    sort_columns = [
+        "city",
+        "completion_year",
+        "source_updated_at",
+        "lane_miles",
+        "lane_miles_per_100k_population",
+    ]
+
+    return df.sort_values(
+        by=sort_columns,
+        kind="mergesort",
+        na_position="last",
+    ).reset_index(drop=True)
+
+
 # This method groups by city and completion year, summing lane miles,
 # and adjusting for population.
 # It structures the output to fit COLUMNS_PROTECTED_TOTALS_GROUPED.
@@ -30,4 +47,5 @@ def group_by_year(df: pd.DataFrame) -> pd.DataFrame:
         df_grouped["lane_miles_per_100k_population"].round(5).astype(float)
     )
 
-    return df_grouped[COLUMNS_PROTECTED_TOTALS_GROUPED]
+    df_grouped = df_grouped[COLUMNS_PROTECTED_TOTALS_GROUPED]
+    return sort_protected_totals(df_grouped)

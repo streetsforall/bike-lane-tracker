@@ -2,6 +2,7 @@ import geopandas as gpd
 import pandas as pd
 
 from src.config import BikewayClass, City, Source, Status
+from src.transformers.bike_network.shared import transform_baserow_manual_projects_by_city
 
 
 def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -35,6 +36,7 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
         axis=1,
     )
 
+    # constants
     gdf_network_la_stage["source"] = Source.BIKE_NETWORK.value
     gdf_network_la_stage["status"] = Status.COMPLETE.value
     gdf_network_la_stage["city"] = City.LOS_ANGELES.value
@@ -55,4 +57,10 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
     gdf_network_la_stage = gpd.GeoDataFrame(
         gdf_network_la_stage, geometry="geometry", crs="EPSG:4326"
     )
-    return gdf_network_la_stage
+    return gpd.GeoDataFrame(gdf_network_la_stage, geometry="geometry", crs="EPSG:4326")
+
+
+def transform_baserow_manual_projects_la(
+    rows_data_la: list[dict],
+) -> gpd.GeoDataFrame:
+    return transform_baserow_manual_projects_by_city(rows_data_la, City.LOS_ANGELES.value)

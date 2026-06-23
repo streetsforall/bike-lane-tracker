@@ -20,6 +20,10 @@ def filter_protected(df: pd.DataFrame) -> pd.DataFrame:
     return df_filtered
 
 
+def filter_multi_use_trails(df: pd.DataFrame) -> pd.DataFrame:
+    return df[(df["st_code"] == "Multipurpose Trail") & (df["access_code"] == "Open")]
+
+
 # This method calculates and structures the columns to fit COLUMNS_PROTECTED_TOTALS_SEGMENT.
 #
 # - completion_year     <- from "install_date" column, which is in timestamp in epoch time (ms)
@@ -27,8 +31,7 @@ def filter_protected(df: pd.DataFrame) -> pd.DataFrame:
 #                          doubled for two-way
 # - city                <- hardcoded to "Seattle" for this source
 # - source_updated_at   <- TODO: source from metadata
-def calculate_shared_columns(df: pd.DataFrame) -> pd.DataFrame:
-
+def calculate_bikeways_shared_columns(df: pd.DataFrame) -> pd.DataFrame:
     df_shared = df.copy()
 
     # calculate shared columns
@@ -42,6 +45,21 @@ def calculate_shared_columns(df: pd.DataFrame) -> pd.DataFrame:
         ),
         axis=1,
     )
+    df_shared["source_updated_at"] = "2026-06-17T00:00:00"
+
+    return df_shared[COLUMNS_PROTECTED_TOTALS_SEGMENT]
+
+
+def calculate_trails_shared_columns(df: pd.DataFrame) -> pd.DataFrame:
+    df_shared = df.copy()
+
+    df_shared["city"] = City.SEATTLE.value
+    df_shared["completion_year"] = pd.to_datetime(
+        df_shared["sndseg_update"], unit="ms", errors="coerce"
+    ).dt.year
+
+    # Per source guidance, treat all selected trail rows as two-way facilities.
+    df_shared["lane_miles"] = df_shared["shape__length"] * 2 / 5280
     df_shared["source_updated_at"] = "2026-06-17T00:00:00"
 
     return df_shared[COLUMNS_PROTECTED_TOTALS_SEGMENT]
@@ -64,7 +82,17 @@ def transform_arcgis_bikeways_sea(df_network_sea: pd.DataFrame) -> pd.DataFrame:
     df_network_sea_stage = df_network_sea.copy()
 
     df_network_sea_stage = filter_protected(df_network_sea_stage)
-    df_network_sea_stage = calculate_shared_columns(df_network_sea_stage)
+    df_network_sea_stage = calculate_bikeways_shared_columns(df_network_sea_stage)
     df_network_sea_stage = normalize_types(df_network_sea_stage)
 
     return df_network_sea_stage
+
+
+def transform_arcgis_multi_use_trails_sea(df_trails_sea: pd.DataFrame) -> pd.DataFrame:
+    df_trails_sea_stage = df_trails_sea.copy()
+
+    df_trails_sea_stage = filter_multi_use_trails(df_trails_sea_stage)
+    df_trails_sea_stage = calculate_trails_shared_columns(df_trails_sea_stage)
+    df_trails_sea_stage = normalize_types(df_trails_sea_stage)
+
+    return df_trails_sea_stage
