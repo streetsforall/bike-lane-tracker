@@ -1,3 +1,5 @@
+import os
+
 from dotenv import load_dotenv
 
 from src.config import City
@@ -19,11 +21,15 @@ from src.writers import (
 def run() -> None:
     load_dotenv()
 
-    # Use cached raw files when present; otherwise fetch and persist new raw snapshots.
-    raw_inputs = load_raw_files()
-    if raw_inputs is None:
+    if os.getenv("FETCH_LOCAL", "false").lower() == "true":
+        # Use cached raw files when present; otherwise fetch and persist new raw snapshots.
+        # To force a new fetch, delete the raw files in the `raw` directory.
+        raw_inputs = load_raw_files()
+        if raw_inputs is None:
+            raw_inputs = fetch_networks()
+            write_raw_files(raw_inputs)
+    else:
         raw_inputs = fetch_networks()
-        write_raw_files(raw_inputs)
 
     # SF Bike Network Transform
     gdf_network_sf = transform_bike_network_sf(
