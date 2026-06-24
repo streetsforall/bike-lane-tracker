@@ -9,11 +9,8 @@ import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
-import {
-  STATUS_LABELS,
-  type Projects,
-  type ProjectYearlySum,
-} from './@types/project';
+import protectedBikewaysTotalsData from './data/protectedBikewaysTotals.final.json';
+import type { MilesCompleted } from './@types/milesCompleted';
 import {
   CITY_MAP,
   DEFAULT_CITY,
@@ -21,48 +18,15 @@ import {
   type City,
 } from './utils/constants';
 
-/**
- * This function accumulates all bike segment data by completion year, returning
- * an array of {year, lane_miles} objects representing the total miles completed each year
- *
- * @param bikewaySegments The bike segment data to process
- * @returns An array of objects with year and lane_miles properties
- */
-function getCompletedMilesByYear(
-  bikewaySegments: Projects,
-): ProjectYearlySum[] {
-  const sumByYear = bikewaySegments.features.reduce(
-    (acc: Record<number, number>, project) => {
-      const year = project.properties.completion_year;
-      const miles = project.properties.lane_miles;
-
-      // filter only include completed projects with a valid completion year
-      if (
-        year !== null &&
-        STATUS_LABELS[project.properties.status] === STATUS_LABELS.complete
-      ) {
-        acc[year] = (acc[year] || 0) + miles;
-      }
-
-      return acc;
-    },
-    {},
-  );
-
-  return Object.entries(sumByYear).map(([year, lane_miles]) => ({
-    year: parseInt(year),
-    lane_miles,
-  }));
-}
-
 function App() {
   const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
   const bikewaySegmentData = CITY_MAP[selectedCity]?.bikewayData;
+  const milesCompletedTotalsData =
+    protectedBikewaysTotalsData as MilesCompleted[];
 
-  const completedMilesByYear = getCompletedMilesByYear(bikewaySegmentData);
-
-  const displayYearData = completedMilesByYear.find(
-    (data) => data.year === DEFAULT_YEAR,
+  const displayYearData = milesCompletedTotalsData.find(
+    (data) =>
+      data.city === selectedCity && data.completion_year === DEFAULT_YEAR,
   );
 
   const tabs = [
@@ -73,15 +37,15 @@ function App() {
         ? `${displayYearData.lane_miles.toFixed(1)} miles`
         : 'N/A',
       subtitle: displayYearData
-        ? `completed in ${displayYearData.year}`
+        ? `completed in ${displayYearData.completion_year}`
         : 'N/A',
       icon: bikerIcon,
       content: (
         <ProtectedBikeLanesTab
           key={`protected-bike-lanes-${CITY_MAP[selectedCity].id}`} // forces remount and data refresh on city change
           projects={bikewaySegmentData}
-          completedMilesByYear={completedMilesByYear}
           selectedCity={selectedCity}
+          milesCompletedTotals={milesCompletedTotalsData}
         />
       ),
     },

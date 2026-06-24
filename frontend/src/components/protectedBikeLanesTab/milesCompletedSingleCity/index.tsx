@@ -1,10 +1,11 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { ProjectYearlySum } from '../../../@types/project';
+import type { MilesCompleted } from '../../../@types/milesCompleted';
 import { DEFAULT_YEAR } from '../../../utils/constants';
+import type { City } from '../../../utils/constants';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
-function getPrevYearProratedMiles(milesByYear: ProjectYearlySum[]) {
+function getPrevYearProratedMiles(milesByYear: MilesCompleted[]) {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
 
@@ -14,7 +15,7 @@ function getPrevYearProratedMiles(milesByYear: ProjectYearlySum[]) {
     return null;
   } else {
     const prevYearData = milesByYear.find(
-      (data) => data.year === DEFAULT_YEAR - 1,
+      (data) => data.completion_year === DEFAULT_YEAR - 1,
     );
 
     return prevYearData ? (prevYearData.lane_miles / 12) * currentMonth : null;
@@ -22,11 +23,17 @@ function getPrevYearProratedMiles(milesByYear: ProjectYearlySum[]) {
 }
 
 function MilesCompletedSingleCity({
-  completedMilesByYear,
+  selectedCity,
+  milesCompletedTotals,
 }: {
-  completedMilesByYear: ProjectYearlySum[];
+  selectedCity: City;
+  milesCompletedTotals: MilesCompleted[];
 }) {
-  const proratedMiles = getPrevYearProratedMiles(completedMilesByYear);
+  const cityMilesByYear = milesCompletedTotals
+    .filter((row) => row.city === selectedCity)
+    .sort((a, b) => a.completion_year - b.completion_year);
+
+  const proratedMiles = getPrevYearProratedMiles(cityMilesByYear);
 
   return (
     <section>
@@ -35,9 +42,7 @@ function MilesCompletedSingleCity({
       </div>
 
       <div className="h-full">
-        <MilesCompletedSingleBarChart
-          completedMilesByYear={completedMilesByYear}
-        />
+        <MilesCompletedSingleBarChart completedMilesByYear={cityMilesByYear} />
       </div>
 
       {proratedMiles !== null && (

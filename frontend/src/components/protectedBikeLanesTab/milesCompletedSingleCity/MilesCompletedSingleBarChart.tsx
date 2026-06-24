@@ -19,7 +19,7 @@ import {
 } from '../../../utils/constants';
 import { getRoundedScaleMaxMiles } from '../../../utils/styling';
 
-import type { ProjectYearlySum } from '../../../@types/project';
+import type { MilesCompleted } from '../../../@types/milesCompleted';
 
 ChartJS.register(
   CategoryScale,
@@ -36,27 +36,29 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-function isLastIndex(index: number, array: ProjectYearlySum[]) {
+function isLastIndex(index: number, array: MilesCompleted[]) {
   return index === array.length - 1;
 }
 
 function MilesCompletedSingleBarChart({
   completedMilesByYear,
 }: {
-  completedMilesByYear: ProjectYearlySum[];
+  completedMilesByYear: MilesCompleted[];
 }) {
   const filteredMilesByYear = completedMilesByYear.filter(
-    (data) => data.year > DEFAULT_YEAR - 4 && data.year <= DEFAULT_YEAR,
+    (data) =>
+      data.completion_year > DEFAULT_YEAR - 4 &&
+      data.completion_year <= DEFAULT_YEAR,
   );
   const scaleMaxMiles = getRoundedScaleMaxMiles(
     Math.max(...filteredMilesByYear.map((data) => data.lane_miles), 0),
   );
 
-  const datasets: ChartDataset<'bar', ProjectYearlySum[]>[] = [
+  const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
     {
       label: 'Miles',
       data: filteredMilesByYear,
-      parsing: { xAxisKey: 'year', yAxisKey: 'lane_miles' },
+      parsing: { xAxisKey: 'completion_year', yAxisKey: 'lane_miles' },
       backgroundColor: function (context) {
         return isLastIndex(context.dataIndex, filteredMilesByYear)
           ? COLORS.PURPLE_DARK
@@ -68,7 +70,9 @@ function MilesCompletedSingleBarChart({
   ];
 
   const data = {
-    labels: filteredMilesByYear.map((entry) => entry.year.toString()),
+    labels: filteredMilesByYear.map((entry) =>
+      entry.completion_year.toString(),
+    ),
     datasets: datasets,
   };
 

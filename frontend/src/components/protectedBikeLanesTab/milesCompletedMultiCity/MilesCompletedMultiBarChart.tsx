@@ -15,22 +15,21 @@ import {
   COLORS,
   FONT,
   LINE_HEIGHT,
+  DEFAULT_YEAR,
 } from '../../../utils/constants';
 import { getRoundedScaleMaxMiles } from '../../../utils/styling';
 
-// data
-import { milesCompletedDummyData } from '../../../data/milesCompleted';
-import type { MilesCompleted } from '../../../@types/milesCompleted';
+import type {
+  MilesCompleted,
+  MilesCompletedMetric,
+} from '../../../@types/milesCompleted';
 
-// chart config constants
-const CHART_MIN_YEAR = 2023;
-
-// order of keys determines render order
-const CITY_COLOR_MAP: Record<string, string> = {
-  Austin: COLORS.GREEN,
-  Seattle: COLORS.BLUE,
-  'San Francisco': COLORS.PURPLE_DARK,
-};
+const CITY_COLORS = [
+  COLORS.PURPLE_DARK,
+  COLORS.GREEN,
+  COLORS.BLUE,
+  COLORS.ORANGE,
+];
 
 ChartJS.register(
   CategoryScale,
@@ -46,113 +45,167 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-const filteredData = milesCompletedDummyData
-  .filter((entry) => entry.year >= CHART_MIN_YEAR)
-  .sort((a, b) => a.year - b.year);
+function formatMetricValue(
+  value: number,
+  selectedMetric: MilesCompletedMetric,
+): string {
+  if (selectedMetric === 'lane_miles') {
+    return `${value.toFixed(1)} mi`;
+  }
 
-const scaleMaxMiles = getRoundedScaleMaxMiles(
-  Math.max(...filteredData.map((entry) => entry.miles), 0),
-);
+  return `${value.toFixed(2)} mi`;
+}
 
-const datasets: ChartDataset<'bar', MilesCompleted[]>[] = Object.entries(
-  CITY_COLOR_MAP,
-).map(([city, color]) => ({
-  label: city,
-  data: filteredData.filter((entry) => entry.city === city),
-  parsing: { xAxisKey: 'year', yAxisKey: 'miles' },
-  backgroundColor: color,
-  borderRadius: 8,
-  borderWidth: 0,
-}));
+function getMetricScaleIncrement(selectedMetric: MilesCompletedMetric): number {
+  return selectedMetric === 'lane_miles' ? 10 : 0.5;
+}
 
-const data = {
-  labels: Array.from(new Set(filteredData.map((entry) => entry.year))).sort(
-    (a, b) => a - b,
-  ),
-  datasets,
-};
+function getMetricTickLabel(
+  value: number,
+  selectedMetric: MilesCompletedMetric,
+): string {
+  if (selectedMetric === 'lane_miles') {
+    return `${value} mi`;
+  }
 
-const options: ChartOptions<'bar'> = {
-  responsive: true,
-  maintainAspectRatio: false,
-  events: [], // disable interactions
-  scales: {
-    x: {
-      grid: {
+  return `${value.toFixed(1)} mi`;
+}
+
+function MilesCompletedMultiBarChart({
+  selectedMetric,
+  milesCompletedTotals,
+}: {
+  selectedMetric: MilesCompletedMetric;
+  milesCompletedTotals: MilesCompleted[];
+}) {
+  const maxYear = DEFAULT_YEAR;
+  const windowStartYear = maxYear - 3;
+
+  const filteredData = milesCompletedTotals
+    .filter(
+      (entry) =>
+        entry.completion_year >= windowStartYear &&
+        entry.completion_year <= maxYear,
+    )
+    .sort((a, b) => a.completion_year - b.completion_year);
+
+  const cityNames = Array.from(
+    new Set(filteredData.map((entry) => entry.city)),
+  ).sort();
+  const cityColorMap = cityNames.reduce<Record<string, string>>(
+    (acc, city, index) => {
+      acc[city] = CITY_COLORS[index % CITY_COLORS.length];
+      return acc;
+    },
+    {},
+  );
+
+  const years = Array.from(
+    new Set(filteredData.map((entry) => entry.completion_year)),
+  ).sort((a, b) => a - b);
+
+  const scaleMaxMiles = getRoundedScaleMaxMiles(
+    Math.max(...filteredData.map((entry) => entry[selectedMetric]), 0),
+    getMetricScaleIncrement(selectedMetric),
+  );
+
+  const datasets: ChartDataset<'bar', number[]>[] = cityNames.map((city) => ({
+    label: city,
+    data: years.map((year) => {
+      const row = filteredData.find(
+        (entry) => entry.city === city && entry.completion_year === year,
+      );
+      return row ? row[selectedMetric] : 0;
+    }),
+    backgroundColor: cityColorMap[city],
+    borderRadius: 8,
+    borderWidth: 0,
+  }));
+
+  const data = {
+    labels: years,
+    datasets,
+  };
+
+  const options: ChartOptions<'bar'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    events: [], // disable interactions
+    scales: {
+      x: {
+        grid: {
+          display: false,
+        },
+        ticks: {
+          color: COLORS.BLACK,
+          font: {
+            size: 12,
+          },
+          padding: 0,
+        },
+      },
+      y: {
+        grid: {
+          color: (context) => {
+            // color the x-axis grid line black
+            return context.tick.value === 0 ? COLORS.BLACK : COLORS.GRAY_LIGHT;
+          },
+        },
+        ticks: {
+          align: 'start',
+          color: COLORS.BLACK,
+          font: {
+            size: 12,
+          },
+          stepSize: getMetricScaleIncrement(selectedMetric),
+          callback: function (value) {
+            return getMetricTickLabel(Number(value), selectedMetric);
+          },
+        },
+        max: scaleMaxMiles,
+      },
+    },
+    plugins: {
+      datalabels: {
+        align: 'end',
+        anchor: 'end',
+        color: COLORS.BLACK,
+        formatter: (value: number) =>
+          value === 0 ? '' : formatMetricValue(value, selectedMetric),
+        font: () => {
+          // rendering options based on window size (only fires when chart renders / resizes)
+          return {
+            size:
+              window.innerWidth < BREAKPOINTS.SM
+                ? 10
+                : window.innerWidth < BREAKPOINTS.MD
+                  ? 12
+                  : 14,
+            weight: 'bold',
+          };
+        },
+        rotation: () => {
+          // rendering options based on window size (only fires when chart renders / resizes)
+          return window.innerWidth < BREAKPOINTS.SM ? 315 : 0;
+        },
+      },
+      legend: {
         display: false,
       },
-      ticks: {
-        color: COLORS.BLACK,
-        font: {
-          size: 12,
-        },
-        padding: 0,
+      title: {
+        display: false,
+      },
+      tooltip: {
+        enabled: false,
       },
     },
-    y: {
-      grid: {
-        color: (context) => {
-          // color the x-axis grid line black
-          return context.tick.value === 0 ? COLORS.BLACK : COLORS.GRAY_LIGHT;
-        },
-      },
-      ticks: {
-        align: 'start',
-        color: COLORS.BLACK,
-        font: {
-          size: 12,
-        },
-        stepSize: 5,
-        callback: function (value) {
-          return value + ' mi';
-        },
-      },
-      max: scaleMaxMiles,
-    },
-  },
-  plugins: {
-    datalabels: {
-      align: 'end',
-      anchor: 'end',
-      color: COLORS.BLACK,
-      formatter: function (value) {
-        return value.miles + ' mi';
-      },
-      font: () => {
-        // rendering options based on window size (only fires when chart renders / resizes)
-        return {
-          size:
-            innerWidth < BREAKPOINTS.SM
-              ? 10
-              : innerWidth < BREAKPOINTS.MD
-                ? 14
-                : 16,
-          weight: 'bold',
-        };
-      },
-      rotation: () => {
-        // rendering options based on window size (only fires when chart renders / resizes)
-        return window.innerWidth < BREAKPOINTS.SM ? 315 : 0;
-      },
-    },
-    legend: {
-      display: false,
-    },
-    title: {
-      display: false,
-    },
-    tooltip: {
-      enabled: false,
-    },
-  },
-};
+  };
 
-function MilesCompletedMultiBarChart() {
   return (
     <div>
       {/* custom legend to match specs. Chart.js has limited padding options for legendItems */}
       <div className="flex items-center gap-4 mb-6" aria-hidden>
-        {Object.entries(CITY_COLOR_MAP).map(([city, color]) => (
+        {Object.entries(cityColorMap).map(([city, color]) => (
           <div key={city} className="flex items-center gap-2">
             <div
               className="rounded-sm w-5 h-5 inline-block"
@@ -164,7 +217,7 @@ function MilesCompletedMultiBarChart() {
       </div>
 
       <div className="h-64">
-        <Bar options={options} data={data} />
+        <Bar key={selectedMetric} options={options} data={data} />
       </div>
     </div>
   );
