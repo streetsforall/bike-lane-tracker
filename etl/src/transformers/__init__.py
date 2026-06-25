@@ -10,6 +10,7 @@ from .bikeway_normalization import (
 )
 from .socrata_bikeways_sf import transform_socrata_bikeways_sf
 from .socrata_slow_streets_sf import transform_socrata_slow_streets_sf
+from .census_proration import build_city_tracts_geojson
 
 __all__ = [
     "transform_arcgis_bikeways_la",
@@ -22,4 +23,5 @@ __all__ = [
     "normalize_values",
     "normalize_types",
     "sort_network_rows_deterministic",
+    "build_city_tracts_geojson",
 ]
