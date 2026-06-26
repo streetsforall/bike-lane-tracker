@@ -1,8 +1,9 @@
 import geopandas as gpd
 import pandas as pd
 from dotenv import load_dotenv
+from pathlib import Path
 
-from src.config import City
+from src.config import CITY_PRESETS, City
 from src.fetchers import (
     fetch_arcgis_bikeways_la,
     fetch_baserow_manual_projects_la,
@@ -21,8 +22,12 @@ from src.transformers import (
     transform_baserow_manual_projects_sf,
     transform_socrata_bikeways_sf,
     transform_socrata_slow_streets_sf,
+    compute_coverage_gaps,
 )
-from src.writers import export_output_for_city
+from src.writers import (
+    export_output_for_city,
+    export_coverage_gaps,
+)
 
 
 def run() -> None:
@@ -80,11 +85,42 @@ def run() -> None:
     gdf_union_la_stage = filter_protected(gdf_union_la_proc)
     gdf_union_la_stage = sort_network_rows_deterministic(gdf_union_la_stage)
 
+    # Compute coverage gaps for each city
+    sf_coverage_gaps_completed = compute_coverage_gaps(
+        census_path=Path(CITY_PRESETS[City.SAN_FRANCISCO.value]["census_tracts"]),
+        features_gdf=gdf_union_sf_stage,
+        completed="y"
+    )
+    la_coverage_gaps_completed = compute_coverage_gaps(
+        census_path=Path(CITY_PRESETS[City.LOS_ANGELES.value]["census_tracts"]),
+        features_gdf=gdf_union_la_stage,
+        completed="y"
+    )
+    sf_coverage_gaps_incomplete = compute_coverage_gaps(
+        census_path=Path(CITY_PRESETS[City.SAN_FRANCISCO.value]["census_tracts"]),
+        features_gdf=gdf_union_sf_stage,
+        completed="n"
+    )
+    la_coverage_gaps_incomplete = compute_coverage_gaps(
+        census_path=Path(CITY_PRESETS[City.LOS_ANGELES.value]["census_tracts"]),
+        features_gdf=gdf_union_la_stage,
+        completed="n"
+    )
+
     # Export outputs
     sf_json_path = export_output_for_city(gdf_union_sf_stage, City.SAN_FRANCISCO.value)
     la_json_path = export_output_for_city(gdf_union_la_stage, City.LOS_ANGELES.value)
     print(f"Exported JSON (San Francisco): {sf_json_path}")
     print(f"Exported JSON (Los Angeles): {la_json_path}")
+
+    for city, gaps_completed, gaps_incomplete in [
+        (City.SAN_FRANCISCO.value, sf_coverage_gaps_completed, sf_coverage_gaps_incomplete),
+        (City.LOS_ANGELES.value, la_coverage_gaps_completed, la_coverage_gaps_incomplete),
+    ]:
+        completed_path = export_coverage_gaps(gaps_completed, city, complete=True)
+        incomplete_path = export_coverage_gaps(gaps_incomplete, city, complete=False)
+        print(f"Exported coverage gaps (completed) for {city}: {completed_path}")
+        print(f"Exported coverage gaps (incomplete) for {city}: {incomplete_path}")
 
 
 if __name__ == "__main__":

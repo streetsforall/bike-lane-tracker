@@ -10,12 +10,14 @@ CITY_PRESETS = {
         "state_fips": "06",
         "county_fips": "037",
         "boundary": "../frontend/src/data/LosAngelesBoundary.json",
+        "census_tracts": "../frontend/src/data/censusDataLosAngeles.json",
         "label": "City of Los Angeles",
     },
     "San Francisco": {
         "state_fips": "06",
         "county_fips": "075",
         "boundary": "../frontend/src/data/SanFranciscoBoundary.json",
+        "census_tracts": "../frontend/src/data/censusDataSanFrancisco.json",
         "label": "City of San Francisco",
     },
 }
