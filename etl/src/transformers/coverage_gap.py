@@ -6,6 +6,7 @@ with per-census-block affected population estimates.
 import geopandas as gpd
 from shapely.ops import unary_union
 from pathlib import Path
+from src.config import Status
 
 MILES_TO_METERS = 1609.344
 DEFAULT_DISTANCE_MILES = 0.25
@@ -47,9 +48,9 @@ def compute_coverage_gaps(
     census_gdf = gpd.read_file(census_path)
 
     if completed == "y":
-        features_gdf = features_gdf[features_gdf["status"] == "complete"]
+        features_gdf = features_gdf[features_gdf["status"] == Status.COMPLETE.value]
     else:
-        features_gdf = features_gdf[features_gdf["status"] != "complete"]
+        features_gdf = features_gdf[features_gdf["status"] != Status.COMPLETE.value]
 
     utm_epsg = _auto_utm_epsg(census_gdf)
     census_proj = census_gdf.to_crs(epsg=utm_epsg)
