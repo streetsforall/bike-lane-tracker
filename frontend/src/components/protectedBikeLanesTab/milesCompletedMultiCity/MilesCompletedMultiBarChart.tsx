@@ -115,7 +115,7 @@ function MilesCompletedMultiBarChart({
       const row = filteredData.find(
         (entry) => entry.city === city && entry.completion_year === year,
       );
-      return row ? row[selectedMetric] : 0;
+      return row?.[selectedMetric] ?? 0;
     }),
     backgroundColor: cityColorMap[city],
     borderRadius: 8,
@@ -170,8 +170,7 @@ function MilesCompletedMultiBarChart({
         align: 'end',
         anchor: 'end',
         color: COLORS.BLACK,
-        formatter: (value: number) =>
-          value === 0 ? '' : formatMetricValue(value, selectedMetric),
+        formatter: (value: number) => formatMetricValue(value, selectedMetric),
         font: () => {
           // rendering options based on window size (only fires when chart renders / resizes)
           return {
