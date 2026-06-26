@@ -42,7 +42,7 @@ jobs:
 
       - name: Run ETL
         working-directory: etl
-        run: poetry run python main.py
+        run: poetry run python -m src.main
 
       - name: Sync generated data into frontend
         run: |

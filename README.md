@@ -68,7 +68,6 @@ This ETL flow fetches, processes, and writes data from relevant endpoints
 
 ### Structure
 
-- `etl/main.py`: thin entrypoint wrapper (`from src.main import run`)
 - `etl/src/main.py`: ETL orchestration entrypoint
 - `etl/src/config.py`: enums and shared constants
 - `etl/src/fetchers/`: source data fetch
@@ -144,7 +143,7 @@ What it does:
 
 1. Runs daily at `09:00 UTC (02:00 PDT)` (`schedule`) and can also be run manually (`workflow_dispatch`).
 2. Installs Python + Poetry dependencies for `etl/`.
-3. Runs the ETL pipeline with `poetry run python main.py`.
+3. Runs the ETL pipeline with `poetry run python -m src.main`.
 4. Syncs generated ETL outputs from `etl/data/final/` into `frontend/src/data/`.
 5. Installs frontend dependencies and runs a production build check.
 6. Commits and pushes only when generated data changed.
