@@ -31738,6 +31738,43 @@
       "geometry": {
         "coordinates": [
           [
+            -118.6018044,
+            34.2047413
+          ],
+          [
+            -118.6016643,
+            34.1937268
+          ],
+          [
+            -118.582796,
+            34.2140387
+          ]
+        ],
+        "type": "LineString"
+      },
+      "id": "7361",
+      "properties": {
+        "bikeway_class": "IV",
+        "city": "Los Angeles",
+        "completion_month": null,
+        "completion_year": null,
+        "lane_miles": 5.06374,
+        "project_name": "Connecting Canoga Park",
+        "project_url": "https://storymaps.arcgis.com/stories/2364e40774ef4428b3348dcd00f57d3e",
+        "source": "Baserow",
+        "source_id": "103",
+        "source_updated_at": "2026-06-25T07:38:01",
+        "status": "planning",
+        "street_from": "VANOWENS AVE",
+        "street_name": "OWENSMOUTH AVE",
+        "street_to": "VALERIO ST"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
             -118.515821092667,
             34.1802428993066
           ],
@@ -36758,6 +36795,88 @@
         "street_from": "CURSON AV",
         "street_name": "SAN VICENTE BLVD",
         "street_to": "GENESEE AV"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            -118.4442846,
+            34.0477079
+          ],
+          [
+            -118.4348802,
+            34.0502719
+          ],
+          [
+            -118.4343487,
+            34.0504921
+          ],
+          [
+            -118.432898,
+            34.0514372
+          ],
+          [
+            -118.4142696,
+            34.0640941
+          ]
+        ],
+        "type": "LineString"
+      },
+      "id": "7359",
+      "properties": {
+        "bikeway_class": "IV",
+        "city": "Los Angeles",
+        "completion_month": null,
+        "completion_year": null,
+        "lane_miles": 4.18152,
+        "project_name": "WESTSIDE BUS CONNECTION",
+        "project_url": "https://westsidecities.org/transportation",
+        "source": "Baserow",
+        "source_id": "101",
+        "source_updated_at": "2026-06-22T06:10:16",
+        "status": "planning",
+        "street_from": "SEPULVEDA BLVD",
+        "street_name": "SANTA MONICA BLVD",
+        "street_to": "MORENO DR"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            -118.6061426,
+            34.2011093
+          ],
+          [
+            -118.5884594,
+            34.2010561
+          ],
+          [
+            -118.5792475,
+            34.2141618
+          ]
+        ],
+        "type": "LineString"
+      },
+      "id": "7360",
+      "properties": {
+        "bikeway_class": "IV",
+        "city": "Los Angeles",
+        "completion_month": null,
+        "completion_year": null,
+        "lane_miles": 4.12433,
+        "project_name": "Connecting Canoga Park",
+        "project_url": "https://storymaps.arcgis.com/stories/2364e40774ef4428b3348dcd00f57d3e",
+        "source": "Baserow",
+        "source_id": "102",
+        "source_updated_at": "2026-06-25T07:37:41",
+        "status": "planning",
+        "street_from": "TOPANGA CANYON BLVD",
+        "street_name": "SHERMAN WAY",
+        "street_to": "DE SOTO AVE"
       },
       "type": "Feature"
     },
