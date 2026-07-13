@@ -2,7 +2,7 @@ import os
 
 import geopandas as gpd
 
-from src.shared.clients import fetch_arcgis, fetch_baserow, fetch_socrata
+from src.clients import fetch_arcgis, fetch_baserow, fetch_socrata
 
 
 def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:

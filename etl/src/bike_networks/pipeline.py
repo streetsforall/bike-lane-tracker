@@ -1,4 +1,4 @@
-from src.shared.writers import write_frame_to_geojson
+from src.writers import write_frame_to_geojson
 
 from .constants import BIKE_NETWORK_FILE_NAME_LA, BIKE_NETWORK_FILE_NAME_SF
 from .fetch import fetch_networks_los_angeles, fetch_networks_san_francisco

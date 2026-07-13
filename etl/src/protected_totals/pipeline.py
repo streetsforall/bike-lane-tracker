@@ -2,8 +2,8 @@ import os
 
 import pandas as pd
 
-from src.shared.clients import fetch_baserow
-from src.shared.writers import write_records_to_json
+from src.clients import fetch_baserow
+from src.writers import write_records_to_json
 
 from .constants import (
     COLUMNS_PROTECTED_TOTALS_GROUPED,
