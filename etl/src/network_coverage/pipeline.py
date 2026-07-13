@@ -1,14 +1,23 @@
+from __future__ import annotations
+
 from pathlib import Path
 
 import geopandas as gpd
 from shapely.ops import unary_union
 
 from src.bike_networks.constants import Status
-from src.config import CRS, FINAL_DATA_DIR, REFERENCE_DATA_DIR
+from src.config import CRS, FINAL_DATA_DIR
 from src.writers import export_coverage_gaps
+
+from .fetch_census import build_and_cache_census_data
 
 MILES_TO_METERS = 1609.344
 DEFAULT_DISTANCE_MILES = 0.25
+
+
+# ---------------------------------------------------------------------------
+# Coverage gap helpers
+# ---------------------------------------------------------------------------
 
 
 def _auto_utm_epsg(gdf: gpd.GeoDataFrame) -> int:
@@ -37,7 +46,7 @@ def compute_coverage_gaps(
     census_path:
         GeoJSON file containing census block polygons. Each feature must have a
         ``prorated_population`` property.
-    features_path:
+    network_features_path:
         GeoJSON file defining the features of interest (e.g. bike lanes as LineStrings).
     completed:
         ``"y"`` to include only features whose ``status`` property equals ``"complete"``;
@@ -81,17 +90,25 @@ def compute_coverage_gaps(
     return result.to_crs(CRS.OUTPUT.value)
 
 
-def run_network_coverage_pipeline(city: str) -> None:
-    """run the ETL pipeline for network coverage gaps for a given city and completion status."""
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
 
+
+def run_network_coverage_pipeline(city: str) -> None:
+    """Run the network coverage pipeline for *city*.
+
+    Builds and caches census tract data if not already present, then computes
+    coverage gaps for completed and incomplete bike network features.
+    """
     city_camel = city.replace(" ", "")
-    census_path = REFERENCE_DATA_DIR / f"censusData{city_camel}.json"
+
+    census_path = build_and_cache_census_data(city)
     network_path = FINAL_DATA_DIR / f"protectedBikeways{city_camel}.json"
 
     coverage_gaps_completed = compute_coverage_gaps(
         census_path=census_path, network_features_path=network_path, completed="y"
     )
-
     coverage_gaps_incomplete = compute_coverage_gaps(
         census_path=census_path, network_features_path=network_path, completed="n"
     )

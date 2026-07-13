@@ -13,13 +13,24 @@ import requests
 from shapely.validation import make_valid
 from tqdm import tqdm
 
-from src.config import CRS, REFERENCE_DATA_DIR
+from src.config import CRS, RAW_DATA_DIR, REFERENCE_DATA_DIR, City
 from src.writers import write_city_census_blocks
 
-from .constants import CITY_CENSUS_PRESETS
+CITY_CENSUS_PRESETS = {
+    City.LOS_ANGELES.value: {
+        "state_fips": "06",
+        "county_fips": "037",
+        "city_boundary_json_path": str(REFERENCE_DATA_DIR / "boundaryLosAngeles.json"),
+    },
+    City.SAN_FRANCISCO.value: {
+        "state_fips": "06",
+        "county_fips": "075",
+        "city_boundary_json_path": str(REFERENCE_DATA_DIR / "boundarySanFrancisco.json"),
+    },
+}
 
 
-def download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
+def _download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
     """Download a zipped shapefile from *url* and return as a GeoDataFrame."""
     resp = requests.get(url, stream=True, timeout=300)
     resp.raise_for_status()
@@ -44,17 +55,14 @@ def download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
     return gdf
 
 
-def fetch_tract_populations(
-    state_fips: str,
-    county_fips: str,
-) -> pd.DataFrame:
+def _fetch_tract_populations(state_fips: str, county_fips: str) -> pd.DataFrame:
     """
     Query the Census API for total population (P1_001N) for every 2020
     census tract in *county_fips* within *state_fips*.
 
     Returns a DataFrame with columns: GEOID20, population.
     """
-    print("  Fetching tract populations from Census API …", flush=True)
+    print(f"[census][api] Fetching tract populations for county {county_fips}...")
 
     params: dict = {
         "get": "P1_001N,GEO_ID",
@@ -102,34 +110,26 @@ def fetch_tract_populations(
     df["GEOID20"] = df["GEO_ID"].str[-11:]
     df["population"] = pd.to_numeric(df["P1_001N"], errors="coerce").fillna(0).astype(int)
 
-    print(f"    → {len(df):,} tracts retrieved from Census API", flush=True)
+    print(f"[census][api] Loaded {len(df):,} tracts.")
     return df[["GEOID20", "population"]]
 
 
-def build_city_tracts_geojson(
+def _build_city_tracts(
     county_fips: str,
     boundary_path: str,
     tracts_raw: gpd.GeoDataFrame,
     tract_populations: pd.DataFrame,
 ) -> gpd.GeoDataFrame:
-    # ------------------------------------------------------------------
-    # Step 1: Load the city boundary from the provided GeoJSON file
-    # ------------------------------------------------------------------
+    # Step 1: Load the city boundary
     city_boundary_gdf = gpd.read_file(boundary_path)
     city_boundary_proj = city_boundary_gdf.to_crs(CRS.PROJECTED.value)
-    # Dissolve all polygons into a single city boundary (handles multi-part)
     city_boundary = city_boundary_proj.dissolve().geometry.iloc[0]
     city_boundary = make_valid(city_boundary)
 
-    # ------------------------------------------------------------------
-    # Step 2: Filter the CA census tract shapefile
-    # ------------------------------------------------------------------
-
-    # Filter to the target county
+    # Step 2: Filter to the target county
     tracts = tracts_raw[tracts_raw["COUNTYFP"] == county_fips].copy()
     tracts = tracts.to_crs(CRS.PROJECTED.value)
     # The state-level tract shapefile uses "GEOID" (not "GEOID20").
-    # Rename it to GEOID20 so the rest of the pipeline is consistent.
     if "GEOID" in tracts.columns and "GEOID20" not in tracts.columns:
         tracts = tracts.rename(columns={"GEOID": "GEOID20"})
     if "TRACTCE" in tracts.columns and "TRACTCE20" not in tracts.columns:
@@ -141,28 +141,18 @@ def build_city_tracts_geojson(
     if "COUNTYFP" in tracts.columns and "COUNTYFP20" not in tracts.columns:
         tracts = tracts.rename(columns={"COUNTYFP": "COUNTYFP20"})
 
-    # ------------------------------------------------------------------
-    # Step 3: Merge with tract-level population from the Census API
-    # ------------------------------------------------------------------
-    # The TIGER tract shapefile uses GEOID20 = state(2) + county(3) + tract(6) = 11 chars
+    # Step 3: Merge with tract-level population
     tracts = tracts.merge(tract_populations, on="GEOID20", how="left")
     tracts["population"] = tracts["population"].fillna(0).astype(int)
 
-    # ------------------------------------------------------------------
     # Step 4: Intersect with city boundary, compute area fractions
-    # ------------------------------------------------------------------
     tracts["tract_area_m2"] = tracts.geometry.area
 
-    # Clip to city boundary – keeps only the portions inside the city
     tracts_in_city = gpd.clip(tracts, city_boundary).copy()
     tracts_in_city["clipped_area_m2"] = tracts_in_city.geometry.area
-
-    # area_fraction = how much of the original tract is inside the city
     tracts_in_city["area_fraction"] = (
         tracts_in_city["clipped_area_m2"] / tracts_in_city["tract_area_m2"]
     ).clip(0, 1)
-
-    # Prorated population
     tracts_in_city["prorated_population"] = (
         tracts_in_city["population"] * tracts_in_city["area_fraction"]
     ).round(1)
@@ -170,28 +160,34 @@ def build_city_tracts_geojson(
     return tracts_in_city
 
 
-def run_census_blocks_pipeline(city: str) -> None:
-    """run the ETL pipeline for census blocks for a given city."""
+def build_and_cache_census_data(city: str) -> Path:
+    """Download, process, and cache census tract data for *city*. Returns the cache path."""
+    city_camel = city.replace(" ", "")
+    cache_path = RAW_DATA_DIR / f"censusData{city_camel}.json"
 
-    tracts_raw = download_zip_to_gdf(
+    if cache_path.exists():
+        print(f"[census][cache] Using cached census data: {cache_path}")
+        return cache_path
+
+    tracts_raw = _download_zip_to_gdf(
         "https://www2.census.gov/geo/tiger/TIGER2020/TRACT/tl_2020_06_tract.zip",
         label="CA tracts (TIGER 2020)",
     )
-    tract_populations = fetch_tract_populations(
+    tract_populations = _fetch_tract_populations(
         CITY_CENSUS_PRESETS[city]["state_fips"],
         CITY_CENSUS_PRESETS[city]["county_fips"],
     )
-    city_tracts = build_city_tracts_geojson(
+    city_tracts = _build_city_tracts(
         county_fips=CITY_CENSUS_PRESETS[city]["county_fips"],
         boundary_path=CITY_CENSUS_PRESETS[city]["city_boundary_json_path"],
         tracts_raw=tracts_raw,
         tract_populations=tract_populations,
     )
 
-    write_file_name = f"censusData{city.replace(' ', '')}.json"
     output_path = write_city_census_blocks(
         city_tracts,
-        file_name=write_file_name,
-        output_dir=str(REFERENCE_DATA_DIR),
+        file_name=f"censusData{city_camel}.json",
+        output_dir=str(RAW_DATA_DIR),
     )
-    print(f"Wrote census blocks for {city} to {output_path}")
+    print(f"[census][write] Wrote census data for {city} to {output_path}")
+    return Path(output_path)

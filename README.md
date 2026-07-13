@@ -31,8 +31,7 @@ Entrypoint: `etl/src/main.py`
 1. Run protected totals pipeline.
 2. For each city (`Los Angeles`, `San Francisco`):
    - Run bike network pipeline.
-   - Build census reference data if missing.
-   - Compute network coverage gaps for complete vs. incomplete projects.
+   - Run network coverage pipeline (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
 
 ### Sources
 
@@ -88,8 +87,8 @@ Manual Baserow edit process: [BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md)
 - `etl/src/writers.py`: deterministic JSON and GeoJSON writers
 - `etl/src/bike_networks/`: fetch + transform + output for SF/LA network segments
 - `etl/src/protected_totals/`: transform and export protected totals by year
-- `etl/src/census_blocks/`: build city census tract reference files
 - `etl/src/network_coverage/`: compute complete/incomplete coverage gaps
+  - `fetch_census.py`: download, process, and cache city census tract data
 
 ### Generated Files
 
@@ -105,12 +104,11 @@ ETL writes generated data to `etl/data/final/`:
 
 These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml).
 
-**Note:** Files that end with `.json` are ommitted from `prettier` formatting and are written in a readable, consistent format so that the workflow can properly detect changes.
+**Notes**
 
-Reference census files are written to `etl/data/reference/` as needed:
-
-- `censusDataLosAngeles.json`
-- `censusDataSanFrancisco.json`
+- Files that end with `.json` are ommitted from `prettier` formatting and are written in a readable, consistent format so that the workflow can properly detect changes.
+- Census files are cached to `etl/data/raw/` and regenerated automatically if missing:
+- City boundary files are stored in `etl/data/references` and are never generated or edited in code.
 
 ### Setup
 
