@@ -9,7 +9,7 @@ import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
 import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
-import protectedBikewaysTotalsData from './data/protectedBikewaysTotals.final.json';
+import protectedBikewaysTotalsData from './data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from './@types/milesCompleted';
 import {
   CITY_MAP,

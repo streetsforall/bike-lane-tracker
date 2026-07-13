@@ -1,6 +1,4 @@
-PROTECTED_TOTALS_FILE_NAME = "protectedBikewaysTotals.final.json"
-
-COLUMNS_PROTECTED_TOTALS_GROUPED = [
+COLUMNS_PROTECTED_TOTALS = [
     "city",
     "completion_year",
     "lane_miles",

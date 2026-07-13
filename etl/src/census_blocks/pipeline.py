@@ -13,8 +13,10 @@ import requests
 from shapely.validation import make_valid
 from tqdm import tqdm
 
-from src.config import CITY_PRESETS, CRS
+from src.config import CRS, REFERENCE_DATA_DIR
 from src.writers import write_city_census_blocks
+
+from .constants import CITY_CENSUS_PRESETS
 
 
 def download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
@@ -176,16 +178,20 @@ def run_census_blocks_pipeline(city: str) -> None:
         label="CA tracts (TIGER 2020)",
     )
     tract_populations = fetch_tract_populations(
-        CITY_PRESETS[city]["state_fips"],
-        CITY_PRESETS[city]["county_fips"],
+        CITY_CENSUS_PRESETS[city]["state_fips"],
+        CITY_CENSUS_PRESETS[city]["county_fips"],
     )
     city_tracts = build_city_tracts_geojson(
-        county_fips=CITY_PRESETS[city]["county_fips"],
-        boundary_path=CITY_PRESETS[city]["boundary"],
+        county_fips=CITY_CENSUS_PRESETS[city]["county_fips"],
+        boundary_path=CITY_CENSUS_PRESETS[city]["city_boundary_json_path"],
         tracts_raw=tracts_raw,
         tract_populations=tract_populations,
     )
 
     write_file_name = f"censusData{city.replace(' ', '')}.json"
-    output_path = write_city_census_blocks(city_tracts, file_name=write_file_name)
+    output_path = write_city_census_blocks(
+        city_tracts,
+        file_name=write_file_name,
+        output_dir=str(REFERENCE_DATA_DIR),
+    )
     print(f"Wrote census blocks for {city} to {output_path}")

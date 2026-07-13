@@ -1,4 +1,9 @@
 import enum
+from pathlib import Path
+
+ETL_ROOT = Path(__file__).resolve().parents[1]
+REFERENCE_DATA_DIR = ETL_ROOT / "data" / "reference"
+FINAL_DATA_DIR = ETL_ROOT / "data" / "final"
 
 
 class City(enum.Enum):
@@ -9,21 +14,3 @@ class City(enum.Enum):
 class CRS(enum.Enum):
     PROJECTED = "EPSG:3310"  # California Albers (for area calculations)
     OUTPUT = "EPSG:4326"  # WGS-84 (for GeoJSON output)
-
-
-CITY_PRESETS = {
-    City.LOS_ANGELES.value: {
-        "state_fips": "06",
-        "county_fips": "037",
-        "boundary": "../frontend/src/data/LosAngelesBoundary.json",
-        "census_tracts": "../frontend/src/data/censusDataLosAngeles.json",
-        "label": "City of Los Angeles",
-    },
-    City.SAN_FRANCISCO.value: {
-        "state_fips": "06",
-        "county_fips": "075",
-        "boundary": "../frontend/src/data/SanFranciscoBoundary.json",
-        "census_tracts": "../frontend/src/data/censusDataSanFrancisco.json",
-        "label": "City of San Francisco",
-    },
-}

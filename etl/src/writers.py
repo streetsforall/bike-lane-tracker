@@ -2,13 +2,12 @@ import json
 import os
 
 import geopandas as gpd
-import pandas as pd
 
 from src.config import CRS
 
 
 def write_frame_to_geojson(
-    frame: gpd.GeoDataFrame | pd.DataFrame, filename: str, output_dir: str = "data/final"
+    frame: gpd.GeoDataFrame, filename: str, output_dir: str = "data/final"
 ) -> None:
 
     os.makedirs(output_dir, exist_ok=True)
@@ -16,11 +15,23 @@ def write_frame_to_geojson(
 
     export_frame = gpd.GeoDataFrame(frame.copy(), geometry="geometry", crs="EPSG:4326")
 
-    # write JSON with pretty formatting for data refresh yml workflow
+    # Keep each feature object on one line for cleaner diffs in refresh workflow.
     export_json = json.loads(export_frame.to_json())
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(export_json, f, indent=2, sort_keys=True, ensure_ascii=False)
-        f.write("\n")
+        features = export_json.pop("features", [])
+        f.write("{\n")
+
+        for key in sorted(export_json.keys()):
+            value_json = json.dumps(export_json[key], sort_keys=True, ensure_ascii=False)
+            f.write(f'  "{key}": {value_json},\n')
+
+        f.write('  "features": [\n')
+        for i, feature in enumerate(features):
+            if i > 0:
+                f.write(",\n")
+            f.write("    ")
+            f.write(json.dumps(feature, sort_keys=True, ensure_ascii=False))
+        f.write("\n  ]\n}\n")
 
     print(f"Exported JSON ({filename}): {json_path}")
 

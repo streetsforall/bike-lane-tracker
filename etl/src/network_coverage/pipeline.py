@@ -4,7 +4,7 @@ import geopandas as gpd
 from shapely.ops import unary_union
 
 from src.bike_networks.constants import Status
-from src.config import CITY_PRESETS, CRS
+from src.config import CRS, FINAL_DATA_DIR, REFERENCE_DATA_DIR
 from src.writers import export_coverage_gaps
 
 MILES_TO_METERS = 1609.344
@@ -84,8 +84,9 @@ def compute_coverage_gaps(
 def run_network_coverage_pipeline(city: str) -> None:
     """run the ETL pipeline for network coverage gaps for a given city and completion status."""
 
-    census_path = Path(f"data/final/{CITY_PRESETS[city]['census_tracts']}.json")
-    network_path = Path(f"data/final/protectedBikeways{city}.json")
+    city_camel = city.replace(" ", "")
+    census_path = REFERENCE_DATA_DIR / f"censusData{city_camel}.json"
+    network_path = FINAL_DATA_DIR / f"protectedBikeways{city_camel}.json"
 
     coverage_gaps_completed = compute_coverage_gaps(
         census_path=census_path, network_features_path=network_path, completed="y"
@@ -95,5 +96,5 @@ def run_network_coverage_pipeline(city: str) -> None:
         census_path=census_path, network_features_path=network_path, completed="n"
     )
 
-    export_coverage_gaps(coverage_gaps_completed, f"coverageGapsComplete{city}.json")
-    export_coverage_gaps(coverage_gaps_incomplete, f"coverageGapsIncomplete{city}.json")
+    export_coverage_gaps(coverage_gaps_completed, f"coverageGapsComplete{city_camel}.json")
+    export_coverage_gaps(coverage_gaps_incomplete, f"coverageGapsIncomplete{city_camel}.json")

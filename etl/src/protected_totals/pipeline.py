@@ -6,9 +6,8 @@ from src.clients import fetch_baserow
 from src.writers import write_records_to_json
 
 from .constants import (
-    COLUMNS_PROTECTED_TOTALS_GROUPED,
+    COLUMNS_PROTECTED_TOTALS,
     POPULATION_ADJUSTMENT_FACTOR,
-    PROTECTED_TOTALS_FILE_NAME,
 )
 
 
@@ -56,7 +55,7 @@ def transform_protected_totals(raw_data: list[dict]) -> list[dict]:
         * POPULATION_ADJUSTMENT_FACTOR
     ).round(5)
 
-    df_melt = df_melt[COLUMNS_PROTECTED_TOTALS_GROUPED].sort_values(
+    df_melt = df_melt[COLUMNS_PROTECTED_TOTALS].sort_values(
         by=["city", "completion_year"], na_position="last"
     )
 
@@ -68,4 +67,4 @@ def run_protected_totals_pipeline() -> None:
 
     protected_totals_raw = fetch_baserow_manual_protected_totals()
     protected_totals_transformed = transform_protected_totals(protected_totals_raw)
-    write_records_to_json(protected_totals_transformed, PROTECTED_TOTALS_FILE_NAME)
+    write_records_to_json(protected_totals_transformed, "protectedBikewaysTotals.json")

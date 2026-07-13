@@ -1,8 +1,5 @@
 import enum
 
-BIKE_NETWORK_FILE_NAME_LA = "protectedBikewaysLosAngeles.final.json"
-BIKE_NETWORK_FILE_NAME_SF = "protectedBikewaysSanFrancisco.final.json"
-
 COLUMNS_NETWORK = [
     "source_id",
     "street_name",
