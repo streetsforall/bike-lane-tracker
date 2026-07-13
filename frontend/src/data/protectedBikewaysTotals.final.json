@@ -1,870 +1,142 @@
 [
   {
     "city": "Los Angeles",
-    "completion_year": 2005,
-    "lane_miles": 47.87847,
-    "lane_miles_per_100k_population": 1.23746,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2010,
-    "lane_miles": 3.54439,
-    "lane_miles_per_100k_population": 0.09161,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2012,
-    "lane_miles": 5.902,
-    "lane_miles_per_100k_population": 0.15254,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2014,
-    "lane_miles": 3.4163,
-    "lane_miles_per_100k_population": 0.0883,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2015,
-    "lane_miles": 1.19993,
-    "lane_miles_per_100k_population": 0.03101,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2016,
-    "lane_miles": 4.78684,
-    "lane_miles_per_100k_population": 0.12372,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2017,
-    "lane_miles": 1.02704,
-    "lane_miles_per_100k_population": 0.02654,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2018,
-    "lane_miles": 4.48198,
-    "lane_miles_per_100k_population": 0.11584,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2019,
-    "lane_miles": 4.03313,
-    "lane_miles_per_100k_population": 0.10424,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2020,
-    "lane_miles": 12.07588,
-    "lane_miles_per_100k_population": 0.31211,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
-    "completion_year": 2021,
-    "lane_miles": 3.57022,
-    "lane_miles_per_100k_population": 0.09228,
-    "source_updated_at": "2026-02-19T00:00:00"
-  },
-  {
-    "city": "Los Angeles",
     "completion_year": 2022,
-    "lane_miles": 14.10118,
-    "lane_miles_per_100k_population": 0.36446,
-    "source_updated_at": "2026-02-19T00:00:00"
+    "lane_miles": 14.1,
+    "lane_miles_per_100k_population": 0.36443,
+    "updated_at": "2026-06-28T21:17:17.482718Z"
   },
   {
     "city": "Los Angeles",
     "completion_year": 2023,
-    "lane_miles": 10.53093,
-    "lane_miles_per_100k_population": 0.27218,
-    "source_updated_at": "2026-02-19T00:00:00"
+    "lane_miles": 10.53,
+    "lane_miles_per_100k_population": 0.27216,
+    "updated_at": "2026-06-28T21:17:17.482718Z"
   },
   {
     "city": "Los Angeles",
     "completion_year": 2024,
-    "lane_miles": 11.4378,
-    "lane_miles_per_100k_population": 0.29562,
-    "source_updated_at": "2026-02-19T00:00:00"
+    "lane_miles": 11.44,
+    "lane_miles_per_100k_population": 0.29568,
+    "updated_at": "2026-06-28T21:17:17.482718Z"
   },
   {
     "city": "Los Angeles",
     "completion_year": 2025,
-    "lane_miles": 5.786449999999999,
-    "lane_miles_per_100k_population": 0.14956,
-    "source_updated_at": "2026-02-19T00:00:00"
+    "lane_miles": 5.79,
+    "lane_miles_per_100k_population": 0.14965,
+    "updated_at": "2026-06-28T21:17:17.482718Z"
   },
   {
     "city": "Los Angeles",
     "completion_year": 2026,
-    "lane_miles": 0.03762,
-    "lane_miles_per_100k_population": 0.00097,
-    "source_updated_at": "2026-02-19T00:00:00"
+    "lane_miles": 0.04,
+    "lane_miles_per_100k_population": 0.00103,
+    "updated_at": "2026-06-28T21:17:17.482718Z"
   },
   {
-    "city": "San Francisco",
-    "completion_year": 0,
-    "lane_miles": 54.2061,
-    "lane_miles_per_100k_population": 6.56185,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "city": "New York",
+    "completion_year": 2022,
+    "lane_miles": 19.9,
+    "lane_miles_per_100k_population": 0.23181,
+    "updated_at": "2026-06-28T21:19:13.202006Z"
   },
   {
-    "city": "San Francisco",
-    "completion_year": 1899,
-    "lane_miles": 0.29817,
-    "lane_miles_per_100k_population": 0.03609,
-    "source_updated_at": "2024-01-18T15:33:32"
+    "city": "New York",
+    "completion_year": 2023,
+    "lane_miles": 39.6,
+    "lane_miles_per_100k_population": 0.46129,
+    "updated_at": "2026-06-28T21:19:13.202006Z"
   },
   {
-    "city": "San Francisco",
-    "completion_year": 2002,
-    "lane_miles": 0.94702,
-    "lane_miles_per_100k_population": 0.11464,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "city": "New York",
+    "completion_year": 2024,
+    "lane_miles": 24.5,
+    "lane_miles_per_100k_population": 0.28539,
+    "updated_at": "2026-06-28T21:19:13.202006Z"
   },
   {
-    "city": "San Francisco",
-    "completion_year": 2003,
-    "lane_miles": 0.34626,
-    "lane_miles_per_100k_population": 0.04192,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "city": "New York",
+    "completion_year": 2025,
+    "lane_miles": 22.5,
+    "lane_miles_per_100k_population": 0.2621,
+    "updated_at": "2026-06-28T21:19:13.202006Z"
   },
   {
-    "city": "San Francisco",
-    "completion_year": 2004,
-    "lane_miles": 0.05299,
-    "lane_miles_per_100k_population": 0.00641,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2006,
-    "lane_miles": 0.05684,
-    "lane_miles_per_100k_population": 0.00688,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2011,
-    "lane_miles": 2.29014,
-    "lane_miles_per_100k_population": 0.27723,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2012,
-    "lane_miles": 3.39008,
-    "lane_miles_per_100k_population": 0.41038,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2013,
-    "lane_miles": 0.42623999999999995,
-    "lane_miles_per_100k_population": 0.0516,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2014,
-    "lane_miles": 1.1560000000000001,
-    "lane_miles_per_100k_population": 0.13994,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2015,
-    "lane_miles": 0.62998,
-    "lane_miles_per_100k_population": 0.07626,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2016,
-    "lane_miles": 1.20366,
-    "lane_miles_per_100k_population": 0.14571,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2017,
-    "lane_miles": 5.73027,
-    "lane_miles_per_100k_population": 0.69367,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2018,
-    "lane_miles": 5.77705,
-    "lane_miles_per_100k_population": 0.69933,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2019,
-    "lane_miles": 7.01455,
-    "lane_miles_per_100k_population": 0.84914,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2020,
-    "lane_miles": 18.62187,
-    "lane_miles_per_100k_population": 2.25425,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "San Francisco",
-    "completion_year": 2021,
-    "lane_miles": 8.65809,
-    "lane_miles_per_100k_population": 1.04809,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "city": "New York",
+    "completion_year": 2026,
+    "lane_miles": 2.9,
+    "lane_miles_per_100k_population": 0.03378,
+    "updated_at": "2026-06-28T21:19:13.202006Z"
   },
   {
     "city": "San Francisco",
     "completion_year": 2022,
-    "lane_miles": 9.01425,
-    "lane_miles_per_100k_population": 1.09121,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "lane_miles": 9.01,
+    "lane_miles_per_100k_population": 1.09069,
+    "updated_at": "2026-06-28T21:15:34.574538Z"
   },
   {
     "city": "San Francisco",
     "completion_year": 2023,
-    "lane_miles": 6.18807,
-    "lane_miles_per_100k_population": 0.74909,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "lane_miles": 6.19,
+    "lane_miles_per_100k_population": 0.74932,
+    "updated_at": "2026-06-28T21:15:34.574538Z"
   },
   {
     "city": "San Francisco",
     "completion_year": 2024,
-    "lane_miles": 5.77594,
-    "lane_miles_per_100k_population": 0.6992,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "lane_miles": 5.78,
+    "lane_miles_per_100k_population": 0.69969,
+    "updated_at": "2026-06-28T21:15:34.574538Z"
   },
   {
     "city": "San Francisco",
     "completion_year": 2025,
-    "lane_miles": 3.61512,
-    "lane_miles_per_100k_population": 0.43762,
-    "source_updated_at": "2026-04-18T10:22:46"
+    "lane_miles": 3.62,
+    "lane_miles_per_100k_population": 0.43821,
+    "updated_at": "2026-06-28T21:15:34.574538Z"
   },
   {
     "city": "San Francisco",
     "completion_year": 2026,
-    "lane_miles": 0.98066,
-    "lane_miles_per_100k_population": 0.11871,
-    "source_updated_at": "2026-04-18T10:22:46"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1900,
-    "lane_miles": 25.48228,
-    "lane_miles_per_100k_population": 0.29684,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1908,
-    "lane_miles": 0.62924,
-    "lane_miles_per_100k_population": 0.00733,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1909,
-    "lane_miles": 2.8062,
-    "lane_miles_per_100k_population": 0.03269,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1910,
-    "lane_miles": 1.18331,
-    "lane_miles_per_100k_population": 0.01378,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1920,
-    "lane_miles": 2.3381,
-    "lane_miles_per_100k_population": 0.02724,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1923,
-    "lane_miles": 3.55353,
-    "lane_miles_per_100k_population": 0.04139,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1932,
-    "lane_miles": 2.32563,
-    "lane_miles_per_100k_population": 0.02709,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1935,
-    "lane_miles": 2.80859,
-    "lane_miles_per_100k_population": 0.03272,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1936,
-    "lane_miles": 7.27468,
-    "lane_miles_per_100k_population": 0.08474,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1938,
-    "lane_miles": 5.98766,
-    "lane_miles_per_100k_population": 0.06975,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1939,
-    "lane_miles": 7.05518,
-    "lane_miles_per_100k_population": 0.08218,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1940,
-    "lane_miles": 0.83462,
-    "lane_miles_per_100k_population": 0.00972,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1941,
-    "lane_miles": 33.4102,
-    "lane_miles_per_100k_population": 0.38919,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1945,
-    "lane_miles": 0.26437,
-    "lane_miles_per_100k_population": 0.00308,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1951,
-    "lane_miles": 0.81099,
-    "lane_miles_per_100k_population": 0.00945,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1953,
-    "lane_miles": 2.31657,
-    "lane_miles_per_100k_population": 0.02699,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1955,
-    "lane_miles": 0.88835,
-    "lane_miles_per_100k_population": 0.01035,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1960,
-    "lane_miles": 0.67884,
-    "lane_miles_per_100k_population": 0.00791,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1962,
-    "lane_miles": 0.26382,
-    "lane_miles_per_100k_population": 0.00307,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1966,
-    "lane_miles": 1.54482,
-    "lane_miles_per_100k_population": 0.018,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1967,
-    "lane_miles": 4.81016,
-    "lane_miles_per_100k_population": 0.05603,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1970,
-    "lane_miles": 19.81361,
-    "lane_miles_per_100k_population": 0.2308,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1973,
-    "lane_miles": 6.07995,
-    "lane_miles_per_100k_population": 0.07082,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1974,
-    "lane_miles": 3.10816,
-    "lane_miles_per_100k_population": 0.03621,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1979,
-    "lane_miles": 22.6585,
-    "lane_miles_per_100k_population": 0.26394,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1980,
-    "lane_miles": 4.64184,
-    "lane_miles_per_100k_population": 0.05407,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1983,
-    "lane_miles": 6.99753,
-    "lane_miles_per_100k_population": 0.08151,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1986,
-    "lane_miles": 3.1683,
-    "lane_miles_per_100k_population": 0.03691,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1987,
-    "lane_miles": 5.29328,
-    "lane_miles_per_100k_population": 0.06166,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1988,
-    "lane_miles": 0.7868900000000001,
-    "lane_miles_per_100k_population": 0.00917,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1989,
-    "lane_miles": 0.2583,
-    "lane_miles_per_100k_population": 0.00301,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1990,
-    "lane_miles": 3.01955,
-    "lane_miles_per_100k_population": 0.03517,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1996,
-    "lane_miles": 3.8149800000000003,
-    "lane_miles_per_100k_population": 0.04444,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1998,
-    "lane_miles": 5.50533,
-    "lane_miles_per_100k_population": 0.06413,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 1999,
-    "lane_miles": 15.17233,
-    "lane_miles_per_100k_population": 0.17674,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2000,
-    "lane_miles": 9.74327,
-    "lane_miles_per_100k_population": 0.1135,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2001,
-    "lane_miles": 18.19898,
-    "lane_miles_per_100k_population": 0.21199,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2002,
-    "lane_miles": 5.9807500000000005,
-    "lane_miles_per_100k_population": 0.06967,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2003,
-    "lane_miles": 11.74217,
-    "lane_miles_per_100k_population": 0.13678,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2004,
-    "lane_miles": 5.6849,
-    "lane_miles_per_100k_population": 0.06622,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2005,
-    "lane_miles": 2.60749,
-    "lane_miles_per_100k_population": 0.03037,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2006,
-    "lane_miles": 20.35853,
-    "lane_miles_per_100k_population": 0.23715,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2007,
-    "lane_miles": 19.201,
-    "lane_miles_per_100k_population": 0.22367,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2008,
-    "lane_miles": 12.248660000000001,
-    "lane_miles_per_100k_population": 0.14268,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2009,
-    "lane_miles": 15.2735,
-    "lane_miles_per_100k_population": 0.17792,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2010,
-    "lane_miles": 9.83593,
-    "lane_miles_per_100k_population": 0.11458,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2011,
-    "lane_miles": 6.60115,
-    "lane_miles_per_100k_population": 0.07689,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2012,
-    "lane_miles": 9.90178,
-    "lane_miles_per_100k_population": 0.11534,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2013,
-    "lane_miles": 25.55793,
-    "lane_miles_per_100k_population": 0.29772,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2014,
-    "lane_miles": 10.93711,
-    "lane_miles_per_100k_population": 0.1274,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2015,
-    "lane_miles": 19.72141,
-    "lane_miles_per_100k_population": 0.22973,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2016,
-    "lane_miles": 21.52682,
-    "lane_miles_per_100k_population": 0.25076,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2017,
-    "lane_miles": 41.27068,
-    "lane_miles_per_100k_population": 0.48075,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2018,
-    "lane_miles": 41.47478,
-    "lane_miles_per_100k_population": 0.48313,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2019,
-    "lane_miles": 43.95772,
-    "lane_miles_per_100k_population": 0.51205,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2020,
-    "lane_miles": 38.80832,
-    "lane_miles_per_100k_population": 0.45207,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2021,
-    "lane_miles": 32.22441,
-    "lane_miles_per_100k_population": 0.37537,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2022,
-    "lane_miles": 31.72867,
-    "lane_miles_per_100k_population": 0.3696,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2023,
-    "lane_miles": 43.04435,
-    "lane_miles_per_100k_population": 0.50141,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2024,
-    "lane_miles": 34.51584,
-    "lane_miles_per_100k_population": 0.40207,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "New York",
-    "completion_year": 2025,
-    "lane_miles": 2.86584,
-    "lane_miles_per_100k_population": 0.03338,
-    "source_updated_at": "2026-08-18T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 1970,
-    "lane_miles": 0.02855,
-    "lane_miles_per_100k_population": 0.00364,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 1980,
-    "lane_miles": 4.51592,
-    "lane_miles_per_100k_population": 0.57544,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 1990,
-    "lane_miles": 0.7445700000000001,
-    "lane_miles_per_100k_population": 0.09488,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2000,
-    "lane_miles": 1.44934,
-    "lane_miles_per_100k_population": 0.18468,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2007,
-    "lane_miles": 0.57451,
-    "lane_miles_per_100k_population": 0.07321,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2008,
-    "lane_miles": 4.13782,
-    "lane_miles_per_100k_population": 0.52726,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2009,
-    "lane_miles": 4.84037,
-    "lane_miles_per_100k_population": 0.61678,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2010,
-    "lane_miles": 0.30746,
-    "lane_miles_per_100k_population": 0.03918,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2011,
-    "lane_miles": 0.4705,
-    "lane_miles_per_100k_population": 0.05995,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2012,
-    "lane_miles": 0.32395,
-    "lane_miles_per_100k_population": 0.04128,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2013,
-    "lane_miles": 0.61329,
-    "lane_miles_per_100k_population": 0.07815,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2014,
-    "lane_miles": 1.29325,
-    "lane_miles_per_100k_population": 0.16479,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2015,
-    "lane_miles": 5.51836,
-    "lane_miles_per_100k_population": 0.70318,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2016,
-    "lane_miles": 6.17031,
-    "lane_miles_per_100k_population": 0.78625,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2017,
-    "lane_miles": 6.36521,
-    "lane_miles_per_100k_population": 0.81109,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2018,
-    "lane_miles": 4.04264,
-    "lane_miles_per_100k_population": 0.51513,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2019,
-    "lane_miles": 4.24629,
-    "lane_miles_per_100k_population": 0.54108,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2020,
-    "lane_miles": 2.22564,
-    "lane_miles_per_100k_population": 0.2836,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2021,
-    "lane_miles": 2.4797,
-    "lane_miles_per_100k_population": 0.31598,
-    "source_updated_at": "2026-06-17T00:00:00"
+    "lane_miles": 0.98,
+    "lane_miles_per_100k_population": 0.11863,
+    "updated_at": "2026-06-28T21:15:34.574538Z"
   },
   {
     "city": "Seattle",
     "completion_year": 2022,
-    "lane_miles": 4.05633,
-    "lane_miles_per_100k_population": 0.51688,
-    "source_updated_at": "2026-06-17T00:00:00"
+    "lane_miles": 4.06,
+    "lane_miles_per_100k_population": 0.51734,
+    "updated_at": "2026-06-28T21:20:37.077031Z"
   },
   {
     "city": "Seattle",
     "completion_year": 2023,
-    "lane_miles": 1.89598,
-    "lane_miles_per_100k_population": 0.24159,
-    "source_updated_at": "2026-06-17T00:00:00"
+    "lane_miles": 1.9,
+    "lane_miles_per_100k_population": 0.24211,
+    "updated_at": "2026-06-28T21:20:37.077031Z"
   },
   {
     "city": "Seattle",
     "completion_year": 2024,
-    "lane_miles": 5.73621,
-    "lane_miles_per_100k_population": 0.73094,
-    "source_updated_at": "2026-06-17T00:00:00"
+    "lane_miles": 5.74,
+    "lane_miles_per_100k_population": 0.73142,
+    "updated_at": "2026-06-28T21:20:37.077031Z"
   },
   {
     "city": "Seattle",
     "completion_year": 2025,
-    "lane_miles": 15.8819,
-    "lane_miles_per_100k_population": 2.02375,
-    "source_updated_at": "2026-06-17T00:00:00"
+    "lane_miles": 15.88,
+    "lane_miles_per_100k_population": 2.0235,
+    "updated_at": "2026-06-28T21:20:37.077031Z"
   },
   {
     "city": "Seattle",
     "completion_year": 2026,
-    "lane_miles": 0.23711,
-    "lane_miles_per_100k_population": 0.03021,
-    "source_updated_at": "2026-06-17T00:00:00"
-  },
-  {
-    "city": "Seattle",
-    "completion_year": 2027,
-    "lane_miles": 2.7918,
-    "lane_miles_per_100k_population": 0.35574,
-    "source_updated_at": "2026-06-17T00:00:00"
+    "lane_miles": 0.03,
+    "lane_miles_per_100k_population": 0.00382,
+    "updated_at": "2026-06-28T21:20:37.077031Z"
   }
 ]
