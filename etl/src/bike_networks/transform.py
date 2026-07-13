@@ -4,7 +4,9 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import shape
 
-from .constants import COLUMNS_NETWORK, BikewayClass, City, Source, Status
+from src.config import City
+
+from .constants import COLUMNS_NETWORK, BikewayClass, Source, Status
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
