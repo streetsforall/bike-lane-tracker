@@ -13,7 +13,7 @@ def write_frame_to_geojson(
     os.makedirs(output_dir, exist_ok=True)
     json_path = os.path.join(output_dir, filename)
 
-    export_frame = gpd.GeoDataFrame(frame.copy(), geometry="geometry", crs="EPSG:4326")
+    export_frame = gpd.GeoDataFrame(frame.copy(), geometry="geometry", crs=CRS.OUTPUT.value)
 
     # Keep each feature object on one line for cleaner diffs in refresh workflow.
     export_json = json.loads(export_frame.to_json())

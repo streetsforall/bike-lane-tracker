@@ -4,7 +4,7 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import shape
 
-from src.config import City
+from src.config import CRS, City
 
 from .constants import COLUMNS_NETWORK, BikewayClass, Source, Status
 
@@ -218,7 +218,7 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
     )
 
     gdf_network_sf_stage = gpd.GeoDataFrame(
-        gdf_network_sf_stage, geometry="geometry", crs="EPSG:4326"
+        gdf_network_sf_stage, geometry="geometry", crs=CRS.OUTPUT.value
     )
     return gdf_network_sf_stage
 
@@ -279,7 +279,7 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
     )
 
     gdf_slow_streets_sf_stage = gpd.GeoDataFrame(
-        gdf_slow_streets_sf_stage, geometry="geometry", crs="EPSG:4326"
+        gdf_slow_streets_sf_stage, geometry="geometry", crs=CRS.OUTPUT.value
     )
     return gdf_slow_streets_sf_stage
 
@@ -305,7 +305,7 @@ def transform_bike_network_sf(
             ignore_index=True,
         ),
         geometry="geometry",
-        crs="EPSG:4326",
+        crs=CRS.OUTPUT.value,
     )
 
     gdf_normalized_sf = normalize_bike_network(gdf_union_sf)
@@ -328,7 +328,7 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
 
             if geom is not None and not geom.is_empty:
                 base_miles = (
-                    gpd.GeoSeries([geom], crs="EPSG:4326").to_crs("EPSG:26910").length.iloc[0]
+                    gpd.GeoSeries([geom], crs=CRS.OUTPUT.value).to_crs("EPSG:26910").length.iloc[0]
                     / 1609.344
                 )
                 multiplier = 2.0 if bool(rec.get("two_way")) else 1.0
@@ -381,7 +381,7 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
 
     # Build GeoDataFrame in EPSG:4326 (source coordinates are lon/lat)
     gdf_baserow_manual_stage = gpd.GeoDataFrame(
-        df_baserow_manual_raw, geometry="geometry", crs="EPSG:4326"
+        df_baserow_manual_raw, geometry="geometry", crs=CRS.OUTPUT.value
     )
 
     # Coerce timestamps and store as ISO-like strings for downstream JSON output.
@@ -444,9 +444,9 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
     )
 
     gdf_network_la_stage = gpd.GeoDataFrame(
-        gdf_network_la_stage, geometry="geometry", crs="EPSG:4326"
+        gdf_network_la_stage, geometry="geometry", crs=CRS.OUTPUT.value
     )
-    return gpd.GeoDataFrame(gdf_network_la_stage, geometry="geometry", crs="EPSG:4326")
+    return gpd.GeoDataFrame(gdf_network_la_stage, geometry="geometry", crs=CRS.OUTPUT.value)
 
 
 def transform_bike_network_la(
@@ -462,7 +462,7 @@ def transform_bike_network_la(
             [gdf_bike_network_la_transformed, gdf_baserow_manual_la_transformed], ignore_index=True
         ),
         geometry="geometry",
-        crs="EPSG:4326",
+        crs=CRS.OUTPUT.value,
     )
 
     gdf_normalized_la = normalize_bike_network(gdf_union_la)

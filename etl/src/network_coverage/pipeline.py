@@ -22,7 +22,7 @@ DEFAULT_DISTANCE_MILES = 0.25
 
 def _auto_utm_epsg(gdf: gpd.GeoDataFrame) -> int:
     """Return an appropriate UTM EPSG code based on the centroid of the GeoDataFrame."""
-    centroid = gdf.to_crs("EPSG:4326").union_all().centroid
+    centroid = gdf.to_crs(CRS.OUTPUT.value).union_all().centroid
     zone = int((centroid.x + 180) / 6) + 1
     epsg = 32600 + zone if centroid.y >= 0 else 32700 + zone
     return epsg
