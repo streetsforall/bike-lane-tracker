@@ -3,7 +3,7 @@ export interface MilesCompleted {
   completion_year: number;
   lane_miles: number;
   lane_miles_per_100k_population: number;
-  source_updated_at: string;
+  updated_at: string;
 }
 
 export type MilesCompletedMetric =

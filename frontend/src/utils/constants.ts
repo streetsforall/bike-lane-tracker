@@ -12,6 +12,8 @@ const DEFAULT_YEAR =
 
 const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
 
+const BAR_CHART_YEAR_RANGE = 4; // number of years to show in bar chart
+
 const CITY_MAP = {
   'San Francisco': {
     id: 'san-francisco',
@@ -100,4 +102,5 @@ export {
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
+  BAR_CHART_YEAR_RANGE,
 };

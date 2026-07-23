@@ -11,6 +11,7 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
+  BAR_CHART_YEAR_RANGE,
   BREAKPOINTS,
   COLORS,
   FONT,
@@ -60,6 +61,10 @@ function getMetricScaleIncrement(selectedMetric: MilesCompletedMetric): number {
   return selectedMetric === 'lane_miles' ? 10 : 0.5;
 }
 
+function getMetricScalePadding(selectedMetric: MilesCompletedMetric): number {
+  return selectedMetric === 'lane_miles' ? 5 : 0.25;
+}
+
 function getMetricTickLabel(
   value: number,
   selectedMetric: MilesCompletedMetric,
@@ -79,7 +84,7 @@ function MilesCompletedMultiBarChart({
   milesCompletedTotals: MilesCompleted[];
 }) {
   const maxYear = DEFAULT_YEAR;
-  const windowStartYear = maxYear - 3;
+  const windowStartYear = maxYear - BAR_CHART_YEAR_RANGE + 1;
 
   const filteredData = milesCompletedTotals
     .filter(
@@ -107,6 +112,7 @@ function MilesCompletedMultiBarChart({
   const scaleMaxMiles = getRoundedScaleMaxMiles(
     Math.max(...filteredData.map((entry) => entry[selectedMetric]), 0),
     getMetricScaleIncrement(selectedMetric),
+    getMetricScalePadding(selectedMetric),
   );
 
   const datasets: ChartDataset<'bar', number[]>[] = cityNames.map((city) => ({
