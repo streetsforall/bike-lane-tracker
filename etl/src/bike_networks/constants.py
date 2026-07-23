@@ -25,7 +25,7 @@ class Source(enum.Enum):
     BASEROW = "Baserow"
 
 
-# From bike-lane-tracker/src/@types/project.ts
+# From bike-lane-tracker/frontend/src/@types/project.ts
 class Status(enum.Enum):
     COMPLETE = "complete"
     CONSTRUCTION = "construction"

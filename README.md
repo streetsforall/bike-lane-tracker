@@ -22,7 +22,7 @@ Run frontend commands from `frontend/`:
 
 ## ETL (Python Modules)
 
-The ETL app in `etl/` is now organized as city-focused pipeline modules and currently processes **Los Angeles** and **San Francisco** data.
+The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend.
 
 ### Current Pipeline Flow
 
@@ -35,16 +35,14 @@ Entrypoint: `etl/src/main.py`
 
 ### Sources
 
-| Dataset                                    | Source       | API/Method             | Used In                       |
-| ------------------------------------------ | ------------ | ---------------------- | ----------------------------- |
-| SF MTA Bike Network Linear Features        | SF Open Data | Socrata GeoJSON query  | Bike network                  |
-| SF Slow Streets                            | SF Open Data | Socrata GeoJSON query  | Bike network                  |
-| LA City Bikeways                           | LA ArcGIS    | ArcGIS Feature Service | Bike network                  |
-| Manual in-progress projects (SF + LA)      | Baserow      | Baserow REST API       | Bike network                  |
-| Manual protected totals by city/year       | Baserow      | Baserow REST API       | Protected totals              |
-| 2020 CA census tracts + Census populations | US Census    | TIGER ZIP + Census API | Census blocks + coverage gaps |
-
-Manual Baserow edit process: [BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md)
+| Dataset                                        | Source       | API/Method             | Used In                             |
+| ---------------------------------------------- | ------------ | ---------------------- | ----------------------------------- |
+| SF MTA Bike Network Linear Features            | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage` |
+| SF Slow Streets                                | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage` |
+| LA City Bikeways                               | LA ArcGIS    | ArcGIS Feature Service | `bike_networks`, `network_coverage` |
+| Manual in-progress projects (SF + LA)          | Baserow      | Baserow REST API       | `bike_networks`, `network_coverage` |
+| Manual protected bike lane totals by city/year | Baserow      | Baserow REST API       | `protected_totals`                  |
+| 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`                  |
 
 ### Output Schemas
 
@@ -172,3 +170,21 @@ Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 ### Data Notes
 
 On the frontend, bike segments are currently grouped by `street_name`, `status`, and `completion_year`.
+
+## Baserow - Manually Maintained Data
+
+Data is stored on a manually maintained table on [Baserow.io](https://baserow.io) that flows into data pipeline to be visualized on the frontend. Maintained tables include in-progress bikeway project monitoring and a multi-city totals on protected bike lanes.
+
+#### Getting Access
+
+1. Make Baserow Account at [Baserow.io](https://baserow.io)
+2. Send Slack message w/ account email to admin to request permissions
+3. Await confirmation of permissions.
+
+#### Editing Data
+
+1. Navigate to the project's Baserow workspace.
+2. Select table to edit.
+3. Add, Edit, or Remove row.
+   - **Note:** When inputing data into a `geometry` field, draw geometry on https://geojson.io and copy and paste the entire `geometry` object value. Example: `{ "coordinates": [[...][...]], "type": "LineString" }`.
+4. Wait for next data pipeline run and verify changes on frontend.

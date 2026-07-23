@@ -50,9 +50,7 @@ def fetch_baserow_manual_projects_sf() -> list[dict]:
 
 
 def fetch_networks_san_francisco() -> dict[str, gpd.GeoDataFrame | list[dict]]:
-    """
-    Fetch all network-related data from various sources for San Francisco.
-    """
+    """Fetch all network-related data for San Francisco."""
     bike_network_sf_raw = fetch_socrata_bikeways_sf()
     slow_streets_sf_raw = fetch_socrata_slow_streets_sf()
     baserow_manual_rows_raw = fetch_baserow_manual_projects_sf()

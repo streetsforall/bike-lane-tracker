@@ -118,7 +118,7 @@ def clean_geometry_input(geom_raw):
                     if features and len(features) > 0:
                         geom_obj = features[0].get("geometry")
 
-                # if there is no type but there is coordinates. infer type by coordinates structure
+                # if there is no type but there are coordinates. infer type by coordinates structure
                 if (
                     isinstance(geom_obj, dict)
                     and "coordinates" in geom_obj
@@ -224,7 +224,7 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
 
 
 def map_status_slow_streets(row: pd.Series):
-    """Function maps slow street status to bike-lane-tracker status values."""
+    """Maps slow street status to bike-lane-tracker status values."""
     status = row["status"]
     if pd.isnull(status):
         return status
