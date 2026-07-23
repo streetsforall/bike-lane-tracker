@@ -22,9 +22,9 @@ function ProtectedBikeLanesTab({
         milesCompletedTotals={milesCompletedTotals}
       />
 
-      <MilesCompletedMultiCity milesCompletedTotals={milesCompletedTotals} />
-
       <ProjectToggle projects={projects} selectedCity={selectedCity} />
+
+      <MilesCompletedMultiCity milesCompletedTotals={milesCompletedTotals} />
     </div>
   );
 }
