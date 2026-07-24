@@ -241,26 +241,20 @@ function ProjectMap({
                       {STATUS_LABELS[popupInfo.status]}
                     </td>
                   </tr>
-                  {(popupInfo.projectName || popupInfo.projectUrl) && (
+                  {popupInfo.projectName && popupInfo.projectUrl && (
                     <tr>
                       <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
                         Project
                       </th>
                       <td className="text-wrap text-left text-blue">
-                        {popupInfo.projectUrl ? (
-                          <a
-                            href={popupInfo.projectUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-blue"
-                          >
-                            {popupInfo.projectName || popupInfo.projectUrl}
-                          </a>
-                        ) : (
-                          <span className="text-blue">
-                            {popupInfo.projectName}
-                          </span>
-                        )}
+                        <a
+                          href={popupInfo.projectUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-blue"
+                        >
+                          {popupInfo.projectName}
+                        </a>
                       </td>
                     </tr>
                   )}

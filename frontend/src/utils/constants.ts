@@ -10,6 +10,8 @@ import type { Projects } from '../@types/project';
 const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
+const CHART_YEAR_RANGE = 4; // number of years to show in bar chart
+
 const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
 
 const CITY_MAP = {
@@ -47,6 +49,8 @@ const COLORS = {
   PURPLE_DARK: getPropertyFromCss('--color-purple-dark'),
   PURPLE_LIGHT: getPropertyFromCss('--color-purple-light'),
   GREEN: getPropertyFromCss('--color-green'),
+  GREEN_LIGHT: getPropertyFromCss('--color-green-light'),
+  GREEN_DARK: getPropertyFromCss('--color-green-dark'),
   BLUE: getPropertyFromCss('--color-blue'),
   GRAY: getPropertyFromCss('--color-gray'),
   GRAY_9: getPropertyFromCss('--color-gray-9'),
@@ -100,4 +104,5 @@ export {
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
+  CHART_YEAR_RANGE,
 };

@@ -1,5 +1,5 @@
 import { type ProjectTableColumn, type Project } from '../../../@types/project';
-import { DEFAULT_YEAR } from '../../../utils/constants';
+import { CHART_YEAR_RANGE, DEFAULT_YEAR } from '../../../utils/constants';
 
 import Table from '../../Table';
 
@@ -11,12 +11,8 @@ function ProjectTableCompletedAllTime({
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
-      id: 'street_name',
-      label: 'Street',
-    },
-    {
-      id: 'completion_year',
-      label: 'Completion Year',
+      id: 'year',
+      label: 'Year',
     },
     {
       id: 'lane_miles',
@@ -24,69 +20,70 @@ function ProjectTableCompletedAllTime({
     },
   ];
 
-  // Filter projects for those completed in last 4 years, display year included.
-  // This ensures table focuses on recent completions.
-  const filteredProjects = projectsMergedCompleted.filter((feature) => {
-    const completionYear = feature.properties.completion_year ?? 0;
-    return completionYear > DEFAULT_YEAR - 4 && completionYear <= DEFAULT_YEAR;
-  });
+  const laneMilesByYear = projectsMergedCompleted.reduce(
+    (yearlyTotals, feature) => {
+      const completionYear = feature.properties.completion_year;
+      const laneMiles = feature.properties.lane_miles ?? 0;
 
-  const tableData = filteredProjects.map((feature) => {
-    const { project_name, street_name, lane_miles, completion_year } =
-      feature.properties;
+      if (
+        typeof completionYear !== 'number' ||
+        completionYear <= DEFAULT_YEAR - CHART_YEAR_RANGE ||
+        completionYear > DEFAULT_YEAR
+      ) {
+        return yearlyTotals;
+      }
 
-    const displayName = project_name || street_name || 'Unnamed project';
+      yearlyTotals.set(
+        completionYear,
+        (yearlyTotals.get(completionYear) ?? 0) + laneMiles,
+      );
 
-    let backgroundColorClass;
-    switch (completion_year) {
-      case DEFAULT_YEAR:
-        backgroundColorClass = 'bg-purple-dark';
-        break;
-      case DEFAULT_YEAR - 1:
-        backgroundColorClass = 'bg-green';
-        break;
-      case DEFAULT_YEAR - 2:
-        backgroundColorClass = 'bg-blue';
-        break;
-      case DEFAULT_YEAR - 3:
-        backgroundColorClass = 'bg-orange';
-        break;
-      default:
-        backgroundColorClass = 'bg-gray';
-        break;
-    }
+      return yearlyTotals;
+    },
+    new Map<number, number>(),
+  );
 
-    return {
-      project_name: {
-        content: displayName,
-      },
-      completion_year: {
-        content: (
-          <span
-            className={`${backgroundColorClass} px-1 py-0.5 rounded-sm text-white`}
-          >
-            {completion_year ?? '-'}
-          </span>
-        ),
-        sortValue: completion_year ?? '-',
-      },
-      street_name: {
-        content: street_name ?? '-',
+  const yearlyTotals = Array.from(laneMilesByYear.entries()).map(
+    ([year, laneMiles]) => ({ year, laneMiles }),
+  );
+
+  const lastYearsLaneMiles = yearlyTotals.reduce(
+    (total, row) => total + row.laneMiles,
+    0,
+  );
+
+  const tableData = [
+    ...yearlyTotals.map(({ year, laneMiles }) => ({
+      year: {
+        content: year,
+        sortValue: year,
       },
       lane_miles: {
-        content: `${lane_miles?.toFixed(2)} mi`,
-        sortValue: lane_miles,
+        content: `${laneMiles.toFixed(2)} mi`,
+        sortValue: laneMiles,
       },
-    };
-  });
+    })),
+    {
+      year: {
+        content: `Last ${CHART_YEAR_RANGE} Years`,
+        sortValue: Number.NEGATIVE_INFINITY,
+      },
+      lane_miles: {
+        content: `${lastYearsLaneMiles.toFixed(2)} mi`,
+        sortValue: lastYearsLaneMiles,
+      },
+    },
+  ];
 
   return (
-    <Table
-      columns={tableColumns}
-      data={tableData}
-      defaultSortField="completion_year"
-      defaultSortOrder="desc"
-    />
+    <div className="max-h-96 overflow-y-auto rounded-lg border border-gray-light [&_th]:font-bold">
+      <Table
+        columns={tableColumns}
+        data={tableData}
+        defaultSortField="year"
+        defaultSortOrder="desc"
+      />
+    </div>
   );
 }
 
