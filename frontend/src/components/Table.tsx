@@ -83,7 +83,7 @@ function Table({
             <th
               key={column.id}
               onClick={() => sort(column.id)}
-              className="cursor-pointer border border-t-0 first:border-l-0 last:border-r-0 border-gray-light p-4 font-medium text-gray text-left"
+              className="sticky top-0 z-10 cursor-pointer border border-t-0 first:border-l-0 last:border-r-0 border-gray-light bg-white p-4 font-medium text-gray text-left"
               aria-sort={
                 sortField === column.id
                   ? sortOrder === 'asc'

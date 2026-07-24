@@ -20,7 +20,7 @@ function ProjectTableCompletedAllTime({
     },
     {
       id: 'lane_miles',
-      label: 'Mileage',
+      label: 'Lane Miles',
     },
   ];
 

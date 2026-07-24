@@ -3,7 +3,7 @@ import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
 import { type Projects, type Project } from '../../@types/project';
-import { DEFAULT_YEAR, type City } from '../../utils/constants';
+import { type City } from '../../utils/constants';
 
 type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
 
@@ -100,20 +100,20 @@ function ProjectToggle({
 
   const toggles = [
     {
-      id: `${DEFAULT_YEAR}`,
-      title: `${DEFAULT_YEAR} Projects`,
+      id: `all-time-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
+      title: 'Completed All-Time',
       content: (
-        <ProjectsCurrentYear
+        <ProjectsCompletedAllTime
           projectsMerged={projectsMerged}
           selectedCity={selectedCity}
         />
       ),
     },
     {
-      id: 'all-time',
-      title: 'Completed All-Time',
+      id: `upcoming-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
+      title: `Upcoming Projects`,
       content: (
-        <ProjectsCompletedAllTime
+        <ProjectsCurrentYear
           projectsMerged={projectsMerged}
           selectedCity={selectedCity}
         />

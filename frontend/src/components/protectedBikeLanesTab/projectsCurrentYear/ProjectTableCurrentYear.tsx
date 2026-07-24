@@ -22,28 +22,25 @@ function ProjectTableCurrentYear({
     },
     {
       id: 'miles',
-      label: 'Mileage',
+      label: 'Lane Miles',
     },
     {
-      id: 'completion_year',
-      label: 'Completion Year',
+      id: 'project',
+      label: 'Project',
     },
   ];
 
   const tableData = projectsMerged.map((feature) => {
-    const { status, street_name, lane_miles, completion_year } =
+    const { status, street_name, lane_miles, project_name, project_url } =
       feature.properties;
 
     let backgroundColorClass;
     switch (status) {
-      case 'complete':
-        backgroundColorClass = 'bg-purple-dark';
-        break;
       case 'construction':
-        backgroundColorClass = 'bg-green';
+        backgroundColorClass = 'bg-blue';
         break;
       case 'planning':
-        backgroundColorClass = 'bg-blue';
+        backgroundColorClass = 'bg-purple-dark';
         break;
       case 'stalled':
         backgroundColorClass = 'bg-orange';
@@ -68,20 +65,33 @@ function ProjectTableCurrentYear({
         content: `${lane_miles?.toFixed(2)} mi`,
         sortValue: lane_miles,
       },
-      completion_year: {
-        content: completion_year ?? '-',
-        sortValue: completion_year ?? '-',
+      project: {
+        content: project_url ? (
+          <a
+            href={project_url}
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            {project_name ?? project_url}
+          </a>
+        ) : (
+          (project_name ?? '-')
+        ),
+        sortValue: project_name ?? project_url ?? '-',
       },
     };
   });
 
   return (
-    <Table
-      columns={tableColumns}
-      data={tableData}
-      defaultSortField="street"
-      defaultSortOrder="asc"
-    />
+    <div className="max-h-96 overflow-y-auto rounded-lg border border-gray-light">
+      <Table
+        columns={tableColumns}
+        data={tableData}
+        defaultSortField="street"
+        defaultSortOrder="asc"
+      />
+    </div>
   );
 }
 

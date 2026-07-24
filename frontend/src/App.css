@@ -29,19 +29,20 @@ a:hover {
 }
 
 .maplibregl-popup-content {
-  @apply !max-w-64;
-  @apply !p-4;
-  @apply !rounded-lg;
-  @apply !shadow-lg;
+  width: 18rem;
+  @apply max-w-64!;
+  @apply p-4!;
+  @apply rounded-lg!;
+  @apply shadow-lg!;
   @apply text-sm;
 }
 
 .maplibregl-popup-close-button {
   color: #b3b3b3;
 
-  @apply hover:!bg-transparent;
-  @apply !top-2 !right-2;
+  @apply hover:bg-transparent!;
+  @apply top-2! right-2!;
   @apply leading-none;
-  @apply !rounded-none;
+  @apply rounded-none!;
   @apply text-xl;
 }
