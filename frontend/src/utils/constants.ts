@@ -76,16 +76,16 @@ const MAP_CONFIG: Record<City, MapConfig> = {
     INIT_LAT: 37.765,
     INIT_LON: -122.435,
     INIT_ZOOM: 11.3,
-    MIN_ZOOM: 11,
+    MIN_ZOOM: 11.1,
     MAX_BOUNDS: [
       [-122.6926, 37.6239],
       [-122.2088, 37.8894],
     ] as LngLatBoundsLike,
   },
   'Los Angeles': {
-    INIT_LAT: 34.0522,
+    INIT_LAT: 34.0275,
     INIT_LON: -118.2437,
-    INIT_ZOOM: 9,
+    INIT_ZOOM: 9.1,
     MIN_ZOOM: 8,
     MAX_BOUNDS: [
       [-119.2437, 33.0522],

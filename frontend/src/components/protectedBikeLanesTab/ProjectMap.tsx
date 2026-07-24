@@ -48,11 +48,13 @@ function ProjectMap({
   legend,
   lineColorSpecification,
   selectedCity,
+  showStatus = true,
 }: {
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
   selectedCity: City;
+  showStatus?: boolean;
 }) {
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
@@ -233,14 +235,16 @@ function ProjectMap({
                       {popupInfo.miles?.toFixed(2)} mi
                     </td>
                   </tr>
-                  <tr>
-                    <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
-                      Status
-                    </th>
-                    <td className="text-wrap text-left text-gray-dark">
-                      {STATUS_LABELS[popupInfo.status]}
-                    </td>
-                  </tr>
+                  {showStatus && (
+                    <tr>
+                      <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
+                        Status
+                      </th>
+                      <td className="text-wrap text-left text-gray-dark">
+                        {STATUS_LABELS[popupInfo.status]}
+                      </td>
+                    </tr>
+                  )}
                   {popupInfo.projectName && popupInfo.projectUrl && (
                     <tr>
                       <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">

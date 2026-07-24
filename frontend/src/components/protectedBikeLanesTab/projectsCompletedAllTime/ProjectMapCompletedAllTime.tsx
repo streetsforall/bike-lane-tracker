@@ -71,6 +71,7 @@ function ProjectMapCompletedAllTime({
       legend={legend}
       lineColorSpecification={lineColorSpecification}
       selectedCity={selectedCity}
+      showStatus={false}
     />
   );
 }

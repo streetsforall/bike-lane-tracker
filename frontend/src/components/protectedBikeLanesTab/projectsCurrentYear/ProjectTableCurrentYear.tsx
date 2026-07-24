@@ -71,7 +71,7 @@ function ProjectTableCurrentYear({
             href={project_url}
             target="_blank"
             rel="noreferrer"
-            className="underline"
+            className="text-blue underline"
           >
             {project_name ?? project_url}
           </a>
@@ -84,7 +84,7 @@ function ProjectTableCurrentYear({
   });
 
   return (
-    <div className="max-h-96 overflow-y-auto rounded-lg border border-gray-light [&_th]:font-bold">
+    <div className="max-h-98 overflow-y-auto rounded-lg border border-gray-light [&_th]:font-bold">
       <Table
         columns={tableColumns}
         data={tableData}
