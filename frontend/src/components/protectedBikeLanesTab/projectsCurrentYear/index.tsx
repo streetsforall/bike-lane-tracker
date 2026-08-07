@@ -20,7 +20,7 @@ function CurrentYearProjects({
   return (
     <div className="flex flex-col gap-12">
       <ProjectMapCurrentYear
-        projectsMerged={projectsCurrentYear}
+        projectsMerged={projectsMerged} // pass the full list so map can display all projects
         selectedCity={selectedCity}
       />
       <ProjectTableCurrentYear projectsMerged={projectsCurrentYear} />

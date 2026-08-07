@@ -19,6 +19,7 @@ function ProjectMapCurrentYear({
     { borderColorClass: 'border-blue', label: 'Construction' },
     { borderColorClass: 'border-purple-dark', label: 'Planning' },
     { borderColorClass: 'border-orange', label: 'Stalled' },
+    { borderColorClass: 'border-green-light', label: 'Completed' },
   ];
 
   const legendItems = statuses.map((status) => ({
@@ -45,7 +46,9 @@ function ProjectMapCurrentYear({
       COLORS.PURPLE_DARK,
       ['==', ['get', 'status'], 'stalled'],
       COLORS.ORANGE,
-      COLORS.GRAY,
+      ['==', ['get', 'status'], 'complete'],
+      COLORS.GREEN_LIGHT,
+      COLORS.GRAY, // default color
     ];
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {
@@ -59,6 +62,7 @@ function ProjectMapCurrentYear({
       legend={legend}
       lineColorSpecification={lineColorSpecification}
       selectedCity={selectedCity}
+      interactiveFilter={['!=', ['get', 'status'], 'complete']}
     />
   );
 }

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
+  FilterSpecification,
 } from 'maplibre-gl';
 import Map, {
   Layer,
@@ -49,12 +50,14 @@ function ProjectMap({
   lineColorSpecification,
   selectedCity,
   showStatus = true,
+  interactiveFilter,
 }: {
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
   selectedCity: City;
   showStatus?: boolean;
+  interactiveFilter?: FilterSpecification;
 }) {
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
@@ -98,6 +101,7 @@ function ProjectMap({
     id: 'projects-line-invisible',
     type: 'line',
     source: 'projects',
+    filter: interactiveFilter,
     layout: {
       'line-cap': 'round',
     },
