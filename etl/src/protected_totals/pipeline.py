@@ -23,7 +23,13 @@ def transform_protected_totals(raw_data: list[dict]) -> list[dict]:
 
     df = pd.DataFrame(raw_data).copy()
 
-    lane_miles_columns = [f"lane_miles_{year}" for year in range(2022, 2027)]
+    lane_miles_columns = [
+        "lane_miles_2022",
+        "lane_miles_2023",
+        "lane_miles_2024",
+        "lane_miles_2025",
+        "lane_miles_2026",
+    ]
     for column in lane_miles_columns:
         if column not in df.columns:
             df[column] = pd.NA
