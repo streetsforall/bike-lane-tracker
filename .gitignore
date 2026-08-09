@@ -18,7 +18,9 @@ __pycache__/
 *.pyc
 .mypy_cache/
 .ruff_cache/
-etl/data/
+etl/data/raw
+etl/data/final
+
 
 # Editor directories and files
 .vscode/*

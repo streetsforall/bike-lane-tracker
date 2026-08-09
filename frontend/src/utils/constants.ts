@@ -1,8 +1,8 @@
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import { getPropertyFromCss, convertRemToPixels } from './styling';
 
-import losAngelesBikewayData from '../data/protectedBikewaysLosAngeles.final.json';
-import sanFranciscoBikewayData from '../data/protectedBikewaysSanFrancisco.final.json';
+import losAngelesBikewayData from '../data/protectedBikewaysLosAngeles.json';
+import sanFranciscoBikewayData from '../data/protectedBikewaysSanFrancisco.json';
 import type { Projects } from '../@types/project';
 
 /* App Config */
@@ -11,6 +11,8 @@ const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
 const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
+
+const BAR_CHART_YEAR_RANGE = 4; // number of years to show in bar chart
 
 const CITY_MAP = {
   'San Francisco': {
@@ -100,4 +102,5 @@ export {
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
+  BAR_CHART_YEAR_RANGE,
 };

@@ -1,0 +1,87 @@
+import os
+
+import geopandas as gpd
+import requests
+
+
+def fetch_arcgis(
+    url: str,
+    query_params: dict[str, str | int],
+) -> gpd.GeoDataFrame:
+    all_features: list[dict] = []
+    max_loops = 30
+    loop_count = 0
+    offset = 0
+    limit = 1000
+
+    print(f"[fetch][arcgis] Starting paginated request to {url}...")
+    while loop_count < max_loops:
+        params: dict[str, str | int] = {
+            "where": "1=1",
+            "outFields": "*",
+            "outSR": "4326",
+            "f": "geojson",
+            **query_params,
+            "resultOffset": offset,
+            "resultRecordCount": limit,
+        }
+
+        print(f"[fetch][arcgis] Requesting page with offset={offset}, limit={limit}...")
+        response = requests.get(url, params=params)
+        response.raise_for_status()
+
+        data = response.json()
+        all_features.extend(data.get("features", []))
+
+        exceeded_limit = data.get("properties", {}).get("exceededTransferLimit", False)
+        if exceeded_limit:
+            offset += limit
+        else:
+            break
+
+        loop_count += 1
+
+    gdf = gpd.GeoDataFrame.from_features(all_features)
+    if gdf.crs is None:
+        gdf.set_crs(epsg=4326, inplace=True)
+
+    gdf.columns = gdf.columns.str.lower()
+    print(f"[fetch][arcgis] Loaded {len(gdf)} records.")
+    return gdf
+
+
+def fetch_socrata(
+    url: str,
+    query_params: dict[str, str] | None = None,
+) -> gpd.GeoDataFrame:
+    app_token = os.getenv("SOCRATA_APP_TOKEN")
+    headers = {"X-App-Token": app_token} if app_token else {}
+    options = query_params or {"query": "SELECT *"}
+
+    print(f"[fetch][socrata] Starting request to {url}...")
+    response = requests.post(url, headers=headers, json=options)
+    response.raise_for_status()
+
+    gdf = gpd.GeoDataFrame.from_features(response.json())
+    if gdf.crs is None:
+        gdf.set_crs(epsg=4326, inplace=True)
+
+    gdf.columns = gdf.columns.str.lower()
+    print(f"[fetch][socrata] Loaded {len(gdf)} records.")
+    return gdf
+
+
+def fetch_baserow(
+    url: str,
+    query_params: dict[str, str] | None = None,
+) -> list[dict]:
+    token = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN")
+    headers = {"Authorization": f"Token {token}"}
+
+    print(f"[fetch][baserow] Starting request to {url}...")
+    response = requests.get(url, headers=headers, params=query_params)
+    response.raise_for_status()
+
+    rows_data = response.json().get("results", [])
+    print(f"[fetch][baserow] Loaded {len(rows_data)} rows.")
+    return rows_data
