@@ -51,9 +51,25 @@ function ProjectMapCurrentYear({
       COLORS.GRAY, // default color
     ];
 
+  const lineWidthSpecification: DataDrivenPropertyValueSpecification<number> = [
+    'case',
+    ['boolean', ['feature-state', 'active'], false],
+    6,
+    ['==', ['get', 'status'], 'complete'],
+    1.5,
+    3,
+  ];
+
+  // Draw completed projects first so they're painted below incomplete ones
+  const sortedProjects = [...projectsMerged].sort((a, b) => {
+    const aComplete = a.properties?.status === 'complete';
+    const bComplete = b.properties?.status === 'complete';
+    return aComplete === bComplete ? 0 : aComplete ? -1 : 1;
+  });
+
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projectsMerged,
+    features: sortedProjects,
   };
 
   return (
@@ -61,6 +77,7 @@ function ProjectMapCurrentYear({
       geoJson={projectsGeoJson}
       legend={legend}
       lineColorSpecification={lineColorSpecification}
+      lineWidthSpecification={lineWidthSpecification}
       selectedCity={selectedCity}
       interactiveFilter={['!=', ['get', 'status'], 'complete']}
     />

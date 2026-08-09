@@ -43,11 +43,16 @@ function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
  * @param {GeoJSON.FeatureCollection} geoJson The GeoJSON feature collection that should be rendered on the map
  * @param {Legend} legend The content of the legend with `title` and `items`; `items` is an array of objects, each with a `symbol` property that can be an element that is a visual reprentation and a `label` property that defines it
  * @param {DataDrivenPropertyValueSpecification<ColorSpecification>} lineColorSpecification The `line-color` value of the `paint` property in the Maplibre style specification, used for dynamic styling of the map layer
+ * @param {DataDrivenPropertyValueSpecification<number>} [lineWidthSpecification] The `line-width` value of the `paint` property; defaults to a fixed width with a wider active/hover state
  */
+const defaultLineWidthSpecification: DataDrivenPropertyValueSpecification<number> =
+  ['case', ['boolean', ['feature-state', 'active'], false], 6, 3];
+
 function ProjectMap({
   geoJson,
   legend,
   lineColorSpecification,
+  lineWidthSpecification = defaultLineWidthSpecification,
   selectedCity,
   showStatus = true,
   interactiveFilter,
@@ -55,6 +60,7 @@ function ProjectMap({
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+  lineWidthSpecification?: DataDrivenPropertyValueSpecification<number>;
   selectedCity: City;
   showStatus?: boolean;
   interactiveFilter?: FilterSpecification;
@@ -86,13 +92,7 @@ function ProjectMap({
         ],
         0.75,
       ],
-      'line-width': [
-        'case',
-        // If the current feature is the active one
-        ['boolean', ['feature-state', 'active'], false],
-        6,
-        3,
-      ],
+      'line-width': lineWidthSpecification,
     },
   };
 
