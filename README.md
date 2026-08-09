@@ -22,56 +22,91 @@ Run frontend commands from `frontend/`:
 
 ## ETL (Python Modules)
 
-This ETL flow fetches, processes, and writes data from relevant endpoints
+The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend.
 
-#### Sources
+### Current Pipeline Flow
 
-| Table                                                                                                                           | Source         | API                                                                                               | Description                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [MTA Bike Network Linear Features](https://data.sfgov.org/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data) | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/ygmz-vaxd)                           | San Franscisco bikeway dataset used for completed bikeway segment coverage.                                                                                             |
-| [Slow Streets](https://data.sfgov.org/Transportation/Slow-Streets/hkz3-itiu/about_data)                                         | SF Data Portal | [Socrata API](https://dev.socrata.com/foundry/data.sfgov.org/hkz3-itiu)                           | San Francisco Slow Streets segments used to capture implemented and planned slow street projects.                                                                       |
-| [City of Los Angeles Bikeways](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about)                  | LA GeoHub      | [ArcGIS API Helper](https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/api) | Los Angeles bikeway dataset used for completed bikeway segment coverage.                                                                                                |
-| [Custom In-Progress Project Table](https://baserow.io/database/434089/table/964704/1891281)                                     | Baserow.io     | [REST API](https://baserow.io/api-docs/database/434089)                                           | Manually maintained table for yet-to-be-completed projects and project details. Manual edit process detailed at [etl/docs/BASEROW_EDITS.md](etl/docs/BASEROW_EDITS.md). |
+Entrypoint: `etl/src/main.py`
 
-**Note**: For additional info on these sources, check out [etl/docs/SOURCES.md](etl/docs/SOURCES.md).
+1. Run protected totals pipeline.
+2. For each city (`Los Angeles`, `San Francisco`):
+   - Run bike network pipeline.
+   - Run network coverage pipeline (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
 
-### Output Schema
+### Sources
 
-| Column Name       | Description                                                                                          | Data Type |
-| ----------------- | ---------------------------------------------------------------------------------------------------- | --------- |
-| source_id         | Unique segment identifier for the record from source file. Pair with `source` for unique identifier. | String    |
-| street_name       | Primary street name for the segment                                                                  | String    |
-| street_from       | Starting cross street                                                                                | String    |
-| street_to         | Ending cross street                                                                                  | String    |
-| project_name      | Name of project associated with street segment                                                       | String    |
-| bikeway_class     | Bikeway classification value for the project                                                         | String    |
-| completion_year   | Final or computed completion year of project                                                         | Number    |
-| completion_month  | Month the segment was completed when available                                                       | Number    |
-| status            | Project status mapped from the Baserow select field                                                  | String    |
-| lane_miles        | Segment length in miles, counting both directions when applicable                                    | Number    |
-| geometry          | Spatial geometry for the segment                                                                     | geometry  |
-| city              | City data represents                                                                                 | String    |
-| source            | Source system/category                                                                               | String    |
-| source_updated_at | Last time source row was updated                                                                     |
+| Dataset                                        | Source       | API/Method             | Used In                             |
+| ---------------------------------------------- | ------------ | ---------------------- | ----------------------------------- |
+| SF MTA Bike Network Linear Features            | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage` |
+| SF Slow Streets                                | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage` |
+| LA City Bikeways                               | LA ArcGIS    | ArcGIS Feature Service | `bike_networks`, `network_coverage` |
+| Manual in-progress projects (SF + LA)          | Baserow      | Baserow REST API       | `bike_networks`, `network_coverage` |
+| Manual protected bike lane totals by city/year | Baserow      | Baserow REST API       | `protected_totals`                  |
+| 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`                  |
 
-### Structure
+### Output Schemas
 
-- `etl/main.py`: thin entrypoint wrapper (`from src.main import run`)
-- `etl/src/main.py`: ETL pipeline entrypoint
-- `etl/src/config.py`: enums and shared constants
-- `etl/src/fetchers/`: source data fetch logic
-- `etl/src/transformers/`: source transforms, combine/filter, export
+#### Bike Network (`protectedBikeways{City}.json`)
 
-### Output
+| Column                                    | Description                                                           |
+| ----------------------------------------- | --------------------------------------------------------------------- |
+| `source_id`                               | Source record identifier                                              |
+| `street_name`, `street_from`, `street_to` | Segment street labeling                                               |
+| `project_name`, `project_url`             | Project metadata when available                                       |
+| `bikeway_class`                           | Normalized bikeway class                                              |
+| `completion_year`, `completion_month`     | Completion date fields                                                |
+| `status`                                  | Normalized status (`complete`, `construction`, `planning`, `stalled`) |
+| `lane_miles`                              | Segment length in miles                                               |
+| `geometry`                                | Segment geometry                                                      |
+| `city`, `source`                          | City and source labels                                                |
+| `source_updated_at`                       | Source update timestamp                                               |
 
-Exports two city-specific static JSON files to `etl/data/final/`:
+#### Protected Totals (`protectedBikewaysTotals.json`)
 
-- `protectedBikewaysLosAngeles.final.json`
-- `protectedBikewaysSanFrancisco.final.json`
+| Column                           | Description                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `city`                           | City represented by the totals row                                                                     |
+| `completion_year`                | Year bucket                                                                                            |
+| `lane_miles`                     | Protected miles for that year                                                                          |
+| `lane_miles_per_100k_population` | Normalized mileage per 100k population **Note:** Each year is normalized by city's latest census value |
+| `updated_at`                     | Baserow row update timestamp                                                                           |
 
-These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually at [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml)
+#### Coverage Gaps (`coverageGaps*.json`)
 
-**Note:** Files that end with `.final.json` are ommitted from `prettier` formatting and currently being written in a readable and consistent format so that the workflow can properly detect changes.
+| Column                | Description                                                   |
+| --------------------- | ------------------------------------------------------------- |
+| `geometry`            | Gap polygon geometry                                          |
+| `affected_population` | Prorated population not within 0.25 miles of selected network |
+
+### Current ETL Structure
+
+- `etl/src/main.py`: orchestration entrypoint
+- `etl/src/clients.py`: API clients for ArcGIS, Socrata, and Baserow
+- `etl/src/writers.py`: deterministic JSON and GeoJSON writers
+- `etl/src/bike_networks/`: fetch + transform + output for SF/LA network segments
+- `etl/src/protected_totals/`: transform and export protected totals by year
+- `etl/src/network_coverage/`: compute complete/incomplete coverage gaps
+  - `fetch_census.py`: download, process, and cache city census tract data
+
+### Generated Files
+
+ETL writes generated data to `etl/data/final/`:
+
+- `protectedBikewaysLosAngeles.json`
+- `protectedBikewaysSanFrancisco.json`
+- `protectedBikewaysTotals.json`
+- `coverageGapsCompleteLosAngeles.json`
+- `coverageGapsIncompleteLosAngeles.json`
+- `coverageGapsCompleteSanFrancisco.json`
+- `coverageGapsIncompleteSanFrancisco.json`
+
+These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml).
+
+**Notes**
+
+- Files that end with `.json` are ommitted from `prettier` formatting and are written in a readable, consistent format so that the workflow can properly detect changes.
+- Census files are cached to `etl/data/raw/` and regenerated automatically if missing:
+- City boundary files are stored in `etl/data/references` and are never generated or edited in code.
 
 ### Setup
 
@@ -80,8 +115,6 @@ These files are added to the `frontend/src/data` folder on a monthly scheduled j
 ```bash
 curl -sSL https://install.python-poetry.org | python3 -
 ```
-
-_Note: Other methods available_
 
 2. Install ETL dependencies:
 
@@ -96,7 +129,7 @@ poetry install
 poetry shell
 ```
 
-You can also run commands without entering a shell by using `poetry run ...`.
+You can always run commands directly with `poetry run ...`.
 
 ### Environment Variables
 
@@ -106,16 +139,19 @@ Set these before running in your `.env` file:
 - `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/1050433))
+- `BASEROW_SFA_BIKE_LANE_TRACKER_PROTECTED_TOTALS_TABLE_ID` (required)
+- `CENSUS_API_KEY` (required, key instructions [here](https://api.census.gov/data/key_signup.html))
 
 ### Run
 
-From the `etl/` directory:
+From `etl/`:
 
 ```bash
 npm run start
 ```
 
-From the repo root, the same pipeline can be launched with:
+From repo root:
 
 ```bash
 npm run etl:start
@@ -123,25 +159,32 @@ npm run etl:start
 
 ### Automated Refresh Workflow
 
-This repository includes a scheduled GitHub Actions workflow at `.github/workflows/refresh-data.yml`.
+Scheduled workflow: `.github/workflows/refresh-data.yml`
 
-What it does:
+- Runs monthly at `09:00 UTC` on day `1` and supports manual trigger.
+- Runs ETL and syncs JSON outputs into `frontend/src/data/`.
+- Builds frontend and opens a PR only when tracked generated files changed.
 
-1. Runs daily at `09:00 UTC (02:00 PDT)` (`schedule`) and can also be run manually (`workflow_dispatch`).
-2. Installs Python + Poetry dependencies for `etl/`.
-3. Runs the ETL pipeline with `poetry run python main.py`.
-4. Syncs generated ETL outputs from `etl/data/final/` into `frontend/src/data/`.
-5. Installs frontend dependencies and runs a production build check.
-6. Commits and pushes only when generated data changed.
-
-**Note:** Required repository secrets for the workflow are same for `etl/` secrets.
-
-Manual trigger:
-
-1. Go to `Actions` in GitHub.
-2. Open `Refresh Data`.
-3. Click `Run workflow`.
+Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 
 ### Data Notes
 
-Currently, bike segments are being grouped (on the front end) by the following fields (`street_name`, `status`, `completion_year`)
+On the frontend, bike segments are currently grouped by `street_name`, `status`, and `completion_year`.
+
+## Baserow - Manually Maintained Data
+
+Data is stored on a manually maintained table on [Baserow.io](https://baserow.io) that flows into data pipeline to be visualized on the frontend. Maintained tables include in-progress bikeway project monitoring and a multi-city totals on protected bike lanes.
+
+#### Getting Access
+
+1. Make Baserow Account at [Baserow.io](https://baserow.io)
+2. Send Slack message w/ account email to admin to request permissions
+3. Await confirmation of permissions.
+
+#### Editing Data
+
+1. Navigate to the project's Baserow workspace.
+2. Select table to edit.
+3. Add, Edit, or Remove row.
+   - **Note:** When inputing data into a `geometry` field, draw geometry on https://geojson.io and copy and paste the entire `geometry` object value. Example: `{ "coordinates": [[...][...]], "type": "LineString" }`.
+4. Wait for next data pipeline run and verify changes on frontend.

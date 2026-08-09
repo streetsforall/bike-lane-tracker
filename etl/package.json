@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "start": "poetry run python main.py",
+    "start": "poetry run python -m src.main",
     "format": "poetry run ruff format",
     "fix": "poetry run ruff check --fix",
     "lint": "poetry run ruff check",

@@ -33,11 +33,6 @@ export interface ProjectProperties {
   source_updated_at: string;
 }
 
-export interface ProjectYearlySum {
-  year: number;
-  lane_miles: number;
-}
-
 export interface PopupInfo {
   longitude: number;
   latitude: number;
