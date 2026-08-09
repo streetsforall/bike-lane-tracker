@@ -8,6 +8,8 @@ from src.writers import write_records_to_json
 from .constants import (
     COLUMNS_PROTECTED_TOTALS,
     POPULATION_ADJUSTMENT_FACTOR,
+    TRACKING_END_YEAR,
+    TRACKING_START_YEAR,
 )
 
 
@@ -24,11 +26,7 @@ def transform_protected_totals(raw_data: list[dict]) -> list[dict]:
     df = pd.DataFrame(raw_data).copy()
 
     lane_miles_columns = [
-        "lane_miles_2022",
-        "lane_miles_2023",
-        "lane_miles_2024",
-        "lane_miles_2025",
-        "lane_miles_2026",
+        f"lane_miles_{year}" for year in range(TRACKING_START_YEAR, TRACKING_END_YEAR + 1)
     ]
     for column in lane_miles_columns:
         if column not in df.columns:

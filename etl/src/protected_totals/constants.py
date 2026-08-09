@@ -1,3 +1,6 @@
+TRACKING_START_YEAR = 2022
+TRACKING_END_YEAR = 2026
+
 COLUMNS_PROTECTED_TOTALS = [
     "city",
     "completion_year",
