@@ -63,13 +63,13 @@ Entrypoint: `etl/src/main.py`
 
 #### Protected Totals (`protectedBikewaysTotals.json`)
 
-| Column                           | Description                            |
-| -------------------------------- | -------------------------------------- |
-| `city`                           | City represented by the totals row     |
-| `completion_year`                | Year bucket                            |
-| `lane_miles`                     | Protected miles for that year          |
-| `lane_miles_per_100k_population` | Normalized mileage per 100k population |
-| `updated_at`                     | Baserow row update timestamp           |
+| Column                           | Description                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `city`                           | City represented by the totals row                                                                     |
+| `completion_year`                | Year bucket                                                                                            |
+| `lane_miles`                     | Protected miles for that year                                                                          |
+| `lane_miles_per_100k_population` | Normalized mileage per 100k population **Note:** Each year is normalized by city's latest census value |
+| `updated_at`                     | Baserow row update timestamp                                                                           |
 
 #### Coverage Gaps (`coverageGaps*.json`)
 

@@ -33,7 +33,7 @@ def transform_protected_totals(raw_data: list[dict]) -> list[dict]:
             df[column] = pd.NA
 
     df_melt = df.melt(
-        id_vars=["city", "census_population_2025", "updated_at"],
+        id_vars=["city", "latest_census_population", "updated_at"],
         value_vars=lane_miles_columns,
         var_name="completion_year_raw",
         value_name="lane_miles",
@@ -43,19 +43,19 @@ def transform_protected_totals(raw_data: list[dict]) -> list[dict]:
         df_melt["completion_year_raw"].str.extract(r"(\d{4})")[0].astype("Int64")
     )
     df_melt["lane_miles"] = pd.to_numeric(df_melt["lane_miles"], errors="coerce")
-    df_melt["census_population_2025"] = pd.to_numeric(
-        df_melt["census_population_2025"], errors="coerce"
+    df_melt["latest_census_population"] = pd.to_numeric(
+        df_melt["latest_census_population"], errors="coerce"
     )
 
     df_melt = df_melt[df_melt["lane_miles"].notna()].copy()
 
-    valid_population = df_melt["census_population_2025"].notna() & (
-        df_melt["census_population_2025"] > 0
+    valid_population = df_melt["latest_census_population"].notna() & (
+        df_melt["latest_census_population"] > 0
     )
     df_melt["lane_miles_per_100k_population"] = pd.NA
     df_melt.loc[valid_population, "lane_miles_per_100k_population"] = (
         df_melt.loc[valid_population, "lane_miles"]
-        / df_melt.loc[valid_population, "census_population_2025"]
+        / df_melt.loc[valid_population, "latest_census_population"]
         * POPULATION_ADJUSTMENT_FACTOR
     ).round(5)
 
