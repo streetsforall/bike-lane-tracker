@@ -35,11 +35,13 @@ def compute_coverage_gaps(
     distance_miles: float = DEFAULT_DISTANCE_MILES,
 ) -> gpd.GeoDataFrame:
     """
-    Return a GeoDataFrame of census block gap areas not within `distance_miles` of any feature.
+    Return a GeoDataFrame splitting each census block into the piece covered by the feature
+    buffer and the piece that is not within `distance_miles` of any feature.
 
-    For each census block, computes the portion of the block not covered by the feature
-    buffer and scales its ``prorated_population`` by the uncovered area fraction to produce
-    an ``affected_population`` value.
+    For each census block, splits its geometry into a covered piece (intersecting the feature
+    buffer) and an uncovered piece (the remainder), each tagged with a ``covered`` flag and its
+    own ``population`` value, scaled from the block's ``prorated_population`` by that piece's
+    share of the block's area.
 
     Parameters
     ----------
@@ -74,12 +76,16 @@ def compute_coverage_gaps(
         block_area = block.geometry.area
         if block_area == 0:
             continue
-        gap_geom = block.geometry.difference(features_union)
-        if gap_geom.is_empty:
-            continue
-        fraction_uncovered = gap_geom.area / block_area
-        affected_population = block["prorated_population"] * fraction_uncovered
-        rows.append({"geometry": gap_geom, "affected_population": affected_population})
+
+        for covered, piece_geom in (
+            (True, block.geometry.intersection(features_union)),
+            (False, block.geometry.difference(features_union)),
+        ):
+            if piece_geom.is_empty:
+                continue
+            fraction = piece_geom.area / block_area
+            population = block["prorated_population"] * fraction
+            rows.append({"geometry": piece_geom, "covered": covered, "population": population})
 
     if not rows:
         return gpd.GeoDataFrame(
