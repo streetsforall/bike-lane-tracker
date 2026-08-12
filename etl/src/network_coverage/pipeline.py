@@ -12,6 +12,7 @@ from src.writers import export_coverage_gaps
 from .fetch_census import build_and_cache_census_data
 
 MILES_TO_METERS = 1609.344
+SQUARE_METERS_PER_SQUARE_MILE = MILES_TO_METERS**2
 DEFAULT_DISTANCE_MILES = 0.25
 
 
@@ -85,7 +86,8 @@ def compute_coverage_gaps(
                 continue
             fraction = piece_geom.area / block_area
             population = block["prorated_population"] * fraction
-            rows.append({"geometry": piece_geom, "covered": covered, "population": population})
+            piece_area_sq_miles = piece_geom.area / SQUARE_METERS_PER_SQUARE_MILE
+            rows.append({"geometry": piece_geom, "covered": covered, "population": population, "pop_density": population / piece_area_sq_miles})
 
     if not rows:
         return gpd.GeoDataFrame(
