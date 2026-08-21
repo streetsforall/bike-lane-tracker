@@ -73,10 +73,13 @@ Entrypoint: `etl/src/main.py`
 
 #### Coverage Gaps (`coverageGaps*.json`)
 
-| Column                | Description                                                   |
-| --------------------- | ------------------------------------------------------------- |
-| `geometry`            | Gap polygon geometry                                          |
-| `affected_population` | Prorated population not within 0.25 miles of selected network |
+| Column        | Description                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `geometry`    | Census block piece geometry                                                                                                                       |
+| `covered`     | `true` if within 0.25 miles of a network feature, `false` otherwise                                                                               |
+| `status`      | Normalized status of the nearest-priority covering feature (`complete`, `construction`, `planning`, `stalled`); `null` when `covered` is `false` |
+| `population`  | Prorated population within this piece                                                                                                             |
+| `pop_density` | Population per square mile within this piece                                                                                                      |
 
 ### Current ETL Structure
 
@@ -85,7 +88,7 @@ Entrypoint: `etl/src/main.py`
 - `etl/src/writers.py`: deterministic JSON and GeoJSON writers
 - `etl/src/bike_networks/`: fetch + transform + output for SF/LA network segments
 - `etl/src/protected_totals/`: transform and export protected totals by year
-- `etl/src/network_coverage/`: compute complete/incomplete coverage gaps
+- `etl/src/network_coverage/`: compute status-tagged coverage gaps
   - `fetch_census.py`: download, process, and cache city census tract data
 
 ### Generated Files
@@ -95,10 +98,8 @@ ETL writes generated data to `etl/data/final/`:
 - `protectedBikewaysLosAngeles.json`
 - `protectedBikewaysSanFrancisco.json`
 - `protectedBikewaysTotals.json`
-- `coverageGapsCompleteLosAngeles.json`
-- `coverageGapsIncompleteLosAngeles.json`
-- `coverageGapsCompleteSanFrancisco.json`
-- `coverageGapsIncompleteSanFrancisco.json`
+- `coverageGapsLosAngeles.json`
+- `coverageGapsSanFrancisco.json`
 
 These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml).
 

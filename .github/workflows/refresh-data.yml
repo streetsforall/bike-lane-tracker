@@ -68,8 +68,8 @@ jobs:
       - name: Detect generated data changes
         id: changes
         run: |
-          git add frontend/src/data/protectedBikewaysLosAngeles.json frontend/src/data/protectedBikewaysSanFrancisco.json frontend/src/data/protectedBikewaysTotals.json frontend/src/data/coverageGapsCompleteLosAngeles.json frontend/src/data/coverageGapsCompleteSanFrancisco.json frontend/src/data/coverageGapsIncompleteLosAngeles.json frontend/src/data/coverageGapsIncompleteSanFrancisco.json
-          if git diff --cached --quiet -- frontend/src/data/protectedBikewaysLosAngeles.json frontend/src/data/protectedBikewaysSanFrancisco.json frontend/src/data/protectedBikewaysTotals.json frontend/src/data/coverageGapsCompleteLosAngeles.json frontend/src/data/coverageGapsCompleteSanFrancisco.json frontend/src/data/coverageGapsIncompleteLosAngeles.json frontend/src/data/coverageGapsIncompleteSanFrancisco.json; then
+          git add frontend/src/data/protectedBikewaysLosAngeles.json frontend/src/data/protectedBikewaysSanFrancisco.json frontend/src/data/protectedBikewaysTotals.json frontend/src/data/coverageGapsLosAngeles.json frontend/src/data/coverageGapsSanFrancisco.json
+          if git diff --cached --quiet -- frontend/src/data/protectedBikewaysLosAngeles.json frontend/src/data/protectedBikewaysSanFrancisco.json frontend/src/data/protectedBikewaysTotals.json frontend/src/data/coverageGapsLosAngeles.json frontend/src/data/coverageGapsSanFrancisco.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
