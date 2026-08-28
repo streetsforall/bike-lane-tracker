@@ -235,29 +235,29 @@ function ProjectMap({
               <table className="w-auto border-separate border-spacing-y-2 text-sm">
                 <tbody>
                   <tr>
-                    <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
+                    <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
                       Lane Miles
                     </th>
-                    <td className="text-wrap text-left text-gray-dark">
+                    <td className="text-wrap text-left align-top text-gray-dark">
                       {popupInfo.miles?.toFixed(2)} mi
                     </td>
                   </tr>
                   {showStatus && (
                     <tr>
-                      <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
+                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
                         Status
                       </th>
-                      <td className="text-wrap text-left text-gray-dark">
+                      <td className="text-wrap text-left align-top text-gray-dark">
                         {STATUS_LABELS[popupInfo.status]}
                       </td>
                     </tr>
                   )}
                   {popupInfo.projectName && popupInfo.projectUrl && (
                     <tr>
-                      <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
+                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
                         Project
                       </th>
-                      <td className="text-wrap text-left text-blue">
+                      <td className="text-wrap text-left align-top text-blue">
                         <a
                           href={popupInfo.projectUrl}
                           target="_blank"
@@ -273,10 +273,10 @@ function ProjectMap({
                   {STATUS_LABELS[popupInfo.status] ===
                     STATUS_LABELS.complete && (
                     <tr>
-                      <th className="whitespace-nowrap pr-3 text-left font-medium text-gray">
+                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
                         Completed
                       </th>
-                      <td className="text-wrap text-left text-gray-dark">
+                      <td className="text-wrap text-left align-top text-gray-dark">
                         {popupInfo.completedLabel}
                       </td>
                     </tr>

@@ -56,7 +56,7 @@ function ProjectMapCurrentYear({
     ['boolean', ['feature-state', 'active'], false],
     6,
     ['==', ['get', 'status'], 'complete'],
-    1.5,
+    2,
     3,
   ];
 
