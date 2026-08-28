@@ -76,7 +76,7 @@ Entrypoint: `etl/src/main.py`
 | Column        | Description                                                                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `geometry`    | Census block piece geometry                                                                                                                       |
-| `covered`     | `true` if within 0.25 miles of a network feature, `false` otherwise                                                                               |
+| `covered`     | `true` if within 0.25 miles of a network feature of any status, `false` otherwise                                                                               |
 | `status`      | Normalized status of the nearest-priority covering feature (`complete`, `construction`, `planning`, `stalled`); `null` when `covered` is `false` |
 | `population`  | Prorated population within this piece                                                                                                             |
 | `pop_density` | Population per square mile within this piece                                                                                                      |
