@@ -20,11 +20,13 @@ function ProjectTableCompletedAllTime({
     },
   ];
 
+  // Calculate lane mile totals by year for the last CHART_YEAR_RANGE years
   const laneMilesByYear = projectsMergedCompleted.reduce(
     (yearlyTotals, feature) => {
       const completionYear = feature.properties.completion_year;
       const laneMiles = feature.properties.lane_miles ?? 0;
 
+      // null completion year means incomplete. Ignore completed projects outside of year range
       if (
         typeof completionYear !== 'number' ||
         completionYear <= DEFAULT_YEAR - CHART_YEAR_RANGE ||
@@ -43,15 +45,18 @@ function ProjectTableCompletedAllTime({
     new Map<number, number>(),
   );
 
+  // convert totals to array of objects for table data
   const yearlyTotals = Array.from(laneMilesByYear.entries()).map(
     ([year, laneMiles]) => ({ year, laneMiles }),
   );
 
+  // calculate total lane miles for last CHART_YEAR_RANGE years
   const lastYearsLaneMiles = yearlyTotals.reduce(
     (total, row) => total + row.laneMiles,
     0,
   );
 
+  // unpack yearly totals into table data shape, then combine with chart totals row at bottom
   const tableData = [
     ...yearlyTotals.map(({ year, laneMiles }) => ({
       year: {
@@ -70,7 +75,7 @@ function ProjectTableCompletedAllTime({
       },
       lane_miles: {
         content: `${lastYearsLaneMiles.toFixed(2)} mi`,
-        sortValue: lastYearsLaneMiles,
+        sortValue: Number.NEGATIVE_INFINITY,
       },
     },
   ];

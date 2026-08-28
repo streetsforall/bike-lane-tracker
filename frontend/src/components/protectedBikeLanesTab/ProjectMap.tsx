@@ -44,6 +44,9 @@ function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
  * @param {Legend} legend The content of the legend with `title` and `items`; `items` is an array of objects, each with a `symbol` property that can be an element that is a visual reprentation and a `label` property that defines it
  * @param {DataDrivenPropertyValueSpecification<ColorSpecification>} lineColorSpecification The `line-color` value of the `paint` property in the Maplibre style specification, used for dynamic styling of the map layer
  * @param {DataDrivenPropertyValueSpecification<number>} [lineWidthSpecification] The `line-width` value of the `paint` property; defaults to a fixed width with a wider active/hover state
+ * @param {boolean} [showStatus] Whether to show the Status row in the feature popup; defaults to `true`
+ * @param {FilterSpecification} [interactiveFilter] The `filter` value applied to the invisible interactive layer used for hover/popup detection; defaults to `true` (all features interactive)
+ *
  */
 const defaultLineWidthSpecification: DataDrivenPropertyValueSpecification<number> =
   ['case', ['boolean', ['feature-state', 'active'], false], 6, 3];
@@ -55,7 +58,7 @@ function ProjectMap({
   lineWidthSpecification = defaultLineWidthSpecification,
   selectedCity,
   showStatus = true,
-  interactiveFilter,
+  interactiveFilter = true,
 }: {
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
