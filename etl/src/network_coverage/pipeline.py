@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import geopandas as gpd
 from shapely.ops import unary_union
 
 from src.bike_networks.constants import Status
-from src.config import CRS, FINAL_DATA_DIR
-from src.writers import export_coverage_gaps
+from src.config import CRS, DATA_DIR_FINAL
+from src.writers import write_geoframe_to_json
 
 from .fetch_census import build_and_cache_census_data
 
@@ -72,7 +73,9 @@ def compute_coverage_gaps(
         status_features = features_proj[features_proj["status"] == status.value]
         if status_features.empty:
             continue
-        status_unions.append((status.value, unary_union(status_features.geometry.buffer(distance_m))))
+        status_unions.append(
+            (status.value, unary_union(status_features.geometry.buffer(distance_m)))
+        )
 
     rows = []
     for _, block in census_proj.iterrows():
@@ -81,7 +84,7 @@ def compute_coverage_gaps(
             continue
 
         remaining_geom = block.geometry
-        pieces = []
+        pieces: list[tuple[bool, str | None, Any]] = []
         for status_value, status_union in status_unions:
             piece_geom = remaining_geom.intersection(status_union)
             if not piece_geom.is_empty:
@@ -90,7 +93,7 @@ def compute_coverage_gaps(
         if not remaining_geom.is_empty:
             pieces.append((False, None, remaining_geom))
 
-        for covered, status_value, piece_geom in pieces:
+        for covered, piece_status, piece_geom in pieces:
             fraction = piece_geom.area / block_area
             population = block["prorated_population"] * fraction
             piece_area_sq_miles = piece_geom.area / SQUARE_METERS_PER_SQUARE_MILE
@@ -98,7 +101,7 @@ def compute_coverage_gaps(
                 {
                     "geometry": piece_geom,
                     "covered": covered,
-                    "status": status_value,
+                    "status": piece_status,
                     "population": population,
                     "pop_density": population / piece_area_sq_miles,
                 }
@@ -128,10 +131,10 @@ def run_network_coverage_pipeline(city: str) -> None:
     city_camel = city.replace(" ", "")
 
     census_path = build_and_cache_census_data(city)
-    network_path = FINAL_DATA_DIR / f"protectedBikeways{city_camel}.json"
+    network_path = DATA_DIR_FINAL / f"protectedBikeways{city_camel}.json"
 
     coverage_gaps = compute_coverage_gaps(
         census_path=census_path, network_features_path=network_path
     )
 
-    export_coverage_gaps(coverage_gaps, f"coverageGaps{city_camel}.json")
+    write_geoframe_to_json(coverage_gaps, f"coverageGaps{city_camel}.json")

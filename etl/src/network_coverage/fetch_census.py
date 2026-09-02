@@ -13,19 +13,19 @@ import requests
 from shapely.validation import make_valid
 from tqdm import tqdm
 
-from src.config import CRS, RAW_DATA_DIR, REFERENCE_DATA_DIR, City
+from src.config import CRS, DATA_DIR_RAW, DATA_DIR_REFERENCE, City
 from src.writers import write_city_census_blocks
 
 CITY_CENSUS_PRESETS = {
     City.LOS_ANGELES.value: {
         "state_fips": "06",
         "county_fips": "037",
-        "city_boundary_json_path": str(REFERENCE_DATA_DIR / "boundaryLosAngeles.json"),
+        "city_boundary_json_path": str(DATA_DIR_REFERENCE / "boundaryLosAngeles.json"),
     },
     City.SAN_FRANCISCO.value: {
         "state_fips": "06",
         "county_fips": "075",
-        "city_boundary_json_path": str(REFERENCE_DATA_DIR / "boundarySanFrancisco.json"),
+        "city_boundary_json_path": str(DATA_DIR_REFERENCE / "boundarySanFrancisco.json"),
     },
 }
 
@@ -122,8 +122,7 @@ def _build_city_tracts(
 ) -> gpd.GeoDataFrame:
     # Step 1: Load the city boundary
     city_boundary_gdf = gpd.read_file(boundary_path)
-    city_boundary_proj = city_boundary_gdf.to_crs(CRS.PROJECTED.value)
-    city_boundary = city_boundary_proj.dissolve().geometry.iloc[0]
+    city_boundary = city_boundary_gdf.to_crs(CRS.PROJECTED.value).geometry.union_all()
     city_boundary = make_valid(city_boundary)
 
     # Step 2: Filter to the target county
@@ -163,7 +162,7 @@ def _build_city_tracts(
 def build_and_cache_census_data(city: str) -> Path:
     """Download, process, and cache census tract data for *city*. Returns the cache path."""
     city_camel = city.replace(" ", "")
-    cache_path = RAW_DATA_DIR / f"censusData{city_camel}.json"
+    cache_path = DATA_DIR_RAW / f"censusData{city_camel}.json"
 
     if cache_path.exists():
         print(f"[census][cache] Using cached census data: {cache_path}")
@@ -187,7 +186,7 @@ def build_and_cache_census_data(city: str) -> Path:
     output_path = write_city_census_blocks(
         city_tracts,
         file_name=f"censusData{city_camel}.json",
-        output_dir=str(RAW_DATA_DIR),
+        output_dir=DATA_DIR_RAW,
     )
     print(f"[census][write] Wrote census data for {city} to {output_path}")
     return Path(output_path)

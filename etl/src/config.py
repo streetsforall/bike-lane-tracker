@@ -2,9 +2,9 @@ import enum
 from pathlib import Path
 
 ETL_ROOT = Path(__file__).resolve().parents[1]
-RAW_DATA_DIR = ETL_ROOT / "data" / "raw"
-REFERENCE_DATA_DIR = ETL_ROOT / "data" / "reference"
-FINAL_DATA_DIR = ETL_ROOT / "data" / "final"
+DATA_DIR_RAW = ETL_ROOT / "data" / "raw"
+DATA_DIR_REFERENCE = ETL_ROOT / "data" / "reference"
+DATA_DIR_FINAL = ETL_ROOT / "data" / "final"
 
 
 class City(enum.Enum):
