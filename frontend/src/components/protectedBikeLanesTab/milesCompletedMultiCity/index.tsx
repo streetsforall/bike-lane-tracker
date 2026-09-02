@@ -11,7 +11,7 @@ function MilesCompletedMultiCity({
   milesCompletedTotals: MilesCompleted[];
 }) {
   const [selectedMetric, setSelectedMetric] =
-    useState<MilesCompletedMetric>('lane_miles');
+    useState<MilesCompletedMetric>('laneMiles');
 
   return (
     <section>
@@ -22,9 +22,9 @@ function MilesCompletedMultiCity({
           <div className="inline-flex items-center rounded-full border border-gray-light bg-white p-1">
             <button
               type="button"
-              onClick={() => setSelectedMetric('lane_miles')}
+              onClick={() => setSelectedMetric('laneMiles')}
               className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                selectedMetric === 'lane_miles'
+                selectedMetric === 'laneMiles'
                   ? 'bg-orange-light text-black'
                   : 'text-gray hover:text-black'
               }`}
@@ -34,11 +34,9 @@ function MilesCompletedMultiCity({
 
             <button
               type="button"
-              onClick={() =>
-                setSelectedMetric('lane_miles_per_100k_population')
-              }
+              onClick={() => setSelectedMetric('laneMilesPer100kPopulation')}
               className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                selectedMetric === 'lane_miles_per_100k_population'
+                selectedMetric === 'laneMilesPer100kPopulation'
                   ? 'bg-orange-light text-black'
                   : 'text-gray hover:text-black'
               }`}

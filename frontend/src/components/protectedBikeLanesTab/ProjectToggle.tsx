@@ -51,7 +51,7 @@ function combineLineGeometries(
 
 /**
  * This function takes an array of projects with features and geometries, and merges projects that
- * have the same 'street_name', 'completion_year', and 'status' properties. Geometries are combined into a single MultiLineString, and lane miles
+ * have the same 'streetName', 'completionYear', and 'status' properties. Geometries are combined into a single MultiLineString, and lane miles
  * are summed. All other properties are from the first project encountered for that combination.
  *
  * @param projects {Project[]} An array of project objects to be merged by street name, completion year, and status
@@ -61,8 +61,8 @@ function mergeProjects(projects: Project[]): Project[] {
   const projectsByStreet = new Map<string, Project>();
 
   projects.forEach((project) => {
-    const streetName = project.properties.street_name;
-    const completionYear = project.properties.completion_year;
+    const streetName = project.properties.streetName;
+    const completionYear = project.properties.completionYear;
     const status = project.properties.status;
     const groupKey = `${streetName}|${completionYear}|${status}`;
     const existingProject = projectsByStreet.get(groupKey);
@@ -78,9 +78,8 @@ function mergeProjects(projects: Project[]): Project[] {
         ),
         properties: {
           ...existingProject.properties,
-          lane_miles:
-            existingProject.properties.lane_miles +
-            project.properties.lane_miles,
+          laneMiles:
+            existingProject.properties.laneMiles + project.properties.laneMiles,
         },
       });
     }

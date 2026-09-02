@@ -17,20 +17,20 @@ export interface Project extends GeoJSON.Feature {
 }
 
 export interface ProjectProperties {
-  source_id: string;
-  street_name: string;
-  street_from: string | null;
-  street_to: string | null;
-  project_name: string | null;
-  project_url: string | null;
-  bikeway_class: string;
-  completion_year: number | null;
-  completion_month: number | null;
+  sourceId: string;
+  streetName: string;
+  streetFrom: string | null;
+  streetTo: string | null;
+  projectName: string | null;
+  projectUrl: string | null;
+  bikewayClass: string;
+  completionYear: number | null;
+  completionMonth: number | null;
   status: Status;
-  lane_miles: number;
+  laneMiles: number;
   city: string;
   source: string;
-  source_updated_at: string;
+  sourceUpdatedAt: string;
 }
 
 export interface PopupInfo {

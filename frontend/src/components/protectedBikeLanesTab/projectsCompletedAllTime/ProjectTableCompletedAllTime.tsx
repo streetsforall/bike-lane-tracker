@@ -15,7 +15,7 @@ function ProjectTableCompletedAllTime({
       label: 'Year',
     },
     {
-      id: 'lane_miles',
+      id: 'laneMiles',
       label: 'Lane Miles',
     },
   ];
@@ -23,8 +23,8 @@ function ProjectTableCompletedAllTime({
   // Calculate lane mile totals by year for the last CHART_YEAR_RANGE years
   const laneMilesByYear = projectsMergedCompleted.reduce(
     (yearlyTotals, feature) => {
-      const completionYear = feature.properties.completion_year;
-      const laneMiles = feature.properties.lane_miles ?? 0;
+      const completionYear = feature.properties.completionYear;
+      const laneMiles = feature.properties.laneMiles ?? 0;
 
       // null completion year means incomplete. Ignore completed projects outside of year range
       if (
@@ -62,7 +62,7 @@ function ProjectTableCompletedAllTime({
       content: year,
       sortValue: year,
     },
-    lane_miles: {
+    laneMiles: {
       content: `${laneMiles.toFixed(2)} mi`,
       sortValue: laneMiles,
     },
@@ -72,7 +72,7 @@ function ProjectTableCompletedAllTime({
     year: {
       content: `Last ${CHART_YEAR_RANGE} Years`,
     },
-    lane_miles: {
+    laneMiles: {
       content: `${lastYearsLaneMiles.toFixed(2)} mi`,
     },
   };

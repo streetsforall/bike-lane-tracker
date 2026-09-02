@@ -1,11 +1,9 @@
 export interface MilesCompleted {
   city: string;
-  completion_year: number;
-  lane_miles: number;
-  lane_miles_per_100k_population: number;
-  updated_at: string;
+  completionYear: number;
+  laneMiles: number;
+  laneMilesPer100kPopulation: number;
+  updatedAt: string;
 }
 
-export type MilesCompletedMetric =
-  | 'lane_miles'
-  | 'lane_miles_per_100k_population';
+export type MilesCompletedMetric = 'laneMiles' | 'laneMilesPer100kPopulation';

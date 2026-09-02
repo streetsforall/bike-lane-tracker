@@ -1,9 +1,16 @@
 import json
 import os
+import re
 
 import geopandas as gpd
 
 from src.config import CRS
+
+_UNDERSCORE_RE = re.compile(r"_([a-zA-Z0-9])")
+
+
+def _to_camel_case(name: str) -> str:
+    return _UNDERSCORE_RE.sub(lambda m: m.group(1).upper(), name)
 
 
 def write_frame_to_geojson(
@@ -13,6 +20,7 @@ def write_frame_to_geojson(
     os.makedirs(output_dir, exist_ok=True)
     json_path = os.path.join(output_dir, filename)
 
+    frame = frame.rename(columns={col: _to_camel_case(col) for col in frame.columns})
     export_frame = gpd.GeoDataFrame(frame.copy(), geometry="geometry", crs=CRS.OUTPUT.value)
 
     # Keep each feature object on one line for cleaner diffs in refresh workflow.
@@ -41,6 +49,8 @@ def write_records_to_json(
 ) -> None:
     os.makedirs(output_dir, exist_ok=True)
     json_path = os.path.join(output_dir, filename)
+
+    records = [{_to_camel_case(k): v for k, v in record.items()} for record in records]
 
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2, sort_keys=True, ensure_ascii=False)
@@ -93,6 +103,7 @@ def export_coverage_gaps(
 
     output_path = os.path.join(output_dir, file_name)
 
+    gap_gdf = gap_gdf.rename(columns={col: _to_camel_case(col) for col in gap_gdf.columns})
     gap_gdf.to_file(output_path, driver="GeoJSON")
 
     return output_path
