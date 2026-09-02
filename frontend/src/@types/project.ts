@@ -2,8 +2,8 @@ import { type TableColumn } from './table';
 
 export const STATUS_LABELS = {
   complete: 'Completed',
-  construction: 'Under Construction',
-  planning: 'In Planning',
+  construction: 'Construction',
+  planning: 'Planning',
   stalled: 'Stalled',
 } as const;
 export type Status = keyof typeof STATUS_LABELS;
@@ -22,6 +22,7 @@ export interface ProjectProperties {
   street_from: string | null;
   street_to: string | null;
   project_name: string | null;
+  project_url: string | null;
   bikeway_class: string;
   completion_year: number | null;
   completion_month: number | null;
@@ -36,6 +37,8 @@ export interface PopupInfo {
   longitude: number;
   latitude: number;
   name: string | null;
+  projectName: string | null;
+  projectUrl: string | null;
   status: Status;
   miles: number;
   completedLabel: string;

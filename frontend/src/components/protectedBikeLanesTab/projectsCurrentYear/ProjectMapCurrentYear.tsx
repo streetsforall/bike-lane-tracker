@@ -3,7 +3,7 @@ import type {
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
-import { COLORS, DEFAULT_YEAR, type City } from '../../../utils/constants';
+import { COLORS, type City } from '../../../utils/constants';
 import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -16,10 +16,10 @@ function ProjectMapCurrentYear({
 }) {
   // Compile legend
   const statuses = [
-    { borderColorClass: 'border-purple-dark', label: 'Completed' },
-    { borderColorClass: 'border-green', label: 'Under Construction' },
-    { borderColorClass: 'border-blue', label: 'In Planning' },
+    { borderColorClass: 'border-blue', label: 'Construction' },
+    { borderColorClass: 'border-purple-dark', label: 'Planning' },
     { borderColorClass: 'border-orange', label: 'Stalled' },
+    { borderColorClass: 'border-green-light', label: 'Completed' },
   ];
 
   const legendItems = statuses.map((status) => ({
@@ -32,7 +32,7 @@ function ProjectMapCurrentYear({
   }));
 
   const legend = {
-    title: `${DEFAULT_YEAR} Projects: Status`,
+    title: `Project Status`,
     items: legendItems,
   };
 
@@ -40,20 +40,36 @@ function ProjectMapCurrentYear({
   const lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
     [
       'case',
-      ['==', ['get', 'status'], 'complete'],
-      COLORS.PURPLE_DARK,
       ['==', ['get', 'status'], 'construction'],
-      COLORS.GREEN,
-      ['==', ['get', 'status'], 'planning'],
       COLORS.BLUE,
+      ['==', ['get', 'status'], 'planning'],
+      COLORS.PURPLE_DARK,
       ['==', ['get', 'status'], 'stalled'],
       COLORS.ORANGE,
-      COLORS.GRAY,
+      ['==', ['get', 'status'], 'complete'],
+      COLORS.GREEN_LIGHT,
+      COLORS.GRAY, // default color
     ];
+
+  const lineWidthSpecification: DataDrivenPropertyValueSpecification<number> = [
+    'case',
+    ['boolean', ['feature-state', 'active'], false],
+    6,
+    ['==', ['get', 'status'], 'complete'],
+    2,
+    3,
+  ];
+
+  // Draw completed projects first so they're painted below incomplete ones
+  const sortedProjects = [...projectsMerged].sort((a, b) => {
+    const aComplete = a.properties?.status === 'complete';
+    const bComplete = b.properties?.status === 'complete';
+    return aComplete === bComplete ? 0 : aComplete ? -1 : 1;
+  });
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
-    features: projectsMerged,
+    features: sortedProjects,
   };
 
   return (
@@ -61,7 +77,9 @@ function ProjectMapCurrentYear({
       geoJson={projectsGeoJson}
       legend={legend}
       lineColorSpecification={lineColorSpecification}
+      lineWidthSpecification={lineWidthSpecification}
       selectedCity={selectedCity}
+      interactiveFilter={['!=', ['get', 'status'], 'complete']}
     />
   );
 }

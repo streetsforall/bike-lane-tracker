@@ -3,7 +3,12 @@ import type {
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
 import ProjectMap from '../ProjectMap';
-import { DEFAULT_YEAR, COLORS, type City } from '../../../utils/constants';
+import {
+  CHART_YEAR_RANGE,
+  DEFAULT_YEAR,
+  COLORS,
+  type City,
+} from '../../../utils/constants';
 import { type Project } from '../../../@types/project';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -14,15 +19,17 @@ function ProjectMapCompletedAllTime({
   projectsMergedCompleted: Project[];
   selectedCity: City;
 }) {
+  const RECENT_START_YEAR = DEFAULT_YEAR - CHART_YEAR_RANGE + 1;
+
   // Compile legend
   const years = [
-    { borderColorClass: 'border-purple-dark', label: `${DEFAULT_YEAR}` },
-    { borderColorClass: 'border-green', label: `${DEFAULT_YEAR - 1}` },
-    { borderColorClass: 'border-blue', label: `${DEFAULT_YEAR - 2}` },
-    { borderColorClass: 'border-orange', label: `${DEFAULT_YEAR - 3}` },
     {
-      borderColorClass: 'border-gray',
-      label: `${DEFAULT_YEAR - 4} or earlier`,
+      borderColorClass: 'border-green-light',
+      label: `${DEFAULT_YEAR - CHART_YEAR_RANGE} and earlier`,
+    },
+    {
+      borderColorClass: 'border-green-dark',
+      label: `${RECENT_START_YEAR} to date`,
     },
   ];
 
@@ -44,15 +51,13 @@ function ProjectMapCompletedAllTime({
   const lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
     [
       'case',
-      ['==', ['get', 'completion_year'], DEFAULT_YEAR],
-      COLORS.PURPLE_DARK,
-      ['==', ['get', 'completion_year'], DEFAULT_YEAR - 1],
-      COLORS.GREEN,
-      ['==', ['get', 'completion_year'], DEFAULT_YEAR - 2],
-      COLORS.BLUE,
-      ['==', ['get', 'completion_year'], DEFAULT_YEAR - 3],
-      COLORS.ORANGE,
-      COLORS.GRAY_9,
+      [
+        'all',
+        ['!=', ['get', 'completion_year'], null],
+        ['>=', ['get', 'completion_year'], RECENT_START_YEAR],
+      ],
+      COLORS.GREEN_DARK,
+      COLORS.GREEN_LIGHT,
     ];
 
   const projectsGeoJson: GeoJSON.FeatureCollection = {
@@ -66,6 +71,7 @@ function ProjectMapCompletedAllTime({
       legend={legend}
       lineColorSpecification={lineColorSpecification}
       selectedCity={selectedCity}
+      showStatus={false}
     />
   );
 }

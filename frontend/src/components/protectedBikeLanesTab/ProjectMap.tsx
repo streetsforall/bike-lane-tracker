@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
+  FilterSpecification,
 } from 'maplibre-gl';
 import Map, {
   Layer,
@@ -42,17 +43,30 @@ function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
  * @param {GeoJSON.FeatureCollection} geoJson The GeoJSON feature collection that should be rendered on the map
  * @param {Legend} legend The content of the legend with `title` and `items`; `items` is an array of objects, each with a `symbol` property that can be an element that is a visual reprentation and a `label` property that defines it
  * @param {DataDrivenPropertyValueSpecification<ColorSpecification>} lineColorSpecification The `line-color` value of the `paint` property in the Maplibre style specification, used for dynamic styling of the map layer
+ * @param {DataDrivenPropertyValueSpecification<number>} [lineWidthSpecification] The `line-width` value of the `paint` property; defaults to a fixed width with a wider active/hover state
+ * @param {boolean} [showStatus] Whether to show the Status row in the feature popup; defaults to `true`
+ * @param {FilterSpecification} [interactiveFilter] The `filter` value applied to the invisible interactive layer used for hover/popup detection; defaults to `true` (all features interactive)
+ *
  */
+const defaultLineWidthSpecification: DataDrivenPropertyValueSpecification<number> =
+  ['case', ['boolean', ['feature-state', 'active'], false], 6, 3];
+
 function ProjectMap({
   geoJson,
   legend,
   lineColorSpecification,
+  lineWidthSpecification = defaultLineWidthSpecification,
   selectedCity,
+  showStatus = true,
+  interactiveFilter = true,
 }: {
   geoJson: GeoJSON.FeatureCollection;
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+  lineWidthSpecification?: DataDrivenPropertyValueSpecification<number>;
   selectedCity: City;
+  showStatus?: boolean;
+  interactiveFilter?: FilterSpecification;
 }) {
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const mapRef = useRef<MapRef>(null);
@@ -81,13 +95,7 @@ function ProjectMap({
         ],
         0.75,
       ],
-      'line-width': [
-        'case',
-        // If the current feature is the active one
-        ['boolean', ['feature-state', 'active'], false],
-        6,
-        3,
-      ],
+      'line-width': lineWidthSpecification,
     },
   };
 
@@ -96,6 +104,7 @@ function ProjectMap({
     id: 'projects-line-invisible',
     type: 'line',
     source: 'projects',
+    filter: interactiveFilter,
     layout: {
       'line-cap': 'round',
     },
@@ -143,6 +152,8 @@ function ProjectMap({
           longitude: event.lngLat.lng,
           latitude: event.lngLat.lat,
           name: event.features[0].properties?.street_name,
+          projectName: event.features[0].properties?.project_name,
+          projectUrl: event.features[0].properties?.project_url,
           status: event.features[0].properties?.status,
           miles: event.features[0].properties?.lane_miles,
           completedLabel,
@@ -216,18 +227,63 @@ function ProjectMap({
             focusAfterOpen={false}
             onClose={() => setPopupInfo(undefined)}
           >
-            <span className="block mx-4 mb-4 font-bold text-center">
-              {popupInfo.name}
-            </span>
+            <div className="mx-auto flex w-full flex-col items-start px-1 py-1 text-left">
+              <span className="mb-4 block w-full text-center font-bold">
+                {popupInfo.name}
+              </span>
 
-            <ul>
-              <li>Lane Mileage: {popupInfo.miles?.toFixed(2)} mi</li>
-              <li>Status: {STATUS_LABELS[popupInfo.status]}</li>
-              {/* if status is complete */}
-              {STATUS_LABELS[popupInfo.status] === STATUS_LABELS.complete && (
-                <li>Completed: {popupInfo.completedLabel}</li>
-              )}
-            </ul>
+              <table className="w-auto border-separate border-spacing-y-2 text-sm">
+                <tbody>
+                  <tr>
+                    <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                      Lane Miles
+                    </th>
+                    <td className="text-wrap text-left align-top text-gray-dark">
+                      {popupInfo.miles?.toFixed(2)} mi
+                    </td>
+                  </tr>
+                  {showStatus && (
+                    <tr>
+                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                        Status
+                      </th>
+                      <td className="text-wrap text-left align-top text-gray-dark">
+                        {STATUS_LABELS[popupInfo.status]}
+                      </td>
+                    </tr>
+                  )}
+                  {popupInfo.projectName && popupInfo.projectUrl && (
+                    <tr>
+                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                        Project
+                      </th>
+                      <td className="text-wrap text-left align-top text-blue">
+                        <a
+                          href={popupInfo.projectUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-blue"
+                        >
+                          {popupInfo.projectName}
+                        </a>
+                      </td>
+                    </tr>
+                  )}
+                  {/* if status is complete */}
+                  {STATUS_LABELS[popupInfo.status] ===
+                    STATUS_LABELS.complete && (
+                    <tr>
+                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                        Completed
+                      </th>
+                      <td className="text-wrap text-left align-top text-gray-dark">
+                        {popupInfo.completedLabel}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </Popup>
         )}
       </Map>

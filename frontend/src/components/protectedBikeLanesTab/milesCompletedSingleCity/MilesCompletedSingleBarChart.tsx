@@ -12,7 +12,7 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
-  BAR_CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE,
   DEFAULT_YEAR,
   COLORS,
   FONT,
@@ -47,7 +47,7 @@ function MilesCompletedSingleBarChart({
   completedMilesByYear: MilesCompleted[];
 }) {
   const maxYear = DEFAULT_YEAR;
-  const windowStartYear = maxYear - BAR_CHART_YEAR_RANGE + 1;
+  const windowStartYear = maxYear - CHART_YEAR_RANGE + 1;
 
   const filteredMilesByYear = completedMilesByYear
     .filter(

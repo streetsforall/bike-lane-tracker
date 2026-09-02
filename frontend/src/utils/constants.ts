@@ -10,9 +10,9 @@ import type { Projects } from '../@types/project';
 const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
-const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
+const CHART_YEAR_RANGE = 4; // number of years to show in bar chart
 
-const BAR_CHART_YEAR_RANGE = 4; // number of years to show in bar chart
+const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
 
 const CITY_MAP = {
   'San Francisco': {
@@ -49,6 +49,8 @@ const COLORS = {
   PURPLE_DARK: getPropertyFromCss('--color-purple-dark'),
   PURPLE_LIGHT: getPropertyFromCss('--color-purple-light'),
   GREEN: getPropertyFromCss('--color-green'),
+  GREEN_LIGHT: getPropertyFromCss('--color-green-light'),
+  GREEN_DARK: getPropertyFromCss('--color-green-dark'),
   BLUE: getPropertyFromCss('--color-blue'),
   GRAY: getPropertyFromCss('--color-gray'),
   GRAY_9: getPropertyFromCss('--color-gray-9'),
@@ -74,16 +76,16 @@ const MAP_CONFIG: Record<City, MapConfig> = {
     INIT_LAT: 37.765,
     INIT_LON: -122.435,
     INIT_ZOOM: 11.3,
-    MIN_ZOOM: 11,
+    MIN_ZOOM: 11.1,
     MAX_BOUNDS: [
       [-122.6926, 37.6239],
       [-122.2088, 37.8894],
     ] as LngLatBoundsLike,
   },
   'Los Angeles': {
-    INIT_LAT: 34.0522,
+    INIT_LAT: 34.0275,
     INIT_LON: -118.2437,
-    INIT_ZOOM: 9,
+    INIT_ZOOM: 9.1,
     MIN_ZOOM: 8,
     MAX_BOUNDS: [
       [-119.2437, 33.0522],
@@ -102,5 +104,5 @@ export {
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
-  BAR_CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE,
 };

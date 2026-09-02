@@ -11,7 +11,7 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
-  BAR_CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE,
   BREAKPOINTS,
   COLORS,
   FONT,
@@ -84,7 +84,7 @@ function MilesCompletedMultiBarChart({
   milesCompletedTotals: MilesCompleted[];
 }) {
   const maxYear = DEFAULT_YEAR;
-  const windowStartYear = maxYear - BAR_CHART_YEAR_RANGE + 1;
+  const windowStartYear = maxYear - CHART_YEAR_RANGE + 1;
 
   const filteredData = milesCompletedTotals
     .filter(

@@ -10,6 +10,8 @@
   --color-gray-light: #d9d9d9;
   --color-gray-blue-light: #f2f2f7;
   --color-green: #14ae5c;
+  --color-green-light: #7ed2a5;
+  --color-green-dark: #0b6033;
   --color-orange: #f97a43;
   --color-orange-light: #fef1eb;
   --color-purple-dark: #9c56b8;
@@ -29,19 +31,20 @@ a:hover {
 }
 
 .maplibregl-popup-content {
-  @apply !max-w-64;
-  @apply !p-4;
-  @apply !rounded-lg;
-  @apply !shadow-lg;
+  width: 18rem;
+  @apply max-w-64!;
+  @apply p-4!;
+  @apply rounded-lg!;
+  @apply shadow-lg!;
   @apply text-sm;
 }
 
 .maplibregl-popup-close-button {
   color: #b3b3b3;
 
-  @apply hover:!bg-transparent;
-  @apply !top-2 !right-2;
+  @apply hover:bg-transparent!;
+  @apply top-2! right-2!;
   @apply leading-none;
-  @apply !rounded-none;
+  @apply rounded-none!;
   @apply text-xl;
 }
