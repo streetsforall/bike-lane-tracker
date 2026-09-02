@@ -79,14 +79,14 @@ function Table({
   }
 
   return (
-    <table className="text-sm w-full">
+    <table className="text-sm w-full border-separate border-spacing-0">
       <thead>
         <tr>
           {columns.map((column) => (
             <th
               key={column.id}
               onClick={() => sort(column.id)}
-              className="sticky top-0 z-10 cursor-pointer border border-b-2 border-t-0 first:border-l-0 last:border-r-0 border-gray-light bg-white p-4 font-medium text-gray text-left"
+              className="sticky top-0 z-10 cursor-pointer border-b-2 border-r border-gray-light last:border-r-0 bg-white p-4 font-medium text-gray text-left"
               aria-sort={
                 sortField === column.id
                   ? sortOrder === 'asc'
@@ -116,7 +116,7 @@ function Table({
               {columns.map((column) => (
                 <td
                   key={column.id}
-                  className="border border-gray-light p-4 text-gray-dark"
+                  className="border-b border-r border-gray-light last:border-r-0 p-4 text-gray-dark"
                 >
                   {row[column.id]['content']}
                 </td>
@@ -131,7 +131,7 @@ function Table({
             {columns.map((column) => (
               <td
                 key={column.id}
-                className="sticky bottom-0 z-10 border first:border-l-0 last:border-r-0 border-gray-light p-4 font-bold"
+                className="sticky bottom-0 z-10 border-r border-gray-light last:border-r-0 bg-white p-4 font-bold"
               >
                 {footerData[column.id]?.content}
               </td>
