@@ -44,17 +44,20 @@ function sortRows(
  * A pre-styled table with sorting
  * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
  * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortValue` property available when the `content` isn't a simple primitive
+ * @param {TableRow} footerData Optional summary row rendered in a sticky footer, independent of sorting; columns omitted from footerData render as empty cells
  */
 function Table({
   columns,
   data,
   defaultSortField,
   defaultSortOrder = 'asc',
+  footerData,
 }: {
   columns: TableColumn[];
   data: TableRow[];
   defaultSortField?: string;
   defaultSortOrder?: 'asc' | 'desc';
+  footerData?: TableRow;
 }) {
   const [tableData, setTableData] = useState(() =>
     defaultSortField
@@ -83,7 +86,7 @@ function Table({
             <th
               key={column.id}
               onClick={() => sort(column.id)}
-              className="sticky top-0 z-10 cursor-pointer border border-t-0 first:border-l-0 last:border-r-0 border-gray-light bg-white p-4 font-medium text-gray text-left"
+              className="sticky top-0 z-10 cursor-pointer border border-b-2 border-t-0 first:border-l-0 last:border-r-0 border-gray-light bg-white p-4 font-medium text-gray text-left"
               aria-sort={
                 sortField === column.id
                   ? sortOrder === 'asc'
@@ -113,7 +116,7 @@ function Table({
               {columns.map((column) => (
                 <td
                   key={column.id}
-                  className="border first:border-l-0 last:border-r-0 border-gray-light p-4 text-gray-dark"
+                  className="border border-gray-light p-4 text-gray-dark"
                 >
                   {row[column.id]['content']}
                 </td>
@@ -122,6 +125,20 @@ function Table({
           );
         })}
       </tbody>
+      {footerData && (
+        <tfoot>
+          <tr>
+            {columns.map((column) => (
+              <td
+                key={column.id}
+                className="sticky bottom-0 z-10 border first:border-l-0 last:border-r-0 border-gray-light p-4 font-bold"
+              >
+                {footerData[column.id]?.content}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      )}
     </table>
   );
 }

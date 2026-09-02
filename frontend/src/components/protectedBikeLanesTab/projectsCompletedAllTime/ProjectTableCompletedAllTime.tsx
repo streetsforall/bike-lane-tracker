@@ -56,37 +56,35 @@ function ProjectTableCompletedAllTime({
     0,
   );
 
-  // unpack yearly totals into table data shape, then combine with chart totals row at bottom
-  const tableData = [
-    ...yearlyTotals.map(({ year, laneMiles }) => ({
-      year: {
-        content: year,
-        sortValue: year,
-      },
-      lane_miles: {
-        content: `${laneMiles.toFixed(2)} mi`,
-        sortValue: laneMiles,
-      },
-    })),
-    {
-      year: {
-        content: `Last ${CHART_YEAR_RANGE} Years`,
-        sortValue: Number.NEGATIVE_INFINITY,
-      },
-      lane_miles: {
-        content: `${lastYearsLaneMiles.toFixed(2)} mi`,
-        sortValue: Number.NEGATIVE_INFINITY,
-      },
+  // unpack yearly totals into table data shape
+  const tableData = yearlyTotals.map(({ year, laneMiles }) => ({
+    year: {
+      content: year,
+      sortValue: year,
     },
-  ];
+    lane_miles: {
+      content: `${laneMiles.toFixed(2)} mi`,
+      sortValue: laneMiles,
+    },
+  }));
+
+  const footerData = {
+    year: {
+      content: `Last ${CHART_YEAR_RANGE} Years`,
+    },
+    lane_miles: {
+      content: `${lastYearsLaneMiles.toFixed(2)} mi`,
+    },
+  };
 
   return (
-    <div className="max-h-96 overflow-y-auto rounded-lg border border-gray-light [&_th]:font-bold">
+    <div className="max-h-96 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
       <Table
         columns={tableColumns}
         data={tableData}
         defaultSortField="year"
         defaultSortOrder="desc"
+        footerData={footerData}
       />
     </div>
   );

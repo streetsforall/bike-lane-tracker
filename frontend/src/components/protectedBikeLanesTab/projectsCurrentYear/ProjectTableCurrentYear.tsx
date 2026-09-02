@@ -84,7 +84,7 @@ function ProjectTableCurrentYear({
   });
 
   return (
-    <div className="max-h-126 overflow-y-auto rounded-lg border border-gray-light [&_th]:font-bold">
+    <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
       <Table
         columns={tableColumns}
         data={tableData}
