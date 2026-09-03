@@ -1,4 +1,3 @@
-import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@iconify/react';
 import { useState } from 'react';
 
@@ -7,10 +6,10 @@ import './App.css';
 import sfaLogo from './assets/sfa-logo.png';
 import bikerIcon from './assets/biker-icon.png';
 import networkIcon from './assets/network-icon.png';
-import BikeNetworkCoverageTab from './components/bikeNetworkCoverageTab';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 import protectedBikewaysTotalsData from './data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from './@types/milesCompleted';
+import { summarizePopulationCoverage } from './utils/calculations';
 import {
   CITY_MAP,
   DEFAULT_CITY,
@@ -21,6 +20,7 @@ import {
 function App() {
   const [selectedCity, setSelectedCity] = useState<City>(DEFAULT_CITY);
   const bikewaySegmentData = CITY_MAP[selectedCity]?.bikewayData;
+  const coverageGapsData = CITY_MAP[selectedCity]?.coverageGapsData;
   const milesCompletedTotalsData =
     protectedBikewaysTotalsData as MilesCompleted[];
 
@@ -29,7 +29,9 @@ function App() {
       data.city === selectedCity && data.completionYear === DEFAULT_YEAR,
   );
 
-  const tabs = [
+  const { coveredPercent } = summarizePopulationCoverage(coverageGapsData);
+
+  const stats = [
     {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
@@ -40,28 +42,13 @@ function App() {
         ? `completed in ${displayYearData.completionYear}`
         : 'N/A',
       icon: bikerIcon,
-      content: (
-        <ProtectedBikeLanesTab
-          key={`protected-bike-lanes-${CITY_MAP[selectedCity].id}`} // forces remount and data refresh on city change
-          projects={bikewaySegmentData}
-          selectedCity={selectedCity}
-          milesCompletedTotals={milesCompletedTotalsData}
-        />
-      ),
     },
     {
-      // TODO: Insert actual data
-      id: 'bike-network',
-      title: 'Bike Network Coverage',
-      stat: '27%',
-      subtitle: 'as of August 2025',
+      id: 'network-coverage',
+      title: 'Network Coverage',
+      stat: `${coveredPercent.toFixed(0)}%`,
+      subtitle: 'of population within .25 mi of a protected lane',
       icon: networkIcon,
-      content: (
-        <BikeNetworkCoverageTab
-          key={`bike-network-${CITY_MAP[selectedCity].id}`}
-          selectedCity={selectedCity}
-        />
-      ),
     },
   ];
 
@@ -116,48 +103,36 @@ function App() {
           </p>
         </section>
 
-        <Tabs.Root className="flex flex-col" defaultValue={tabs[0].id}>
-          <Tabs.List
-            className="flex gap-2 shrink-0 justify-start border-b border-gray-light"
-            aria-label="View"
-          >
-            {
-              // Tabs
-              tabs.map((tab) => (
-                <Tabs.Trigger
-                  className="group flex cursor-pointer select-none items-center gap-4 px-4 py-2 rounded-t-lg border border-b-0 border-gray-light
-              data-[state=active]:bg-orange-light data-[state=active]:border-[3px] data-[state=active]:border-orange data-[state=active]:px-3.5 data-[state=active]:pt-1.5 data-[state=active]:pb-[5px]"
-                  value={tab.id}
-                  key={tab.id}
-                >
-                  <img
-                    src={tab.icon}
-                    className="h-20 grayscale group-data-[state=active]:grayscale-0"
-                  />
+        <div className="flex gap-2 shrink-0 justify-start border-b border-gray-light pb-6">
+          {stats.map((item) => (
+            <div
+              className="flex items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
+              key={item.id}
+            >
+              <img src={item.icon} className="h-20" />
 
-                  <div className="flex flex-col items-start">
-                    <span className="leading-tight text-lg">{tab.title}</span>
-                    <span className="leading-tight font-bold text-3xl">
-                      {tab.stat}
-                    </span>
-                    <span className="leading-tight text-lg text-gray">
-                      {tab.subtitle}
-                    </span>
-                  </div>
-                </Tabs.Trigger>
-              ))
-            }
-          </Tabs.List>
+              <div className="flex flex-col items-start">
+                <span className="leading-tight text-lg">{item.title}</span>
+                <span className="leading-tight font-bold text-3xl">
+                  {item.stat}
+                </span>
+                <span className="leading-tight text-lg text-gray">
+                  {item.subtitle}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
 
-          {
-            // Tab contents
-            tabs.map((tab) => (
-              <Tabs.Content className="grow pt-12" value={tab.id} key={tab.id}>
-                {tab.content}
-              </Tabs.Content>
-            ))
-          }
-        </Tabs.Root>
+        <div className="pt-12">
+          <ProtectedBikeLanesTab
+            key={`protected-bike-lanes-${CITY_MAP[selectedCity].id}`} // forces remount and data refresh on city change
+            projects={bikewaySegmentData}
+            coverageGapsData={coverageGapsData}
+            selectedCity={selectedCity}
+            milesCompletedTotals={milesCompletedTotalsData}
+          />
+        </div>
       </div>
       <footer className="p-8"></footer>
     </div>
