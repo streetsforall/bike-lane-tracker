@@ -2,7 +2,9 @@ import * as Tabs from '@radix-ui/react-tabs';
 import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
+import NetworkGaps from './networkGaps';
 import { type Projects, type Project } from '../../@types/project';
+import { type CoverageGaps } from '../../@types/coverageGap';
 import { type City } from '../../utils/constants';
 
 type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
@@ -90,9 +92,11 @@ function mergeProjects(projects: Project[]): Project[] {
 
 function ProjectToggle({
   projects,
+  coverageGapsData,
   selectedCity,
 }: {
   projects: Projects;
+  coverageGapsData: CoverageGaps;
   selectedCity: City;
 }) {
   const projectsMerged = mergeProjects(projects.features);
@@ -114,6 +118,16 @@ function ProjectToggle({
       content: (
         <ProjectsCurrentYear
           projectsMerged={projectsMerged}
+          selectedCity={selectedCity}
+        />
+      ),
+    },
+    {
+      id: `network-gaps-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
+      title: 'Network Gaps',
+      content: (
+        <NetworkGaps
+          coverageGapsData={coverageGapsData}
           selectedCity={selectedCity}
         />
       ),

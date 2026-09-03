@@ -4,14 +4,17 @@ import ProjectToggle from './ProjectToggle';
 
 import type { MilesCompleted } from '../../@types/milesCompleted';
 import type { Projects } from '../../@types/project';
+import type { CoverageGaps } from '../../@types/coverageGap';
 import type { City } from '../../utils/constants';
 
 function ProtectedBikeLanesTab({
   projects,
+  coverageGapsData,
   selectedCity,
   milesCompletedTotals,
 }: {
   projects: Projects;
+  coverageGapsData: CoverageGaps;
   selectedCity: City;
   milesCompletedTotals: MilesCompleted[];
 }) {
@@ -22,7 +25,11 @@ function ProtectedBikeLanesTab({
         milesCompletedTotals={milesCompletedTotals}
       />
 
-      <ProjectToggle projects={projects} selectedCity={selectedCity} />
+      <ProjectToggle
+        projects={projects}
+        coverageGapsData={coverageGapsData}
+        selectedCity={selectedCity}
+      />
 
       <MilesCompletedMultiCity milesCompletedTotals={milesCompletedTotals} />
     </div>

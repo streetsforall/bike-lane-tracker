@@ -3,7 +3,10 @@ import { getPropertyFromCss, convertRemToPixels } from './styling';
 
 import losAngelesBikewayData from '../data/protectedBikewaysLosAngeles.json';
 import sanFranciscoBikewayData from '../data/protectedBikewaysSanFrancisco.json';
+import losAngelesCoverageGapsData from '../data/coverageGapsLosAngeles.json';
+import sanFranciscoCoverageGapsData from '../data/coverageGapsSanFrancisco.json';
 import type { Projects } from '../@types/project';
+import type { CoverageGaps } from '../@types/coverageGap';
 
 /* App Config */
 
@@ -20,12 +23,14 @@ const CITY_MAP = {
     name: 'San Francisco',
     clickThroughUrl: 'https://www.streetsforallsf.org',
     bikewayData: sanFranciscoBikewayData as Projects,
+    coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
   },
   'Los Angeles': {
     id: 'los-angeles',
     name: 'Los Angeles',
     clickThroughUrl: 'https://www.streetsforall.org',
     bikewayData: losAngelesBikewayData as Projects,
+    coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
   },
 };
 

@@ -14,29 +14,13 @@ import Map, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 import { MAP_CONFIG, type City } from '../../utils/constants';
-import type { Legend, LegendItem } from '../../@types/map';
+import type { Legend } from '../../@types/map';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
+import MapLegend from '../MapLegend';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Config
 const mapStyle = import.meta.env.VITE_MAP_STYLE;
-
-function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
-  return (
-    <div className="absolute left-4 bottom-4 z-10 bg-white p-2 text-sm rounded-lg">
-      <span className="block mb-1 text-gray">{title}</span>
-
-      <ul className="flex flex-col gap-3 p-2">
-        {items.map((item, index) => (
-          <li key={index} className="flex gap-2 items-center">
-            {item.symbol}
-            {item.label}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /**
  * A pre-styled project map
