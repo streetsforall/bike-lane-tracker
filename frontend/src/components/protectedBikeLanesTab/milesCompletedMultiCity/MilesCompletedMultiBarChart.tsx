@@ -50,7 +50,7 @@ function formatMetricValue(
   value: number,
   selectedMetric: MilesCompletedMetric,
 ): string {
-  if (selectedMetric === 'lane_miles') {
+  if (selectedMetric === 'laneMiles') {
     return `${value.toFixed(1)} mi`;
   }
 
@@ -58,18 +58,18 @@ function formatMetricValue(
 }
 
 function getMetricScaleIncrement(selectedMetric: MilesCompletedMetric): number {
-  return selectedMetric === 'lane_miles' ? 10 : 0.5;
+  return selectedMetric === 'laneMiles' ? 10 : 0.5;
 }
 
 function getMetricScalePadding(selectedMetric: MilesCompletedMetric): number {
-  return selectedMetric === 'lane_miles' ? 5 : 0.25;
+  return selectedMetric === 'laneMiles' ? 5 : 0.25;
 }
 
 function getMetricTickLabel(
   value: number,
   selectedMetric: MilesCompletedMetric,
 ): string {
-  if (selectedMetric === 'lane_miles') {
+  if (selectedMetric === 'laneMiles') {
     return `${value} mi`;
   }
 
@@ -89,10 +89,10 @@ function MilesCompletedMultiBarChart({
   const filteredData = milesCompletedTotals
     .filter(
       (entry) =>
-        entry.completion_year >= windowStartYear &&
-        entry.completion_year <= maxYear,
+        entry.completionYear >= windowStartYear &&
+        entry.completionYear <= maxYear,
     )
-    .sort((a, b) => a.completion_year - b.completion_year);
+    .sort((a, b) => a.completionYear - b.completionYear);
 
   const cityNames = Array.from(
     new Set(filteredData.map((entry) => entry.city)),
@@ -106,7 +106,7 @@ function MilesCompletedMultiBarChart({
   );
 
   const years = Array.from(
-    new Set(filteredData.map((entry) => entry.completion_year)),
+    new Set(filteredData.map((entry) => entry.completionYear)),
   ).sort((a, b) => a - b);
 
   const scaleMaxMiles = getRoundedScaleMaxMiles(
@@ -119,7 +119,7 @@ function MilesCompletedMultiBarChart({
     label: city,
     data: years.map((year) => {
       const row = filteredData.find(
-        (entry) => entry.city === city && entry.completion_year === year,
+        (entry) => entry.city === city && entry.completionYear === year,
       );
       return row?.[selectedMetric] ?? 0;
     }),

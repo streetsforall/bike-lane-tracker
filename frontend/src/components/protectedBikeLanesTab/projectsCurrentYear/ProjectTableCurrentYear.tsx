@@ -31,7 +31,7 @@ function ProjectTableCurrentYear({
   ];
 
   const tableData = projectsMerged.map((feature) => {
-    const { status, street_name, lane_miles, project_name, project_url } =
+    const { status, streetName, laneMiles, projectName, projectUrl } =
       feature.properties;
 
     let backgroundColorClass;
@@ -49,7 +49,7 @@ function ProjectTableCurrentYear({
 
     return {
       street: {
-        content: street_name,
+        content: streetName,
       },
       status: {
         content: (
@@ -62,23 +62,23 @@ function ProjectTableCurrentYear({
         sortValue: status,
       },
       miles: {
-        content: `${lane_miles?.toFixed(2)} mi`,
-        sortValue: lane_miles,
+        content: `${laneMiles?.toFixed(2)} mi`,
+        sortValue: laneMiles,
       },
       project: {
-        content: project_url ? (
+        content: projectUrl ? (
           <a
-            href={project_url}
+            href={projectUrl}
             target="_blank"
             rel="noreferrer"
             className="text-blue underline"
           >
-            {project_name ?? project_url}
+            {projectName ?? projectUrl}
           </a>
         ) : (
-          (project_name ?? '-')
+          (projectName ?? '-')
         ),
-        sortValue: project_name ?? project_url ?? '-',
+        sortValue: projectName ?? projectUrl ?? '-',
       },
     };
   });

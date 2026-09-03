@@ -1,7 +1,7 @@
 import geopandas as gdf
 
 from src.config import City
-from src.writers import write_frame_to_geojson
+from src.writers import write_geoframe_to_json
 
 from .fetch import fetch_networks_los_angeles, fetch_networks_san_francisco
 from .transform import transform_bike_network_la, transform_bike_network_sf
@@ -25,7 +25,7 @@ def run_bike_network_los_angeles_pipeline() -> gdf.GeoDataFrame:
     baserow_manual_rows_la_raw = sources_raw["baserow_manual_raw"]
 
     networks_la_transformed = transform_bike_network_la(networks_la_raw, baserow_manual_rows_la_raw)
-    write_frame_to_geojson(networks_la_transformed, "protectedBikewaysLosAngeles.json")
+    write_geoframe_to_json(networks_la_transformed, "protectedBikewaysLosAngeles.json")
     return networks_la_transformed
 
 
@@ -40,5 +40,5 @@ def run_bike_network_san_francisco_pipeline() -> gdf.GeoDataFrame:
     networks_sf_transformed = transform_bike_network_sf(
         networks_sf_raw, slow_streets_sf_raw, baserow_manual_rows_sf_raw
     )
-    write_frame_to_geojson(networks_sf_transformed, "protectedBikewaysSanFrancisco.json")
+    write_geoframe_to_json(networks_sf_transformed, "protectedBikewaysSanFrancisco.json")
     return networks_sf_transformed

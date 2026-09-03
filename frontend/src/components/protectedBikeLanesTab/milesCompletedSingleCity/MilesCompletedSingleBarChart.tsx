@@ -52,20 +52,20 @@ function MilesCompletedSingleBarChart({
   const filteredMilesByYear = completedMilesByYear
     .filter(
       (entry) =>
-        entry.completion_year >= windowStartYear &&
-        entry.completion_year <= maxYear,
+        entry.completionYear >= windowStartYear &&
+        entry.completionYear <= maxYear,
     )
-    .sort((a, b) => a.completion_year - b.completion_year);
+    .sort((a, b) => a.completionYear - b.completionYear);
 
   const scaleMaxMiles = getRoundedScaleMaxMiles(
-    Math.max(...filteredMilesByYear.map((data) => data.lane_miles), 0),
+    Math.max(...filteredMilesByYear.map((data) => data.laneMiles), 0),
   );
 
   const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
     {
       label: 'Miles',
       data: filteredMilesByYear,
-      parsing: { xAxisKey: 'completion_year', yAxisKey: 'lane_miles' },
+      parsing: { xAxisKey: 'completionYear', yAxisKey: 'laneMiles' },
       backgroundColor: function (context) {
         return isLastIndex(context.dataIndex, filteredMilesByYear)
           ? COLORS.PURPLE_DARK
@@ -77,9 +77,7 @@ function MilesCompletedSingleBarChart({
   ];
 
   const data = {
-    labels: filteredMilesByYear.map((entry) =>
-      entry.completion_year.toString(),
-    ),
+    labels: filteredMilesByYear.map((entry) => entry.completionYear.toString()),
     datasets: datasets,
   };
 
@@ -137,7 +135,7 @@ function MilesCompletedSingleBarChart({
           };
         },
         formatter: function (value) {
-          return value.lane_miles?.toFixed(1) + ' mi';
+          return value.laneMiles?.toFixed(1) + ' mi';
         },
       },
       legend: {

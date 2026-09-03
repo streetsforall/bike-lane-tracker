@@ -15,10 +15,10 @@ function getPrevYearProratedMiles(milesByYear: MilesCompleted[]) {
     return null;
   } else {
     const prevYearData = milesByYear.find(
-      (data) => data.completion_year === DEFAULT_YEAR - 1,
+      (data) => data.completionYear === DEFAULT_YEAR - 1,
     );
 
-    return prevYearData ? (prevYearData.lane_miles / 12) * currentMonth : null;
+    return prevYearData ? (prevYearData.laneMiles / 12) * currentMonth : null;
   }
 }
 
@@ -31,7 +31,7 @@ function MilesCompletedSingleCity({
 }) {
   const cityMilesByYear = milesCompletedTotals
     .filter((row) => row.city === selectedCity)
-    .sort((a, b) => a.completion_year - b.completion_year);
+    .sort((a, b) => a.completionYear - b.completionYear);
 
   const proratedMiles = getPrevYearProratedMiles(cityMilesByYear);
 

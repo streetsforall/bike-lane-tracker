@@ -68,8 +68,15 @@ jobs:
       - name: Detect generated data changes
         id: changes
         run: |
-          git add frontend/src/data/protectedBikewaysLosAngeles.json frontend/src/data/protectedBikewaysSanFrancisco.json frontend/src/data/protectedBikewaysTotals.json frontend/src/data/coverageGapsLosAngeles.json frontend/src/data/coverageGapsSanFrancisco.json
-          if git diff --cached --quiet -- frontend/src/data/protectedBikewaysLosAngeles.json frontend/src/data/protectedBikewaysSanFrancisco.json frontend/src/data/protectedBikewaysTotals.json frontend/src/data/coverageGapsLosAngeles.json frontend/src/data/coverageGapsSanFrancisco.json; then
+          DATA_FILES=(
+            frontend/src/data/protectedBikewaysLosAngeles.json
+            frontend/src/data/protectedBikewaysSanFrancisco.json
+            frontend/src/data/protectedBikewaysTotals.json
+            frontend/src/data/coverageGapsLosAngeles.json
+            frontend/src/data/coverageGapsSanFrancisco.json
+          )
+          git add "${DATA_FILES[@]}"
+          if git diff --cached --quiet -- "${DATA_FILES[@]}"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"

@@ -26,7 +26,7 @@ function App() {
 
   const displayYearData = milesCompletedTotalsData.find(
     (data) =>
-      data.city === selectedCity && data.completion_year === DEFAULT_YEAR,
+      data.city === selectedCity && data.completionYear === DEFAULT_YEAR,
   );
 
   const tabs = [
@@ -34,10 +34,10 @@ function App() {
       id: 'bike-lanes',
       title: 'Protected Bike Lanes',
       stat: displayYearData
-        ? `${displayYearData.lane_miles.toFixed(1)} miles`
+        ? `${displayYearData.laneMiles.toFixed(1)} miles`
         : 'N/A',
       subtitle: displayYearData
-        ? `completed in ${displayYearData.completion_year}`
+        ? `completed in ${displayYearData.completionYear}`
         : 'N/A',
       icon: bikerIcon,
       content: (

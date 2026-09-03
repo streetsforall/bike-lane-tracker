@@ -1,18 +1,28 @@
 import json
 import os
+import re
+from pathlib import Path
 
 import geopandas as gpd
 
-from src.config import CRS
+from src.config import CRS, DATA_DIR_FINAL, DATA_DIR_RAW
 
 
-def write_frame_to_geojson(
-    frame: gpd.GeoDataFrame, filename: str, output_dir: str = "data/final"
+def _to_camel_case(name: str) -> str:
+    """Convert a snake_case string to camelCase."""
+    underscore_target_regex = re.compile(r"_([a-zA-Z0-9])")
+
+    return underscore_target_regex.sub(lambda m: m.group(1).upper(), name)
+
+
+def write_geoframe_to_json(
+    frame: gpd.GeoDataFrame, filename: str, output_dir: Path = DATA_DIR_FINAL
 ) -> None:
 
     os.makedirs(output_dir, exist_ok=True)
     json_path = os.path.join(output_dir, filename)
 
+    frame = frame.rename(columns={col: _to_camel_case(col) for col in frame.columns})
     export_frame = gpd.GeoDataFrame(frame.copy(), geometry="geometry", crs=CRS.OUTPUT.value)
 
     # Keep each feature object on one line for cleaner diffs in refresh workflow.
@@ -37,10 +47,12 @@ def write_frame_to_geojson(
 
 
 def write_records_to_json(
-    records: list[dict], filename: str, output_dir: str = "data/final"
+    records: list[dict], filename: str, output_dir: Path = DATA_DIR_FINAL
 ) -> None:
     os.makedirs(output_dir, exist_ok=True)
     json_path = os.path.join(output_dir, filename)
+
+    records = [{_to_camel_case(k): v for k, v in record.items()} for record in records]
 
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2, sort_keys=True, ensure_ascii=False)
@@ -52,8 +64,13 @@ def write_records_to_json(
 def write_city_census_blocks(
     tracts_in_city: gpd.GeoDataFrame,
     file_name: str,
-    output_dir: str = "data/final",
+    output_dir: Path = DATA_DIR_RAW,
 ) -> str:
+    """
+    * Census tracts that intersect a city boundary are exported to a GeoJSON file.
+    * File is stored in data/raw directory.
+    * This is a helper file for the network gaps analysis.
+    """
 
     if not file_name:
         raise ValueError("file_name must be provided.")
@@ -76,23 +93,5 @@ def write_city_census_blocks(
     output_path = os.path.join(output_dir, file_name)
     output_gdf = output_gdf.to_crs(CRS.OUTPUT.value)  # Convert to WGS-84 for GeoJSON output
     output_gdf.to_file(output_path, driver="GeoJSON")
-
-    return output_path
-
-
-def export_coverage_gaps(
-    gap_gdf: gpd.GeoDataFrame,
-    file_name: str,
-    output_dir: str = "data/final",
-) -> str:
-
-    if not file_name:
-        raise ValueError("file_name must be provided.")
-
-    os.makedirs(output_dir, exist_ok=True)
-
-    output_path = os.path.join(output_dir, file_name)
-
-    gap_gdf.to_file(output_path, driver="GeoJSON")
 
     return output_path

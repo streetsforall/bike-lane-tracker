@@ -13,7 +13,8 @@ function BikeNetworkCoverageTab({ selectedCity }: { selectedCity: City }) {
   // Filter for networks that are considered protected
   const networks = (networkData as unknown as Projects).features.filter(
     (feature) => {
-      const type = feature.properties?.bikeway_class;
+      const type = (feature.properties as { bikewayClass?: string } | null)
+        ?.bikewayClass;
 
       return type === 'I' || type === 'IV' || type === 'SAFE STREET';
     },

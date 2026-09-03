@@ -53,8 +53,8 @@ function ProjectMapCompletedAllTime({
       'case',
       [
         'all',
-        ['!=', ['get', 'completion_year'], null],
-        ['>=', ['get', 'completion_year'], RECENT_START_YEAR],
+        ['!=', ['get', 'completionYear'], null],
+        ['>=', ['get', 'completionYear'], RECENT_START_YEAR],
       ],
       COLORS.GREEN_DARK,
       COLORS.GREEN_LIGHT,
