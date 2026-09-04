@@ -1,7 +1,7 @@
 import type { CoverageGaps } from '../../../@types/coverageGap';
 import { summarizePopulationCoverage } from '../../../utils/calculations';
 
-function NetworkGapsStats({
+function CoverageGapsStats({
   coverageGapsData,
 }: {
   coverageGapsData: CoverageGaps;
@@ -38,4 +38,4 @@ function NetworkGapsStats({
   );
 }
 
-export default NetworkGapsStats;
+export default CoverageGapsStats;

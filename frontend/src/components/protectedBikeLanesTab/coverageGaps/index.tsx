@@ -1,9 +1,9 @@
-import CoverageByStatusMap from './CoverageByStatusMap';
-import CoverageByStatusStats from './CoverageByStatusStats';
+import CoverageGapsMap from './CoverageGapsMap';
+import CoverageGapsStats from './CoverageGapsStats';
 import type { CoverageGaps } from '../../../@types/coverageGap';
 import type { City } from '../../../utils/constants';
 
-function CoverageByStatus({
+function CoverageGapsTab({
   coverageGapsData,
   selectedCity,
 }: {
@@ -12,13 +12,13 @@ function CoverageByStatus({
 }) {
   return (
     <div className="flex flex-col gap-12">
-      <CoverageByStatusMap
+      <CoverageGapsMap
         coverageGapsData={coverageGapsData}
         selectedCity={selectedCity}
       />
-      <CoverageByStatusStats coverageGapsData={coverageGapsData} />
+      <CoverageGapsStats coverageGapsData={coverageGapsData} />
     </div>
   );
 }
 
-export default CoverageByStatus;
+export default CoverageGapsTab;

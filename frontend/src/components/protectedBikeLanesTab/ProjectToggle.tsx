@@ -2,8 +2,8 @@ import * as Tabs from '@radix-ui/react-tabs';
 import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
-import NetworkGaps from './networkGaps';
-import CoverageByStatus from './coverageByStatus';
+import CoverageGapsTab from './coverageGaps';
+import CoverageGapsByStatusTab from './coverageGapsByStatus';
 import { type Projects, type Project } from '../../@types/project';
 import { type CoverageGaps } from '../../@types/coverageGap';
 import { type City } from '../../utils/constants';
@@ -124,10 +124,10 @@ function ProjectToggle({
       ),
     },
     {
-      id: `network-gaps-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
-      title: 'Network Gaps',
+      id: `coverage-gaps-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
+      title: 'Coverage Gaps',
       content: (
-        <NetworkGaps
+        <CoverageGapsTab
           coverageGapsData={coverageGapsData}
           selectedCity={selectedCity}
         />
@@ -137,7 +137,7 @@ function ProjectToggle({
       id: `coverage-by-status-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
       title: 'Coverage by Status',
       content: (
-        <CoverageByStatus
+        <CoverageGapsByStatusTab
           coverageGapsData={coverageGapsData}
           selectedCity={selectedCity}
         />

@@ -7,7 +7,7 @@ import { COLORS, type City } from '../../../utils/constants';
 import type { CoverageGaps } from '../../../@types/coverageGap';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-function CoverageByStatusMap({
+function CoverageGapsByStatusMap({
   coverageGapsData,
   selectedCity,
 }: {
@@ -67,4 +67,4 @@ function CoverageByStatusMap({
   );
 }
 
-export default CoverageByStatusMap;
+export default CoverageGapsByStatusMap;

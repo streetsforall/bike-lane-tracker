@@ -1,9 +1,9 @@
-import NetworkGapsMap from './NetworkGapsMap';
-import NetworkGapsStats from './NetworkGapsStats';
+import CoverageGapsByStatusMap from './CoverageGapsByStatusMap';
+import CoverageGapsByStatusStats from './CoverageGapsByStatusStats';
 import type { CoverageGaps } from '../../../@types/coverageGap';
 import type { City } from '../../../utils/constants';
 
-function NetworkGaps({
+function CoverageGapsByStatusTab({
   coverageGapsData,
   selectedCity,
 }: {
@@ -12,13 +12,13 @@ function NetworkGaps({
 }) {
   return (
     <div className="flex flex-col gap-12">
-      <NetworkGapsMap
+      <CoverageGapsByStatusMap
         coverageGapsData={coverageGapsData}
         selectedCity={selectedCity}
       />
-      <NetworkGapsStats coverageGapsData={coverageGapsData} />
+      <CoverageGapsByStatusStats coverageGapsData={coverageGapsData} />
     </div>
   );
 }
 
-export default NetworkGaps;
+export default CoverageGapsByStatusTab;
