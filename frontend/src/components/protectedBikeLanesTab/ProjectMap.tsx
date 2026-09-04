@@ -13,7 +13,7 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { MAP_CONFIG, type City } from '../../utils/constants';
+import { CITY_MAP, COLORS, MAP_CONFIG, type City } from '../../utils/constants';
 import type { Legend } from '../../@types/map';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import MapLegend from '../MapLegend';
@@ -53,9 +53,20 @@ function ProjectMap({
   interactiveFilter?: FilterSpecification;
 }) {
   const cityMapConfig = MAP_CONFIG[selectedCity];
+  const boundaryData = CITY_MAP[selectedCity].boundaryData;
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
+
+  const boundaryStyle: LineLayerSpecification = {
+    id: 'city-boundary-line',
+    type: 'line',
+    source: 'city-boundary',
+    paint: {
+      'line-color': COLORS.GRAY_9,
+      'line-width': 1,
+    },
+  };
 
   const projectsStyle: LineLayerSpecification = {
     id: 'projects-line',
@@ -190,6 +201,12 @@ function ProjectMap({
         style={{ height: '100%', width: '100%' }}
       >
         <NavigationControl />
+
+        {selectedCity === 'Los Angeles' && (
+          <Source id="city-boundary" type="geojson" data={boundaryData}>
+            <Layer {...boundaryStyle} />
+          </Source>
+        )}
 
         {/* generateId uses each feature's array index as the id. Ideally we would use the id from the GeoJSON source, but this only works for integers. */}
         <Source

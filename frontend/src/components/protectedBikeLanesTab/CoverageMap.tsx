@@ -8,9 +8,10 @@ import Map, {
   NavigationControl,
   Source,
   type FillLayerSpecification,
+  type LineLayerSpecification,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import { MAP_CONFIG, type City } from '../../utils/constants';
+import { CITY_MAP, COLORS, MAP_CONFIG, type City } from '../../utils/constants';
 import type { Legend } from '../../@types/map';
 import type { CoverageGaps } from '../../@types/coverageGap';
 import MapLegend from '../MapLegend';
@@ -41,7 +42,18 @@ function CoverageMap({
   selectedCity: City;
 }) {
   const cityMapConfig = MAP_CONFIG[selectedCity];
+  const boundaryData = CITY_MAP[selectedCity].boundaryData;
   const mapRef = useRef<MapRef>(null);
+
+  const boundaryStyle: LineLayerSpecification = {
+    id: 'city-boundary-line',
+    type: 'line',
+    source: 'city-boundary',
+    paint: {
+      'line-color': COLORS.GRAY_9,
+      'line-width': 1,
+    },
+  };
 
   const coverageFillStyle: FillLayerSpecification = {
     id: 'coverage-gaps-fill',
@@ -71,6 +83,12 @@ function CoverageMap({
         style={{ height: '100%', width: '100%' }}
       >
         <NavigationControl />
+
+        {selectedCity === 'Los Angeles' && (
+          <Source id="city-boundary" type="geojson" data={boundaryData}>
+            <Layer {...boundaryStyle} />
+          </Source>
+        )}
 
         <Source
           id="coverage-gaps"

@@ -5,6 +5,8 @@ import losAngelesBikewayData from '../data/protectedBikewaysLosAngeles.json';
 import sanFranciscoBikewayData from '../data/protectedBikewaysSanFrancisco.json';
 import losAngelesCoverageGapsData from '../data/coverageGapsLosAngeles.json';
 import sanFranciscoCoverageGapsData from '../data/coverageGapsSanFrancisco.json';
+import losAngelesBoundaryData from '../data/boundaryLosAngeles.json';
+import sanFranciscoBoundaryData from '../data/boundarySanFrancisco.json';
 import type { Projects } from '../@types/project';
 import type { CoverageGaps } from '../@types/coverageGap';
 
@@ -24,6 +26,7 @@ const CITY_MAP = {
     clickThroughUrl: 'https://www.streetsforallsf.org',
     bikewayData: sanFranciscoBikewayData as Projects,
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
+    boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
   },
   'Los Angeles': {
     id: 'los-angeles',
@@ -31,6 +34,7 @@ const CITY_MAP = {
     clickThroughUrl: 'https://www.streetsforall.org',
     bikewayData: losAngelesBikewayData as Projects,
     coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
+    boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
   },
 };
 
