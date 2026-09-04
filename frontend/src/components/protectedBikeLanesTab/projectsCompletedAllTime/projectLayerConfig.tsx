@@ -2,23 +2,17 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import ProjectMap from '../ProjectMap';
 import {
   CHART_YEAR_RANGE,
   DEFAULT_YEAR,
   COLORS,
-  type City,
 } from '../../../utils/constants';
-import { type Project } from '../../../@types/project';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Legend } from '../../../@types/map';
 
-function ProjectMapCompletedAllTime({
-  projectsMergedCompleted,
-  selectedCity,
-}: {
-  projectsMergedCompleted: Project[];
-  selectedCity: City;
-}) {
+export function getProjectLayerConfig(): {
+  legend: Legend;
+  lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+} {
   const RECENT_START_YEAR = DEFAULT_YEAR - CHART_YEAR_RANGE + 1;
 
   // Compile legend
@@ -42,7 +36,7 @@ function ProjectMapCompletedAllTime({
     label: year.label,
   }));
 
-  const legend = {
+  const legend: Legend = {
     title: 'Year Completed',
     items: legendItems,
   };
@@ -60,20 +54,5 @@ function ProjectMapCompletedAllTime({
       COLORS.GREEN_LIGHT,
     ];
 
-  const projectsGeoJson: GeoJSON.FeatureCollection = {
-    type: 'FeatureCollection',
-    features: projectsMergedCompleted,
-  };
-
-  return (
-    <ProjectMap
-      geoJson={projectsGeoJson}
-      legend={legend}
-      lineColorSpecification={lineColorSpecification}
-      selectedCity={selectedCity}
-      showStatus={false}
-    />
-  );
+  return { legend, lineColorSpecification };
 }
-
-export default ProjectMapCompletedAllTime;

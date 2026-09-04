@@ -2,19 +2,14 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import CoverageMap from '../CoverageMap';
-import { COLORS, type City } from '../../../utils/constants';
-import type { CoverageGaps } from '../../../@types/coverageGap';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { COLORS } from '../../../utils/constants';
+import type { Legend } from '../../../@types/map';
 
-function CoverageGapsMap({
-  coverageGapsData,
-  selectedCity,
-}: {
-  coverageGapsData: CoverageGaps;
-  selectedCity: City;
-}) {
-  const legend = {
+export function getCoverageLayerConfig(): {
+  legend: Legend;
+  fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+} {
+  const legend: Legend = {
     title: 'Proximity to a Protected Lane',
     items: [
       {
@@ -45,14 +40,5 @@ function CoverageGapsMap({
       COLORS.RED,
     ];
 
-  return (
-    <CoverageMap
-      coverageGapsData={coverageGapsData}
-      legend={legend}
-      fillColorSpecification={fillColorSpecification}
-      selectedCity={selectedCity}
-    />
-  );
+  return { legend, fillColorSpecification };
 }
-
-export default CoverageGapsMap;

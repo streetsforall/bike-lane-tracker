@@ -2,18 +2,14 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import ProjectMap from '../ProjectMap';
-import { COLORS, type City } from '../../../utils/constants';
-import { type Project } from '../../../@types/project';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { COLORS } from '../../../utils/constants';
+import type { Legend } from '../../../@types/map';
 
-function ProjectMapCurrentYear({
-  projectsMerged,
-  selectedCity,
-}: {
-  projectsMerged: Project[];
-  selectedCity: City;
-}) {
+export function getProjectLayerConfig(): {
+  legend: Legend;
+  lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+  lineWidthSpecification: DataDrivenPropertyValueSpecification<number>;
+} {
   // Compile legend
   const statuses = [
     { borderColorClass: 'border-blue', label: 'Construction' },
@@ -31,7 +27,7 @@ function ProjectMapCurrentYear({
     label: status.label,
   }));
 
-  const legend = {
+  const legend: Legend = {
     title: `Project Status`,
     items: legendItems,
   };
@@ -60,28 +56,5 @@ function ProjectMapCurrentYear({
     3,
   ];
 
-  // Draw completed projects first so they're painted below incomplete ones
-  const sortedProjects = [...projectsMerged].sort((a, b) => {
-    const aComplete = a.properties?.status === 'complete';
-    const bComplete = b.properties?.status === 'complete';
-    return aComplete === bComplete ? 0 : aComplete ? -1 : 1;
-  });
-
-  const projectsGeoJson: GeoJSON.FeatureCollection = {
-    type: 'FeatureCollection',
-    features: sortedProjects,
-  };
-
-  return (
-    <ProjectMap
-      geoJson={projectsGeoJson}
-      legend={legend}
-      lineColorSpecification={lineColorSpecification}
-      lineWidthSpecification={lineWidthSpecification}
-      selectedCity={selectedCity}
-      interactiveFilter={['!=', ['get', 'status'], 'complete']}
-    />
-  );
+  return { legend, lineColorSpecification, lineWidthSpecification };
 }
-
-export default ProjectMapCurrentYear;

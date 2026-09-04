@@ -16,42 +16,67 @@ import Map, {
 } from 'react-map-gl/maplibre';
 import { CITY_MAP, COLORS, MAP_CONFIG, type City } from '../../utils/constants';
 import type { Legend } from '../../@types/map';
+import type { CoverageGaps } from '../../@types/coverageGap';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import MapLegend from '../MapLegend';
+import LayerToggle from './LayerToggle';
 import 'maplibre-gl/dist/maplibre-gl.css';
+
+export type LayerId = 'projects' | 'coverage';
 
 // Config
 const mapStyle = import.meta.env.VITE_MAP_STYLE;
 
-/**
- * A pre-styled project map
- * @param {GeoJSON.FeatureCollection} geoJson The GeoJSON feature collection that should be rendered on the map
- * @param {Legend} legend The content of the legend with `title` and `items`; `items` is an array of objects, each with a `symbol` property that can be an element that is a visual reprentation and a `label` property that defines it
- * @param {DataDrivenPropertyValueSpecification<ColorSpecification>} lineColorSpecification The `line-color` value of the `paint` property in the Maplibre style specification, used for dynamic styling of the map layer
- * @param {DataDrivenPropertyValueSpecification<number>} [lineWidthSpecification] The `line-width` value of the `paint` property; defaults to a fixed width with a wider active/hover state
- * @param {boolean} [showStatus] Whether to show the Status row in the feature popup; defaults to `true`
- * @param {FilterSpecification} [interactiveFilter] The `filter` value applied to the invisible interactive layer used for hover/popup detection; defaults to `true` (all features interactive)
- *
- */
 const defaultLineWidthSpecification: DataDrivenPropertyValueSpecification<number> =
   ['case', ['boolean', ['feature-state', 'active'], false], 6, 3];
 
-function ProjectMap({
-  geoJson,
-  legend,
+/**
+ * A pre-styled map with two toggle-able layers: a project line layer and a
+ * coverage-gap fill layer. Both layers share a single map instance; only one
+ * is visible at a time, controlled by `activeLayer`.
+ *
+ * @param {City} selectedCity The currently selected city, used for the map viewport
+ * @param {LayerId} activeLayer Which layer is currently visible
+ * @param {(layer: LayerId) => void} onActiveLayerChange Called when the user toggles the visible layer
+ * @param {GeoJSON.FeatureCollection} projectsGeoJson The project GeoJSON feature collection to render on the projects layer
+ * @param {Legend} projectsLegend The legend shown when the projects layer is active
+ * @param {DataDrivenPropertyValueSpecification<ColorSpecification>} lineColorSpecification The `line-color` value of the projects layer
+ * @param {DataDrivenPropertyValueSpecification<number>} [lineWidthSpecification] The `line-width` value of the projects layer; defaults to a fixed width with a wider active/hover state
+ * @param {boolean} [showStatus] Whether to show the Status row in the project feature popup; defaults to `true`
+ * @param {FilterSpecification} [interactiveFilter] The `filter` value applied to the invisible interactive projects layer used for hover/popup detection; defaults to `true` (all features interactive)
+ * @param {GeoJSON.FeatureCollection} coverageGapsData The coverage-gap GeoJSON feature collection to render on the coverage layer
+ * @param {Legend} coverageLegend The legend shown when the coverage layer is active
+ * @param {DataDrivenPropertyValueSpecification<ColorSpecification>} fillColorSpecification The `fill-color` value of the coverage layer
+ * @param {DataDrivenPropertyValueSpecification<number>} [fillOpacitySpecification] The `fill-opacity` value of the coverage layer; defaults to a flat 0.5
+ */
+function ProjectCoverageMap({
+  selectedCity,
+  activeLayer,
+  onActiveLayerChange,
+  projectsGeoJson,
+  projectsLegend,
   lineColorSpecification,
   lineWidthSpecification = defaultLineWidthSpecification,
-  selectedCity,
   showStatus = true,
   interactiveFilter = true,
+  coverageGapsData,
+  coverageLegend,
+  fillColorSpecification,
+  fillOpacitySpecification = 0.5,
 }: {
-  geoJson: GeoJSON.FeatureCollection;
-  legend: Legend;
+  selectedCity: City;
+  activeLayer: LayerId;
+  onActiveLayerChange: (layer: LayerId) => void;
+  projectsGeoJson: GeoJSON.FeatureCollection;
+  projectsLegend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
   lineWidthSpecification?: DataDrivenPropertyValueSpecification<number>;
-  selectedCity: City;
   showStatus?: boolean;
   interactiveFilter?: FilterSpecification;
+  coverageGapsData: CoverageGaps;
+  coverageLegend: Legend;
+  fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
+  fillOpacitySpecification?: DataDrivenPropertyValueSpecification<number>;
 }) {
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
@@ -85,6 +110,7 @@ function ProjectMap({
     source: 'projects',
     layout: {
       'line-cap': 'round',
+      visibility: activeLayer === 'projects' ? 'visible' : 'none',
     },
     paint: {
       'line-color': lineColorSpecification,
@@ -113,10 +139,24 @@ function ProjectMap({
     filter: interactiveFilter,
     layout: {
       'line-cap': 'round',
+      visibility: activeLayer === 'projects' ? 'visible' : 'none',
     },
     paint: {
       'line-opacity': 0,
       'line-width': 12,
+    },
+  };
+
+  const coverageFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    layout: {
+      visibility: activeLayer === 'coverage' ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color': fillColorSpecification,
+      'fill-opacity': fillOpacitySpecification,
     },
   };
 
@@ -126,7 +166,7 @@ function ProjectMap({
 
       // Fade all features
       // index is used by generateId below
-      geoJson.features.forEach((_feature, index) => {
+      projectsGeoJson.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
           { source: 'projects', id: index },
           { hover: true },
@@ -177,7 +217,7 @@ function ProjectMap({
 
       // Unfade all features
       // index is used by generateId below
-      geoJson.features.forEach((_feature, index) => {
+      projectsGeoJson.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
           { source: 'projects', id: index },
           { active: false, hover: false },
@@ -192,9 +232,17 @@ function ProjectMap({
     }
   };
 
+  const legend = activeLayer === 'projects' ? projectsLegend : coverageLegend;
+
   return (
     <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
-      <MapLegend title={legend.title} items={legend.items} />
+      <LayerToggle active={activeLayer} onChange={onActiveLayerChange} />
+
+      <MapLegend
+        title={legend.title}
+        items={legend.items}
+        footerText={legend.footerText}
+      />
 
       <Map
         ref={mapRef}
@@ -220,11 +268,20 @@ function ProjectMap({
           </Source>
         )}
 
+        <Source
+          id="coverage-gaps"
+          type="geojson"
+          data={coverageGapsData}
+          buffer={200}
+        >
+          <Layer {...coverageFillStyle} />
+        </Source>
+
         {/* generateId uses each feature's array index as the id. Ideally we would use the id from the GeoJSON source, but this only works for integers. */}
         <Source
           id="projects"
           type="geojson"
-          data={geoJson}
+          data={projectsGeoJson}
           buffer={200}
           generateId={true}
         >
@@ -232,7 +289,7 @@ function ProjectMap({
           <Layer {...projectsStyleInvisible} />
         </Source>
 
-        {popupInfo && (
+        {activeLayer === 'projects' && popupInfo && (
           <Popup
             longitude={popupInfo.longitude}
             latitude={popupInfo.latitude}
@@ -304,4 +361,4 @@ function ProjectMap({
   );
 }
 
-export default ProjectMap;
+export default ProjectCoverageMap;
