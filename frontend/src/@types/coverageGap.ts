@@ -17,7 +17,10 @@ export interface CoverageGapProperties {
 
 export interface PopulationCoverageSummary {
   coveredPopulation: number;
-  uncoveredPopulation: number;
-  totalPopulation: number;
   coveredPercent: number;
+  uncoveredPopulation: number;
+  constructionPopulation: number;
+  planningPopulation: number;
+  stalledPopulation: number;
+  totalPopulation: number;
 }

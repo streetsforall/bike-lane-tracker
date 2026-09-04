@@ -3,6 +3,7 @@ import combine from '@turf/combine';
 import ProjectsCompletedAllTime from './projectsCompletedAllTime';
 import ProjectsCurrentYear from './projectsCurrentYear';
 import NetworkGaps from './networkGaps';
+import CoverageByStatus from './coverageByStatus';
 import { type Projects, type Project } from '../../@types/project';
 import { type CoverageGaps } from '../../@types/coverageGap';
 import { type City } from '../../utils/constants';
@@ -127,6 +128,16 @@ function ProjectToggle({
       title: 'Network Gaps',
       content: (
         <NetworkGaps
+          coverageGapsData={coverageGapsData}
+          selectedCity={selectedCity}
+        />
+      ),
+    },
+    {
+      id: `coverage-by-status-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
+      title: 'Coverage by Status',
+      content: (
+        <CoverageByStatus
           coverageGapsData={coverageGapsData}
           selectedCity={selectedCity}
         />

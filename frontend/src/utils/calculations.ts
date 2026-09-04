@@ -15,12 +15,25 @@ export function summarizePopulationCoverage(
 ): PopulationCoverageSummary {
   let coveredPopulation = 0;
   let uncoveredPopulation = 0;
+  let constructionPopulation = 0;
+  let planningPopulation = 0;
+  let stalledPopulation = 0;
 
   coverageGaps.features.forEach((feature) => {
+    const { population, status } = feature.properties;
+
     if (isFullyCovered(feature.properties)) {
-      coveredPopulation += feature.properties.population;
+      coveredPopulation += population;
     } else {
-      uncoveredPopulation += feature.properties.population;
+      uncoveredPopulation += population;
+    }
+
+    if (status === 'construction') {
+      constructionPopulation += population;
+    } else if (status === 'planning') {
+      planningPopulation += population;
+    } else if (status === 'stalled') {
+      stalledPopulation += population;
     }
   });
 
@@ -34,5 +47,8 @@ export function summarizePopulationCoverage(
     uncoveredPopulation,
     totalPopulation,
     coveredPercent,
+    constructionPopulation,
+    planningPopulation,
+    stalledPopulation,
   };
 }
