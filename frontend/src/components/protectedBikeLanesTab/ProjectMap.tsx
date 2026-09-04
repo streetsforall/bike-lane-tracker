@@ -9,6 +9,7 @@ import Map, {
   NavigationControl,
   Popup,
   Source,
+  type FillLayerSpecification,
   type LineLayerSpecification,
   type MapLayerMouseEvent,
   type MapRef,
@@ -57,6 +58,16 @@ function ProjectMap({
   const mapRef = useRef<MapRef>(null);
   const [hoveredId, setHoveredId] = useState<number | string>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
+
+  const boundaryFillStyle: FillLayerSpecification = {
+    id: 'city-boundary-fill',
+    type: 'fill',
+    source: 'city-boundary',
+    paint: {
+      'fill-color': COLORS.GRAY_LIGHT,
+      'fill-opacity': 0.25,
+    },
+  };
 
   const boundaryStyle: LineLayerSpecification = {
     id: 'city-boundary-line',
@@ -204,6 +215,7 @@ function ProjectMap({
 
         {selectedCity === 'Los Angeles' && (
           <Source id="city-boundary" type="geojson" data={boundaryData}>
+            <Layer {...boundaryFillStyle} />
             <Layer {...boundaryStyle} />
           </Source>
         )}
