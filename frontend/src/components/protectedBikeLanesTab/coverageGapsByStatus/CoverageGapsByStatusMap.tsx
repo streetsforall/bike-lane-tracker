@@ -31,8 +31,9 @@ function CoverageGapsByStatusMap({
   }));
 
   const legend = {
-    title: 'Coverage Status',
+    title: 'Nearest Protected Lane Status',
     items: legendItems,
+    footerText: 'Within a .25 mi radius',
   };
 
   // Matches the status-color convention used for upcoming projects

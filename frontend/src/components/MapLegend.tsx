@@ -1,6 +1,14 @@
 import type { LegendItem } from '../@types/map';
 
-function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
+function MapLegend({
+  title,
+  items,
+  footerText,
+}: {
+  title: string;
+  items: LegendItem[];
+  footerText?: string;
+}) {
   return (
     <div className="absolute left-4 bottom-4 z-10 bg-white p-2 text-sm rounded-lg">
       <span className="block mb-1 text-gray">{title}</span>
@@ -13,6 +21,10 @@ function MapLegend({ title, items }: { title: string; items: LegendItem[] }) {
           </li>
         ))}
       </ul>
+
+      {footerText && (
+        <span className="block mt-1 text-gray text-xs">{footerText}</span>
+      )}
     </div>
   );
 }

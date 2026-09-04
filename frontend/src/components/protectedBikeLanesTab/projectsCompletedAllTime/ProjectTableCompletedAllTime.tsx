@@ -83,8 +83,9 @@ function ProjectTableCompletedAllTime({
         columns={tableColumns}
         data={tableData}
         defaultSortField="year"
-        defaultSortOrder="desc"
+        defaultSortOrder="asc"
         footerData={footerData}
+        sortable={false}
       />
     </div>
   );

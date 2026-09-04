@@ -11,7 +11,7 @@ function CoverageGapsStats({
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row">
-      <div className="flex-1 flex flex-col items-center rounded-lg bg-gray-blue-light p-4">
+      <div className="flex-1 flex flex-col items-center rounded-lg border border-gray-light bg-white p-4">
         <span className="leading-tight text-lg">
           Population within .25 miles
         </span>
@@ -23,7 +23,7 @@ function CoverageGapsStats({
         </span>
       </div>
 
-      <div className="flex-1 flex flex-col items-center rounded-lg bg-gray-blue-light p-4">
+      <div className="flex-1 flex flex-col items-center rounded-lg border border-gray-light bg-white p-4">
         <span className="leading-tight text-lg">
           Population not within .25 miles
         </span>

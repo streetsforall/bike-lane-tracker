@@ -15,13 +15,13 @@ function CoverageGapsMap({
   selectedCity: City;
 }) {
   const legend = {
-    title: 'Legend',
+    title: 'Proximity to a Protected Lane',
     items: [
       {
         symbol: (
           <div className="bg-[rgba(84,178,116,0.35)] border-2 border-green rounded h-3 w-3" />
         ),
-        label: 'Within .25 mi of a completed protected lane',
+        label: 'Within .25 mi',
       },
       {
         symbol: (

@@ -106,17 +106,19 @@ function App() {
         <div className="flex gap-2 shrink-0 justify-start border-b border-gray-light pb-6">
           {stats.map((item) => (
             <div
-              className="flex items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
+              className="flex w-1/4 shrink-0 items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
               key={item.id}
             >
               <img src={item.icon} className="h-20" />
 
               <div className="flex flex-col items-start">
-                <span className="leading-tight text-lg">{item.title}</span>
-                <span className="leading-tight font-bold text-3xl">
+                <span className="flex min-h-8 items-center leading-tight text-lg">
+                  {item.title}
+                </span>
+                <span className="flex min-h-8 items-center leading-tight font-bold text-3xl">
                   {item.stat}
                 </span>
-                <span className="leading-tight text-lg text-gray">
+                <span className="line-clamp-2 min-h-12 leading-tight text-lg text-gray">
                   {item.subtitle}
                 </span>
               </div>

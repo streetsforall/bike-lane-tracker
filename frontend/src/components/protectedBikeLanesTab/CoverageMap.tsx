@@ -67,7 +67,11 @@ function CoverageMap({
 
   return (
     <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
-      <MapLegend title={legend.title} items={legend.items} />
+      <MapLegend
+        title={legend.title}
+        items={legend.items}
+        footerText={legend.footerText}
+      />
 
       <Map
         ref={mapRef}

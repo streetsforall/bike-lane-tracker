@@ -24,7 +24,7 @@ function CoverageGapsByStatusStats({
       {stats.map(({ label, population }) => (
         <div
           key={label}
-          className="flex-1 flex flex-col items-center rounded-lg bg-gray-blue-light p-4"
+          className="flex-1 flex flex-col items-center rounded-lg border border-gray-light bg-white p-4"
         >
           <span className="leading-tight text-lg">
             {label} Access Population
