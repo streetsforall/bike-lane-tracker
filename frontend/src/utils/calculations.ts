@@ -3,6 +3,7 @@ import type {
   CoverageGapProperties,
   PopulationCoverageSummary,
 } from '../@types/coverageGap';
+import type { LaneMilesByYear, Projects } from '../@types/project';
 
 // A block piece only counts as covered once its nearby protected lane is
 // actually complete — `covered` alone also matches construction/planning/stalled.
@@ -51,4 +52,35 @@ export function summarizePopulationCoverage(
     planningPopulation,
     stalledPopulation,
   };
+}
+
+export function summarizeCompletedLaneMilesByYear(
+  projects: Projects,
+): LaneMilesByYear[] {
+  const laneMilesByYear = new Map<number, number>();
+
+  projects.features.forEach(({ properties }) => {
+    const { status, completionYear, laneMiles } = properties;
+    if (status !== 'complete' || completionYear === null) {
+      return;
+    }
+
+    laneMilesByYear.set(
+      completionYear,
+      (laneMilesByYear.get(completionYear) ?? 0) + laneMiles,
+    );
+  });
+
+  return Array.from(laneMilesByYear, ([completionYear, laneMiles]) => ({
+    completionYear,
+    laneMiles,
+  })).sort((a, b) => a.completionYear - b.completionYear);
+}
+
+export function summarizePipelineLaneMiles(projects: Projects): number {
+  return projects.features.reduce((total, { properties }) => {
+    return properties.status === 'complete'
+      ? total
+      : total + properties.laneMiles;
+  }, 0);
 }

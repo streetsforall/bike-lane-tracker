@@ -9,7 +9,11 @@ import networkIcon from './assets/network-icon.png';
 import ProtectedBikeLanesTab from './components/protectedBikeLanesTab';
 import protectedBikewaysTotalsData from './data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from './@types/milesCompleted';
-import { summarizePopulationCoverage } from './utils/calculations';
+import {
+  summarizePopulationCoverage,
+  summarizeCompletedLaneMilesByYear,
+  summarizePipelineLaneMiles,
+} from './utils/calculations';
 import {
   CITY_MAP,
   DEFAULT_CITY,
@@ -24,10 +28,13 @@ function App() {
   const milesCompletedTotalsData =
     protectedBikewaysTotalsData as MilesCompleted[];
 
-  const displayYearData = milesCompletedTotalsData.find(
-    (data) =>
-      data.city === selectedCity && data.completionYear === DEFAULT_YEAR,
+  const completedLaneMilesByYear =
+    summarizeCompletedLaneMilesByYear(bikewaySegmentData);
+  const displayYearData = completedLaneMilesByYear.find(
+    (data) => data.completionYear === DEFAULT_YEAR,
   );
+
+  const pipelineLaneMiles = summarizePipelineLaneMiles(bikewaySegmentData);
 
   const { coveredPercent } = summarizePopulationCoverage(coverageGapsData);
 
@@ -49,6 +56,13 @@ function App() {
       stat: `${coveredPercent.toFixed(0)}%`,
       subtitle: 'of population within .25 mi of a protected lane',
       icon: networkIcon,
+    },
+    {
+      id: 'miles-in-pipeline',
+      title: 'Miles in Pipeline',
+      stat: `${pipelineLaneMiles.toFixed(1)} miles`,
+      subtitle: 'in construction, planning, or stalled',
+      icon: bikerIcon,
     },
   ];
 

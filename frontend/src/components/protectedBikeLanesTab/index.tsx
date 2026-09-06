@@ -20,10 +20,7 @@ function ProtectedBikeLanesTab({
 }) {
   return (
     <div className="flex flex-col gap-20">
-      <MilesCompletedSingleCity
-        selectedCity={selectedCity}
-        milesCompletedTotals={milesCompletedTotals}
-      />
+      <MilesCompletedSingleCity projects={projects} />
 
       <ProjectToggle
         projects={projects}

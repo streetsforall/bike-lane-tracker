@@ -48,3 +48,8 @@ export interface ProjectTableColumn extends TableColumn {
   id: keyof ProjectProperties | string;
   label: string;
 }
+
+export interface LaneMilesByYear {
+  completionYear: number;
+  laneMiles: number;
+}
