@@ -15,7 +15,9 @@ import type { CoverageGaps } from '../@types/coverageGap';
 const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
-const CHART_YEAR_RANGE = 4; // number of years to show in bar chart
+const CHART_YEAR_RANGE_LARGE = 10; // number of years to show in single bar chart
+
+const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar chart
 
 const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
 
@@ -113,5 +115,6 @@ export {
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
-  CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE_LARGE,
+  CHART_YEAR_RANGE_SHORT,
 };

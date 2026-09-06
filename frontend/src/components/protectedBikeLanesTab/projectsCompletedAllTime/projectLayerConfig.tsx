@@ -2,28 +2,18 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import {
-  CHART_YEAR_RANGE,
-  DEFAULT_YEAR,
-  COLORS,
-} from '../../../utils/constants';
+import { COLORS } from '../../../utils/constants';
 import type { Legend } from '../../../@types/map';
 
 export function getProjectLayerConfig(): {
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
-  const RECENT_START_YEAR = DEFAULT_YEAR - CHART_YEAR_RANGE + 1;
-
   // Compile legend
   const years = [
     {
       borderColorClass: 'border-green-light',
-      label: `${DEFAULT_YEAR - CHART_YEAR_RANGE} and earlier`,
-    },
-    {
-      borderColorClass: 'border-green-dark',
-      label: `${RECENT_START_YEAR} to date`,
+      label: `Completed`,
     },
   ];
 
@@ -43,16 +33,7 @@ export function getProjectLayerConfig(): {
 
   // Map layer style
   const lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
-    [
-      'case',
-      [
-        'all',
-        ['!=', ['get', 'completionYear'], null],
-        ['>=', ['get', 'completionYear'], RECENT_START_YEAR],
-      ],
-      COLORS.GREEN_DARK,
-      COLORS.GREEN_LIGHT,
-    ];
+    COLORS.GREEN_LIGHT;
 
   return { legend, lineColorSpecification };
 }

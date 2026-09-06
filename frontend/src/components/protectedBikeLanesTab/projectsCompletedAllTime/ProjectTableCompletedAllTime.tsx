@@ -1,5 +1,5 @@
 import { type ProjectTableColumn, type Project } from '../../../@types/project';
-import { CHART_YEAR_RANGE, DEFAULT_YEAR } from '../../../utils/constants';
+import { CHART_YEAR_RANGE_SHORT, DEFAULT_YEAR } from '../../../utils/constants';
 
 import Table from '../../Table';
 
@@ -29,7 +29,7 @@ function ProjectTableCompletedAllTime({
       // null completion year means incomplete. Ignore completed projects outside of year range
       if (
         typeof completionYear !== 'number' ||
-        completionYear <= DEFAULT_YEAR - CHART_YEAR_RANGE ||
+        completionYear <= DEFAULT_YEAR - CHART_YEAR_RANGE_SHORT ||
         completionYear > DEFAULT_YEAR
       ) {
         return yearlyTotals;
@@ -50,7 +50,7 @@ function ProjectTableCompletedAllTime({
     ([year, laneMiles]) => ({ year, laneMiles }),
   );
 
-  // calculate total lane miles for last CHART_YEAR_RANGE years
+  // calculate total lane miles for last CHART_YEAR_RANGE_SHORT years
   const lastYearsLaneMiles = yearlyTotals.reduce(
     (total, row) => total + row.laneMiles,
     0,
@@ -63,17 +63,17 @@ function ProjectTableCompletedAllTime({
       sortValue: year,
     },
     laneMiles: {
-      content: `${laneMiles.toFixed(2)} mi`,
+      content: `${laneMiles.toFixed(1)} mi`,
       sortValue: laneMiles,
     },
   }));
 
   const footerData = {
     year: {
-      content: `Last ${CHART_YEAR_RANGE} Years`,
+      content: `Last ${CHART_YEAR_RANGE_SHORT} Years`,
     },
     laneMiles: {
-      content: `${lastYearsLaneMiles.toFixed(2)} mi`,
+      content: `${lastYearsLaneMiles.toFixed(1)} mi`,
     },
   };
 
