@@ -2,8 +2,8 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../../utils/constants';
-import type { Legend } from '../../../../@types/map';
+import { COLORS } from '../../../../../utils/constants';
+import type { Legend } from '../../../../../@types/map';
 
 export function getPipelineProjectLayerConfig(): {
   legend: Legend;

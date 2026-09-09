@@ -1,4 +1,4 @@
-import type { LegendItem } from '../@types/map';
+import type { LegendItem } from '../../@types/map';
 
 function MapLegend({
   title,

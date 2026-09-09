@@ -1,4 +1,4 @@
-import type { CoverageChoice } from '../../../@types/map';
+import type { CoverageChoice } from '../../../../@types/map';
 
 function LayerToggle({
   completedOn,

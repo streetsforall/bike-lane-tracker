@@ -15,11 +15,11 @@ import {
   COLORS,
   MAP_CONFIG,
   type City,
-} from '../../../utils/constants';
-import type { CoverageChoice } from '../../../@types/map';
-import type { CoverageGaps } from '../../../@types/coverageGap';
-import { STATUS_LABELS, type PopupInfo } from '../../../@types/project';
-import MapLegend from '../../MapLegend';
+} from '../../../../utils/constants';
+import type { CoverageChoice } from '../../../../@types/map';
+import type { CoverageGaps } from '../../../../@types/coverageGap';
+import { STATUS_LABELS, type PopupInfo } from '../../../../@types/project';
+import MapLegend from '../../../shared/MapLegend';
 import LayerToggle from './LayerToggle';
 import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectLayerConfig';
 import { getPipelineProjectLayerConfig } from './layerConfigs/pipelineProjectLayerConfig';
@@ -116,7 +116,6 @@ function ProjectMap({
   const {
     legend: pipelineCoverageLegend,
     fillColorSpecification: pipelineFillColor,
-    fillOpacitySpecification: pipelineFillOpacity,
   } = getPipelineCoverageLayerConfig();
 
   // determine which coverage layer to display based on the user's choice
@@ -126,8 +125,7 @@ function ProjectMap({
       : pipelineCoverageLegend;
   const coverageFillColor =
     coverageChoice === 'completed' ? completedFillColor : pipelineFillColor;
-  const coverageFillOpacity =
-    coverageChoice === 'completed' ? 0.5 : pipelineFillOpacity;
+  const coverageFillOpacity = 0.5;
 
   // boundary layer styles
   const boundaryFillStyle: FillLayerSpecification = {

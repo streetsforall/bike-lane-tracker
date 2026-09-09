@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
-import type { TableColumn, TableRow } from '../@types/table';
+import type { TableColumn, TableRow } from '../../@types/table';
 
 function sortRows(
   rows: TableRow[],

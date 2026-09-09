@@ -3,7 +3,7 @@ import {
   type ProjectTableColumn,
   type Project,
 } from '../../../@types/project';
-import Table from '../../Table';
+import Table from '../../shared/Table';
 
 function ProjectTable({ projectsMerged }: { projectsMerged: Project[] }) {
   // ids must match keys in table data
