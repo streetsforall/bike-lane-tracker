@@ -36,7 +36,8 @@ function App() {
 
   const pipelineLaneMiles = summarizePipelineLaneMiles(bikewaySegmentData);
 
-  const { coveredPercent } = summarizePopulationCoverage(coverageGapsData);
+  const { coveredPercent, pipelinePercent } =
+    summarizePopulationCoverage(coverageGapsData);
 
   const stats = [
     {
@@ -63,6 +64,13 @@ function App() {
       stat: `${pipelineLaneMiles.toFixed(1)} miles`,
       subtitle: 'in construction, planning, or stalled',
       icon: bikerIcon,
+    },
+    {
+      id: 'coverage-in-pipeline',
+      title: 'Coverage in Pipeline',
+      stat: `${pipelinePercent.toFixed(0)}%`,
+      subtitle: 'of population within .25 mi of a pipeline lane',
+      icon: networkIcon,
     },
   ];
 
