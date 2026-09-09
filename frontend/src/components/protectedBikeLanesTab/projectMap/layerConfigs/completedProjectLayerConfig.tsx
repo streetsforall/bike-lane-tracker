@@ -2,10 +2,10 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../utils/constants';
-import type { Legend } from '../../../@types/map';
+import { COLORS } from '../../../../utils/constants';
+import type { Legend } from '../../../../@types/map';
 
-export function getProjectLayerConfig(): {
+export function getCompletedProjectLayerConfig(): {
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
@@ -27,13 +27,13 @@ export function getProjectLayerConfig(): {
   }));
 
   const legend: Legend = {
-    title: 'Year Completed',
+    title: 'Project Status',
     items: legendItems,
   };
 
   // Map layer style
   const lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
-    COLORS.GREEN_LIGHT;
+    COLORS.GREEN;
 
   return { legend, lineColorSpecification };
 }

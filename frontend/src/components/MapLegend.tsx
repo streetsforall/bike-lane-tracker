@@ -4,13 +4,17 @@ function MapLegend({
   title,
   items,
   footerText,
+  position = 'left',
 }: {
   title: string;
   items: LegendItem[];
   footerText?: string;
+  position?: 'left' | 'right';
 }) {
   return (
-    <div className="absolute left-4 bottom-4 z-10 bg-white p-2 text-sm rounded-lg">
+    <div
+      className={`absolute ${position === 'left' ? 'left-4' : 'right-4'} bottom-4 z-10 bg-white p-2 text-sm rounded-lg`}
+    >
       <span className="block mb-1 text-gray">{title}</span>
 
       <ul className="flex flex-col gap-3 p-2">

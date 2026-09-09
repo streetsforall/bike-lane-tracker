@@ -43,11 +43,19 @@ export function summarizePopulationCoverage(
     ? (coveredPopulation / totalPopulation) * 100
     : 0;
 
+  const pipelinePopulation =
+    constructionPopulation + planningPopulation + stalledPopulation;
+  const pipelinePercent = totalPopulation
+    ? (pipelinePopulation / totalPopulation) * 100
+    : 0;
+
   return {
     coveredPopulation,
     uncoveredPopulation,
     totalPopulation,
     coveredPercent,
+    pipelinePopulation,
+    pipelinePercent,
     constructionPopulation,
     planningPopulation,
     stalledPopulation,
@@ -79,7 +87,7 @@ export function summarizeCompletedLaneMilesByYear(
 
 export function summarizePipelineLaneMiles(projects: Projects): number {
   return projects.features.reduce((total, { properties }) => {
-    return properties.status === 'complete'
+    return !properties.status || properties.status === 'complete'
       ? total
       : total + properties.laneMiles;
   }, 0);

@@ -42,6 +42,7 @@ export interface PopupInfo {
   status: Status;
   miles: number;
   completedLabel: string;
+  showStatus: boolean;
 }
 
 export interface ProjectTableColumn extends TableColumn {

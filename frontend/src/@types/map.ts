@@ -10,3 +10,5 @@ export interface LegendItem {
   symbol: ReactNode;
   label: string;
 }
+
+export type CoverageChoice = 'completed' | 'pipeline';

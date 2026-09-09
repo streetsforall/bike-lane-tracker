@@ -5,11 +5,7 @@ import {
 } from '../../../@types/project';
 import Table from '../../Table';
 
-function ProjectTableCurrentYear({
-  projectsMerged,
-}: {
-  projectsMerged: Project[];
-}) {
+function ProjectTable({ projectsMerged }: { projectsMerged: Project[] }) {
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
@@ -95,4 +91,4 @@ function ProjectTableCurrentYear({
   );
 }
 
-export default ProjectTableCurrentYear;
+export default ProjectTable;

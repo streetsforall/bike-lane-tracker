@@ -2,10 +2,10 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../utils/constants';
-import type { Legend } from '../../../@types/map';
+import { COLORS } from '../../../../utils/constants';
+import type { Legend } from '../../../../@types/map';
 
-export function getProjectLayerConfig(): {
+export function getPipelineProjectLayerConfig(): {
   legend: Legend;
   lineColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
   lineWidthSpecification: DataDrivenPropertyValueSpecification<number>;
@@ -15,7 +15,6 @@ export function getProjectLayerConfig(): {
     { borderColorClass: 'border-blue', label: 'Construction' },
     { borderColorClass: 'border-purple-dark', label: 'Planning' },
     { borderColorClass: 'border-orange', label: 'Stalled' },
-    { borderColorClass: 'border-green-light', label: 'Completed' },
   ];
 
   const legendItems = statuses.map((status) => ({
@@ -42,8 +41,6 @@ export function getProjectLayerConfig(): {
       COLORS.PURPLE_DARK,
       ['==', ['get', 'status'], 'stalled'],
       COLORS.ORANGE,
-      ['==', ['get', 'status'], 'complete'],
-      COLORS.GREEN_LIGHT,
       COLORS.GRAY, // default color
     ];
 
@@ -51,8 +48,6 @@ export function getProjectLayerConfig(): {
     'case',
     ['boolean', ['feature-state', 'active'], false],
     6,
-    ['==', ['get', 'status'], 'complete'],
-    2,
     3,
   ];
 

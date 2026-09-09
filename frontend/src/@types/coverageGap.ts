@@ -19,6 +19,8 @@ export interface PopulationCoverageSummary {
   coveredPopulation: number;
   coveredPercent: number;
   uncoveredPopulation: number;
+  pipelinePopulation: number;
+  pipelinePercent: number;
   constructionPopulation: number;
   planningPopulation: number;
   stalledPopulation: number;

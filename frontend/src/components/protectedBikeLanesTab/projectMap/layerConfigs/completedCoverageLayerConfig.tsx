@@ -2,29 +2,29 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../utils/constants';
-import type { Legend } from '../../../@types/map';
+import { COLORS } from '../../../../utils/constants';
+import type { Legend } from '../../../../@types/map';
 
-export function getCoverageLayerConfig(): {
+export function getCompletedCoverageLayerConfig(): {
   legend: Legend;
   fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
+  // Compile legend
+  const statuses = [
+    { borderColorClass: 'border-green', label: 'Complete' },
+    { borderColorClass: 'border-gray', label: 'No Project' },
+  ];
+
+  const legendItems = statuses.map((status) => ({
+    symbol: (
+      <div className={`border-2 ${status.borderColorClass} rounded h-3 w-3`} />
+    ),
+    label: status.label,
+  }));
+
   const legend: Legend = {
     title: 'Proximity to a Protected Lane',
-    items: [
-      {
-        symbol: (
-          <div className="bg-[rgba(84,178,116,0.35)] border-2 border-green rounded h-3 w-3" />
-        ),
-        label: 'Within .25 mi',
-      },
-      {
-        symbol: (
-          <div className="bg-[rgba(255,28,28,0.2)] border-2 border-red rounded h-3 w-3" />
-        ),
-        label: 'Not within .25 mi',
-      },
-    ],
+    items: legendItems,
   };
 
   // Kept in sync with isFullyCovered() in utils/calculations.ts.
@@ -36,8 +36,8 @@ export function getCoverageLayerConfig(): {
         ['boolean', ['get', 'covered'], false],
         ['==', ['get', 'status'], 'complete'],
       ],
-      COLORS.GREEN_LIGHT,
-      COLORS.RED,
+      COLORS.GREEN,
+      COLORS.GRAY,
     ];
 
   return { legend, fillColorSpecification };

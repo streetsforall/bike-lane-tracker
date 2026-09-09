@@ -1,6 +1,6 @@
 import MilesCompletedSingleCity from './milesCompletedSingleCity';
 import MilesCompletedMultiCity from './milesCompletedMultiCity';
-import ProjectToggle from './ProjectToggle';
+import ProjectMap from './projectMap';
 
 import type { MilesCompleted } from '../../@types/milesCompleted';
 import type { Projects } from '../../@types/project';
@@ -20,7 +20,7 @@ function ProtectedBikeLanesTab({
 }) {
   return (
     <div className="flex flex-col gap-20">
-      <ProjectToggle
+      <ProjectMap
         projects={projects}
         coverageGapsData={coverageGapsData}
         selectedCity={selectedCity}

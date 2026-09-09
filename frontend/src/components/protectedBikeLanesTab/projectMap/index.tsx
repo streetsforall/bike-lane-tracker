@@ -1,17 +1,19 @@
-import * as Tabs from '@radix-ui/react-tabs';
+import { useState } from 'react';
 import combine from '@turf/combine';
-import ProjectsCompletedAllTime from './projectsCompletedAllTime';
-import ProjectsCurrentYear from './projectsCurrentYear';
-import { type Projects, type Project } from '../../@types/project';
-import { type CoverageGaps } from '../../@types/coverageGap';
-import { type City } from '../../utils/constants';
-
-type LineGeometry = GeoJSON.LineString | GeoJSON.MultiLineString;
+import ProjectMap from './ProjectMap';
+import ProjectTable from './ProjectTable';
+import CoverageStats from './CoverageStats';
+import { type Projects, type Project } from '../../../@types/project';
+import { type CoverageGaps } from '../../../@types/coverageGap';
+import { type CoverageChoice } from '../../../@types/map';
+import { type City } from '../../../utils/constants';
 
 /**
  * Turf combine only supports valid line geometries, so we guard before combining.
  */
-function isLineGeometry(geometry: GeoJSON.Geometry): geometry is LineGeometry {
+function isLineGeometry(
+  geometry: GeoJSON.Geometry,
+): geometry is GeoJSON.LineString | GeoJSON.MultiLineString {
   return (
     geometry?.type === 'LineString' || geometry?.type === 'MultiLineString'
   );
@@ -89,7 +91,7 @@ function mergeProjects(projects: Project[]): Project[] {
   return Array.from(projectsByStreet.values());
 }
 
-function ProjectToggle({
+function ProjectMapSection({
   projects,
   coverageGapsData,
   selectedCity,
@@ -100,70 +102,54 @@ function ProjectToggle({
 }) {
   const projectsMerged = mergeProjects(projects.features);
 
-  const toggles = [
-    {
-      id: `all-time-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
-      title: 'Completed All-Time',
-      content: (
-        <ProjectsCompletedAllTime
-          projectsMerged={projectsMerged}
-          coverageGapsData={coverageGapsData}
-          selectedCity={selectedCity}
-        />
-      ),
-    },
-    {
-      id: `upcoming-${selectedCity.toLowerCase().replaceAll(' ', '-')}`,
-      title: `Upcoming Projects`,
-      content: (
-        <ProjectsCurrentYear
-          projectsMerged={projectsMerged}
-          coverageGapsData={coverageGapsData}
-          selectedCity={selectedCity}
-        />
-      ),
-    },
-  ];
+  const completedProjects = projectsMerged.filter(
+    (project) => project.properties.status === 'complete',
+  );
+  const pipelineProjects = projectsMerged.filter(
+    (project) => project.properties.status !== 'complete',
+  );
+
+  const completedProjectsGeoJson: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: completedProjects,
+  };
+  const pipelineProjectsGeoJson: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: pipelineProjects,
+  };
+
+  const [completedOn, setCompletedOn] = useState(true);
+  const [pipelineOn, setPipelineOn] = useState(true);
+  const [coverageOn, setCoverageOn] = useState(false);
+  const [coverageChoice, setCoverageChoice] =
+    useState<CoverageChoice>('completed');
 
   return (
     <section>
       <h2 className="mb-6 font-bold text-2xl">Protected Bike Lane Projects</h2>
 
-      <Tabs.Root className="flex flex-col" defaultValue={toggles[0].id}>
-        <Tabs.List
-          className="flex shrink-0 justify-start"
-          aria-label="Projects"
-        >
-          {
-            // Toggles
-            toggles.map((toggle) => (
-              <Tabs.Trigger
-                className="group flex cursor-pointer select-none items-center gap-4 px-3 py-2 first:rounded-l-lg last:rounded-r-lg border not-first:border-l-0 border-gray-light leading-tight text-lg text-gray
-                data-[state=active]:bg-orange-light data-[state=active]:not-first:border-l data-[state=active]:border-orange data-[state=active]:not-first:-ml-px data-[state=active]:text-gray-dark"
-                value={toggle.id}
-                key={toggle.id}
-              >
-                {toggle.title}
-              </Tabs.Trigger>
-            ))
-          }
-        </Tabs.List>
+      <div className="flex flex-col gap-12">
+        <ProjectMap
+          selectedCity={selectedCity}
+          completedOn={completedOn}
+          pipelineOn={pipelineOn}
+          coverageOn={coverageOn}
+          coverageChoice={coverageChoice}
+          onToggleCompleted={() => setCompletedOn((value) => !value)}
+          onTogglePipeline={() => setPipelineOn((value) => !value)}
+          onToggleCoverage={() => setCoverageOn((value) => !value)}
+          onCoverageChoiceChange={setCoverageChoice}
+          completedProjectsGeoJson={completedProjectsGeoJson}
+          pipelineProjectsGeoJson={pipelineProjectsGeoJson}
+          coverageGapsData={coverageGapsData}
+        />
 
-        {
-          // Toggle contents
-          toggles.map((toggle) => (
-            <Tabs.Content
-              className="grow pt-6"
-              value={toggle.id}
-              key={toggle.id}
-            >
-              {toggle.content}
-            </Tabs.Content>
-          ))
-        }
-      </Tabs.Root>
+        <CoverageStats coverageGapsData={coverageGapsData} />
+
+        <ProjectTable projectsMerged={pipelineProjects} />
+      </div>
     </section>
   );
 }
 
-export default ProjectToggle;
+export default ProjectMapSection;
