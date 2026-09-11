@@ -17,13 +17,13 @@ import {
   FONT,
   LINE_HEIGHT,
   DEFAULT_YEAR,
-} from '../../../utils/constants';
-import { getRoundedScaleMaxMiles } from '../../../utils/styling';
+} from '../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../utils/styling';
 
 import type {
   MilesCompleted,
   MilesCompletedMetric,
-} from '../../../@types/milesCompleted';
+} from '../../@types/milesCompleted';
 
 const CITY_COLORS = [
   COLORS.PURPLE_DARK,

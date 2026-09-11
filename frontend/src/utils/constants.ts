@@ -21,12 +21,11 @@ const CHART_YEAR_RANGE_LARGE = 10; // number of years to show in single bar char
 
 const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar chart
 
-const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
-
 const CITY_MAP = {
   'San Francisco': {
     id: 'san-francisco',
     name: 'San Francisco',
+    route: '/sf',
     clickThroughUrl: 'https://www.streetsforallsf.org',
     bikewayData: sanFranciscoBikewayData as Projects,
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
@@ -37,6 +36,7 @@ const CITY_MAP = {
   'Los Angeles': {
     id: 'los-angeles',
     name: 'Los Angeles',
+    route: '/la',
     clickThroughUrl: 'https://www.streetsforall.org',
     bikewayData: losAngelesBikewayData as Projects,
     coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
@@ -114,7 +114,6 @@ const MAP_CONFIG: Record<City, MapConfig> = {
 export {
   type City,
   DEFAULT_YEAR,
-  DEFAULT_CITY,
   CITY_MAP,
   LINE_HEIGHT,
   FONT,
