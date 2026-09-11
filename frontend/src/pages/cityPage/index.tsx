@@ -4,6 +4,7 @@ import bikerIcon from '../../assets/biker-icon.png';
 import networkIcon from '../../assets/network-icon.png';
 import Header from '../../components/header';
 import ProtectedBikeLanesTab from '../../components/protectedBikeLanesTab';
+import DataSourcesSection from '../../components/dataSourcesSection';
 import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from '../../@types/milesCompleted';
 import { CITY_MAP, DEFAULT_YEAR, type City } from '../../utils/constants';
@@ -121,6 +122,10 @@ function CityPage({ city }: { city: City }) {
             coverageGapsData={coverageGapsData}
             selectedCity={city}
           />
+        </div>
+
+        <div className="pt-12">
+          <DataSourcesSection selectedCity={city} />
         </div>
       </div>
       <footer className="p-8"></footer>
