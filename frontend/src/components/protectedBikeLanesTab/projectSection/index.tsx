@@ -40,6 +40,7 @@ function ProjectSection({
   const [coverageOn, setCoverageOn] = useState(false);
   const [coverageChoice, setCoverageChoice] =
     useState<CoverageChoice>('completed');
+  const [highInjuryNetworkOn, setHighInjuryNetworkOn] = useState(false);
 
   return (
     <section>
@@ -52,10 +53,14 @@ function ProjectSection({
           pipelineOn={pipelineOn}
           coverageOn={coverageOn}
           coverageChoice={coverageChoice}
+          highInjuryNetworkOn={highInjuryNetworkOn}
           onToggleCompleted={() => setCompletedOn((value) => !value)}
           onTogglePipeline={() => setPipelineOn((value) => !value)}
           onToggleCoverage={() => setCoverageOn((value) => !value)}
           onCoverageChoiceChange={setCoverageChoice}
+          onToggleHighInjuryNetwork={() =>
+            setHighInjuryNetworkOn((value) => !value)
+          }
           completedProjectsGeoJson={completedProjectsGeoJson}
           pipelineProjectsGeoJson={pipelineProjectsGeoJson}
           coverageGapsData={coverageGapsData}

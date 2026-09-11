@@ -7,6 +7,8 @@ import losAngelesCoverageGapsData from '../data/coverageGapsLosAngeles.json';
 import sanFranciscoCoverageGapsData from '../data/coverageGapsSanFrancisco.json';
 import losAngelesBoundaryData from '../data/boundaryLosAngeles.json';
 import sanFranciscoBoundaryData from '../data/boundarySanFrancisco.json';
+import losAngelesHighInjuryNetworkData from '../data/highInjuryNetworkLosAngeles.json';
+import sanFranciscoHighInjuryNetworkData from '../data/highInjuryNetworkSanFrancisco.json';
 import type { Projects } from '../@types/project';
 import type { CoverageGaps } from '../@types/coverageGap';
 
@@ -29,6 +31,8 @@ const CITY_MAP = {
     bikewayData: sanFranciscoBikewayData as Projects,
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
     boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
+    highInjuryNetworkData:
+      sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
   'Los Angeles': {
     id: 'los-angeles',
@@ -37,6 +41,8 @@ const CITY_MAP = {
     bikewayData: losAngelesBikewayData as Projects,
     coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
     boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
+    highInjuryNetworkData:
+      losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
 };
 

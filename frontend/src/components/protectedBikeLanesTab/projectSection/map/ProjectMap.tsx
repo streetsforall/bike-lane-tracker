@@ -25,6 +25,7 @@ import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectL
 import { getPipelineProjectLayerConfig } from './layerConfigs/pipelineProjectLayerConfig';
 import { getCompletedCoverageLayerConfig } from './layerConfigs/completedCoverageLayerConfig';
 import { getPipelineCoverageLayerConfig } from './layerConfigs/pipelineCoverageLayerConfig';
+import { getHighInjuryNetworkLayerConfig } from './layerConfigs/highInjuryNetworkLayerConfig';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 type LineSourceId = 'completed-projects' | 'pipeline-projects';
@@ -52,10 +53,12 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
  * @param {boolean} pipelineOn Whether the Pipeline project line layer is visible
  * @param {boolean} coverageOn Whether the Coverage fill layer is visible
  * @param {CoverageChoice} coverageChoice Which coverage view (Completed or Pipeline) is shown while Coverage is on
+ * @param {boolean} highInjuryNetworkOn Whether the High Injury Network line layer is visible
  * @param {() => void} onToggleCompleted Called when the user toggles the Completed layer
  * @param {() => void} onTogglePipeline Called when the user toggles the Pipeline layer
  * @param {() => void} onToggleCoverage Called when the user toggles the Coverage layer
  * @param {(choice: CoverageChoice) => void} onCoverageChoiceChange Called when the user switches the Coverage sub-choice
+ * @param {() => void} onToggleHighInjuryNetwork Called when the user toggles the High Injury Network layer
  * @param {GeoJSON.FeatureCollection} completedProjectsGeoJson The completed-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
  * @param {CoverageGaps} coverageGapsData The coverage-gap GeoJSON feature collection to render on the coverage layer
@@ -66,10 +69,12 @@ function ProjectMap({
   pipelineOn,
   coverageOn,
   coverageChoice,
+  highInjuryNetworkOn,
   onToggleCompleted,
   onTogglePipeline,
   onToggleCoverage,
   onCoverageChoiceChange,
+  onToggleHighInjuryNetwork,
   completedProjectsGeoJson,
   pipelineProjectsGeoJson,
   coverageGapsData,
@@ -79,10 +84,12 @@ function ProjectMap({
   pipelineOn: boolean;
   coverageOn: boolean;
   coverageChoice: CoverageChoice;
+  highInjuryNetworkOn: boolean;
   onToggleCompleted: () => void;
   onTogglePipeline: () => void;
   onToggleCoverage: () => void;
   onCoverageChoiceChange: (choice: CoverageChoice) => void;
+  onToggleHighInjuryNetwork: () => void;
   completedProjectsGeoJson: GeoJSON.FeatureCollection;
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
   coverageGapsData: CoverageGaps;
@@ -90,6 +97,7 @@ function ProjectMap({
   // configuration for the city map
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
+  const highInjuryNetworkData = CITY_MAP[selectedCity].highInjuryNetworkData;
   const mapRef = useRef<MapRef>(null);
 
   // states
@@ -117,6 +125,12 @@ function ProjectMap({
     legend: pipelineCoverageLegend,
     fillColorSpecification: pipelineFillColor,
   } = getPipelineCoverageLayerConfig();
+  const {
+    legend: highInjuryNetworkLegend,
+    lineColorSpecification: highInjuryNetworkLineColor,
+    lineWidthSpecification: highInjuryNetworkLineWidth,
+    lineOpacitySpecification: highInjuryNetworkLineOpacity,
+  } = getHighInjuryNetworkLayerConfig();
 
   // determine which coverage layer to display based on the user's choice
   const coverageLegend =
@@ -144,6 +158,22 @@ function ProjectMap({
     paint: {
       'line-color': COLORS.GRAY_9,
       'line-width': 1,
+    },
+  };
+
+  // high injury network layer style
+  const highInjuryNetworkLineStyle: LineLayerSpecification = {
+    id: 'high-injury-network-line',
+    type: 'line',
+    source: 'high-injury-network',
+    layout: {
+      'line-cap': 'round',
+      visibility: highInjuryNetworkOn ? 'visible' : 'none',
+    },
+    paint: {
+      'line-color': highInjuryNetworkLineColor,
+      'line-width': highInjuryNetworkLineWidth,
+      'line-opacity': highInjuryNetworkLineOpacity,
     },
   };
 
@@ -323,27 +353,33 @@ function ProjectMap({
         pipelineOn={pipelineOn}
         coverageOn={coverageOn}
         coverageChoice={coverageChoice}
+        highInjuryNetworkOn={highInjuryNetworkOn}
         onToggleCompleted={onToggleCompleted}
         onTogglePipeline={onTogglePipeline}
         onToggleCoverage={onToggleCoverage}
         onCoverageChoiceChange={onCoverageChoiceChange}
+        onToggleHighInjuryNetwork={onToggleHighInjuryNetwork}
       />
 
-      {projectStatusItems.length > 0 && (
-        <MapLegend
-          title="Project Status"
-          items={projectStatusItems}
-          position="left"
-        />
-      )}
+      <div className="absolute left-4 bottom-4 z-10 flex flex-col gap-2">
+        {projectStatusItems.length > 0 && (
+          <MapLegend title="Project Status" items={projectStatusItems} />
+        )}
 
-      {coverageOn && (
-        <MapLegend
-          title="Project Status Within 1/4 mile"
-          items={coverageLegend.items}
-          position="right"
-        />
-      )}
+        {highInjuryNetworkOn && (
+          <MapLegend
+            title={highInjuryNetworkLegend.title}
+            items={highInjuryNetworkLegend.items}
+          />
+        )}
+
+        {coverageOn && (
+          <MapLegend
+            title="Project Status Within 1/4 mile"
+            items={coverageLegend.items}
+          />
+        )}
+      </div>
 
       <Map
         ref={mapRef}
@@ -377,6 +413,15 @@ function ProjectMap({
           buffer={200}
         >
           <Layer {...coverageFillStyle} />
+        </Source>
+
+        <Source
+          id="high-injury-network"
+          type="geojson"
+          data={highInjuryNetworkData}
+          buffer={200}
+        >
+          <Layer {...highInjuryNetworkLineStyle} />
         </Source>
 
         {/* generateId uses each feature's array index as the id. Ideally we would use the id from the GeoJSON source, but this only works for integers. */}

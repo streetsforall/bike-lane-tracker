@@ -5,19 +5,23 @@ function LayerToggle({
   pipelineOn,
   coverageOn,
   coverageChoice,
+  highInjuryNetworkOn,
   onToggleCompleted,
   onTogglePipeline,
   onToggleCoverage,
   onCoverageChoiceChange,
+  onToggleHighInjuryNetwork,
 }: {
   completedOn: boolean;
   pipelineOn: boolean;
   coverageOn: boolean;
   coverageChoice: CoverageChoice;
+  highInjuryNetworkOn: boolean;
   onToggleCompleted: () => void;
   onTogglePipeline: () => void;
   onToggleCoverage: () => void;
   onCoverageChoiceChange: (choice: CoverageChoice) => void;
+  onToggleHighInjuryNetwork: () => void;
 }) {
   return (
     <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
@@ -51,6 +55,16 @@ function LayerToggle({
           }`}
         >
           Coverage
+        </button>
+        <button
+          type="button"
+          aria-pressed={highInjuryNetworkOn}
+          onClick={onToggleHighInjuryNetwork}
+          className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+            highInjuryNetworkOn ? 'bg-orange-light text-gray-dark' : 'text-gray'
+          }`}
+        >
+          High Injury Network
         </button>
       </div>
 
