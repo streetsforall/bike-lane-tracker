@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { DataDrivenPropertyValueSpecification } from 'maplibre-gl';
 import Map, {
   Layer,
@@ -17,10 +17,8 @@ import {
   type City,
 } from '../../../../utils/constants';
 import type {
-  CoverageChoice,
   CoverageSelection,
   NetworkLayerKey,
-  Legend,
 } from '../../../../@types/map';
 import type { CoverageGaps } from '../../../../@types/coverageGap';
 import { STATUS_LABELS, type PopupInfo } from '../../../../@types/project';
@@ -30,6 +28,7 @@ import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectL
 import { getPipelineProjectLayerConfig } from './layerConfigs/pipelineProjectLayerConfig';
 import { getCompletedCoverageLayerConfig } from './layerConfigs/completedCoverageLayerConfig';
 import { getPipelineCoverageLayerConfig } from './layerConfigs/pipelineCoverageLayerConfig';
+import { getPopDensityCoverageLayerConfig } from './layerConfigs/popDensityCoverageLayerConfig';
 import { getHighInjuryNetworkLayerConfig } from './layerConfigs/highInjuryNetworkLayerConfig';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -45,8 +44,28 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
   'case',
   ['boolean', ['feature-state', 'hover'], false],
   ['case', ['boolean', ['feature-state', 'active'], false], 1, 0.25],
-  0.75,
+  0.8,
 ];
+
+// Static, zero-argument layer configs: computed once at module load rather
+// than on every ProjectMap render.
+const {
+  legend: completedProjectsLegend,
+  lineColorSpecification: completedLineColor,
+} = getCompletedProjectLayerConfig();
+const {
+  legend: pipelineProjectsLegend,
+  lineColorSpecification: pipelineLineColor,
+  lineWidthSpecification: pipelineLineWidth,
+} = getPipelineProjectLayerConfig();
+const {
+  legend: highInjuryNetworkLegend,
+  lineColorSpecification: highInjuryNetworkLineColor,
+  lineWidthSpecification: highInjuryNetworkLineWidth,
+  lineOpacitySpecification: highInjuryNetworkLineOpacity,
+} = getHighInjuryNetworkLayerConfig();
+const completedCoverageLayerConfig = getCompletedCoverageLayerConfig();
+const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
 
 /**
  * A pre-styled map with independently toggle-able layers: a Completed
@@ -101,51 +120,23 @@ function ProjectMap({
   }>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
 
-  // map layer configurations
-  const {
-    legend: completedProjectsLegend,
-    lineColorSpecification: completedLineColor,
-  } = getCompletedProjectLayerConfig();
-  const {
-    legend: pipelineProjectsLegend,
-    lineColorSpecification: pipelineLineColor,
-    lineWidthSpecification: pipelineLineWidth,
-  } = getPipelineProjectLayerConfig();
-  const {
-    legend: completedCoverageLegend,
-    fillColorSpecification: completedFillColor,
-  } = getCompletedCoverageLayerConfig();
-  const {
-    legend: pipelineCoverageLegend,
-    fillColorSpecification: pipelineFillColor,
-  } = getPipelineCoverageLayerConfig();
-  const {
-    legend: highInjuryNetworkLegend,
-    lineColorSpecification: highInjuryNetworkLineColor,
-    lineWidthSpecification: highInjuryNetworkLineWidth,
-    lineOpacitySpecification: highInjuryNetworkLineOpacity,
-  } = getHighInjuryNetworkLayerConfig();
-
-  // determine which coverage layer to display based on the user's choice
-  const coverageLayerConfigByChoice: Record<
-    CoverageChoice,
-    {
-      legend: Legend;
-      fillColorSpecification: DataDrivenPropertyValueSpecification<string>;
-    }
-  > = {
-    completed: {
-      legend: completedCoverageLegend,
-      fillColorSpecification: completedFillColor,
-    },
-    pipeline: {
-      legend: pipelineCoverageLegend,
-      fillColorSpecification: pipelineFillColor,
-    },
-  };
-  const coverageLayerConfig = coverageChoice
-    ? coverageLayerConfigByChoice[coverageChoice]
-    : undefined;
+  // popDensity computes quantile breakpoints over every feature in
+  // coverageGapsData, so it's memoized on that prop rather than
+  // recomputed on every unrelated re-render (e.g. hover state). The other
+  // coverage configs are static and zero-argument, so they're computed
+  // once at module load instead.
+  const popDensityCoverageLayerConfig = useMemo(
+    () => getPopDensityCoverageLayerConfig(coverageGapsData),
+    [coverageGapsData],
+  );
+  const coverageLayerConfig =
+    coverageChoice === 'completed'
+      ? completedCoverageLayerConfig
+      : coverageChoice === 'pipeline'
+        ? pipelineCoverageLayerConfig
+        : coverageChoice === 'popDensity'
+          ? popDensityCoverageLayerConfig
+          : undefined;
   const coverageFillOpacity = 0.5;
 
   // boundary layer styles
@@ -376,8 +367,9 @@ function ProjectMap({
 
         {coverageLayerConfig && (
           <MapLegend
-            title="Project Status Within 1/4 mile"
+            title={coverageLayerConfig.legend.title}
             items={coverageLayerConfig.legend.items}
+            footerText={coverageLayerConfig.legend.footerText}
           />
         )}
       </div>

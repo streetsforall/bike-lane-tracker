@@ -11,7 +11,7 @@ export interface LegendItem {
   label: string;
 }
 
-export type CoverageChoice = 'completed' | 'pipeline';
+export type CoverageChoice = 'completed' | 'pipeline' | 'popDensity';
 
 export type CoverageSelection = CoverageChoice | null;
 

@@ -13,6 +13,7 @@ const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
 const COVERAGE_LAYERS: { key: CoverageChoice; label: string }[] = [
   { key: 'completed', label: 'Completed' },
   { key: 'pipeline', label: 'Pipeline' },
+  { key: 'popDensity', label: 'Density' },
 ];
 
 function ToggleRow<Key extends string>({
