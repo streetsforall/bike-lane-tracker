@@ -32,8 +32,6 @@ export function getPipelineCoverageLayerConfig(): {
   };
 
   // Matches the status-color convention used for upcoming projects
-  // (projectLayerConfig); status is null for pieces not within .25 mi
-  // of any protected lane, which falls through to the default gray.
   const fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
     [
       'case',

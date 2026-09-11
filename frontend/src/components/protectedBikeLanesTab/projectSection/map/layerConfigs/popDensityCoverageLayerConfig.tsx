@@ -51,9 +51,7 @@ function rgbToHex({ r, g, b }: { r: number; g: number; b: number }): string {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-// Computes quantile breakpoints splitting `values` into `numBuckets`
-// equal-count groups. Returns `numBuckets - 1` sorted breakpoints, usable
-// directly as MapLibre `step` expression thresholds.
+// Returns numBuckets - 1 sorted breakpoints, usable as MapLibre `step` thresholds.
 function getQuantileBreaks(values: number[], numBuckets: number): number[] {
   if (numBuckets < 1) {
     throw new Error('numBuckets must be at least 1');
@@ -78,8 +76,7 @@ function getQuantileBreaks(values: number[], numBuckets: number): number[] {
     breaks.push(interpolated);
   }
 
-  // MapLibre's `step` expression requires stop inputs in strictly
-  // ascending order, duplicate or near-duplicate values are nudged forward.
+  // `step` requires strictly ascending stops; nudge duplicates forward.
   for (let i = 1; i < breaks.length; i++) {
     if (breaks[i] <= breaks[i - 1]) {
       breaks[i] = breaks[i - 1] + Number.EPSILON * Math.max(1, breaks[i - 1]);
