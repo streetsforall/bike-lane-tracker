@@ -27,12 +27,14 @@ function ToggleRow<Key extends string>({
   onSelect: (key: Key) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs text-gray">{title}</span>
+    <div className="flex items-center gap-2 rounded-lg bg-white/80 px-2 py-1 shadow backdrop-blur-sm">
+      <span className="w-20 shrink-0 whitespace-nowrap text-center text-xs text-gray">
+        {title}
+      </span>
       <div
         role="group"
         aria-label={title}
-        className="flex overflow-hidden rounded-lg border border-gray-light bg-white text-sm shadow"
+        className="flex overflow-hidden rounded-lg border border-gray-light bg-white text-sm"
       >
         {options.map(({ key, label }) => (
           <button
@@ -40,7 +42,7 @@ function ToggleRow<Key extends string>({
             type="button"
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
-            className={`flex-1 cursor-pointer whitespace-nowrap px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
               isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
             }`}
           >
