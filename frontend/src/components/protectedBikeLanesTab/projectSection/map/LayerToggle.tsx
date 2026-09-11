@@ -1,107 +1,84 @@
-import type { CoverageChoice } from '../../../../@types/map';
+import type {
+  CoverageChoice,
+  CoverageSelection,
+  NetworkLayerKey,
+} from '../../../../@types/map';
+
+const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
+  { key: 'completed', label: 'Completed' },
+  { key: 'pipeline', label: 'Pipeline' },
+  { key: 'highInjuryNetwork', label: 'High Injury' },
+];
+
+const COVERAGE_LAYERS: { key: CoverageChoice; label: string }[] = [
+  { key: 'completed', label: 'Completed' },
+  { key: 'pipeline', label: 'Pipeline' },
+];
+
+function ToggleRow<Key extends string>({
+  title,
+  options,
+  isActive,
+  onSelect,
+}: {
+  title: string;
+  options: { key: Key; label: string }[];
+  isActive: (key: Key) => boolean;
+  onSelect: (key: Key) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-xs text-gray">{title}</span>
+      <div
+        role="group"
+        aria-label={title}
+        className="flex overflow-hidden rounded-lg border border-gray-light bg-white text-sm shadow"
+      >
+        {options.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={isActive(key)}
+            onClick={() => onSelect(key)}
+            className={`flex-1 cursor-pointer whitespace-nowrap px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+              isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function LayerToggle({
-  completedOn,
-  pipelineOn,
-  coverageOn,
+  networkLayers,
+  onToggleNetworkLayer,
   coverageChoice,
-  highInjuryNetworkOn,
-  onToggleCompleted,
-  onTogglePipeline,
-  onToggleCoverage,
   onCoverageChoiceChange,
-  onToggleHighInjuryNetwork,
 }: {
-  completedOn: boolean;
-  pipelineOn: boolean;
-  coverageOn: boolean;
-  coverageChoice: CoverageChoice;
-  highInjuryNetworkOn: boolean;
-  onToggleCompleted: () => void;
-  onTogglePipeline: () => void;
-  onToggleCoverage: () => void;
-  onCoverageChoiceChange: (choice: CoverageChoice) => void;
-  onToggleHighInjuryNetwork: () => void;
+  networkLayers: Record<NetworkLayerKey, boolean>;
+  onToggleNetworkLayer: (key: NetworkLayerKey) => void;
+  coverageChoice: CoverageSelection;
+  onCoverageChoiceChange: (choice: CoverageSelection) => void;
 }) {
   return (
     <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
-      <div className="flex overflow-hidden rounded-lg border border-gray-light bg-white text-sm shadow">
-        <button
-          type="button"
-          aria-pressed={completedOn}
-          onClick={onToggleCompleted}
-          className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-            completedOn ? 'bg-orange-light text-gray-dark' : 'text-gray'
-          }`}
-        >
-          Completed
-        </button>
-        <button
-          type="button"
-          aria-pressed={pipelineOn}
-          onClick={onTogglePipeline}
-          className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-            pipelineOn ? 'bg-orange-light text-gray-dark' : 'text-gray'
-          }`}
-        >
-          Pipeline
-        </button>
-        <button
-          type="button"
-          aria-pressed={coverageOn}
-          onClick={onToggleCoverage}
-          className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-            coverageOn ? 'bg-orange-light text-gray-dark' : 'text-gray'
-          }`}
-        >
-          Coverage
-        </button>
-        <button
-          type="button"
-          aria-pressed={highInjuryNetworkOn}
-          onClick={onToggleHighInjuryNetwork}
-          className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-            highInjuryNetworkOn ? 'bg-orange-light text-gray-dark' : 'text-gray'
-          }`}
-        >
-          High Injury Network
-        </button>
-      </div>
-
-      {coverageOn && (
-        <div
-          role="radiogroup"
-          aria-label="Coverage layer"
-          className="flex self-start overflow-hidden rounded-lg border border-gray-light bg-white text-sm shadow"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={coverageChoice === 'completed'}
-            onClick={() => onCoverageChoiceChange('completed')}
-            className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-              coverageChoice === 'completed'
-                ? 'bg-orange-light text-gray-dark'
-                : 'text-gray'
-            }`}
-          >
-            Completed
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={coverageChoice === 'pipeline'}
-            onClick={() => onCoverageChoiceChange('pipeline')}
-            className={`cursor-pointer px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-              coverageChoice === 'pipeline'
-                ? 'bg-orange-light text-gray-dark'
-                : 'text-gray'
-            }`}
-          >
-            Pipeline
-          </button>
-        </div>
-      )}
+      <ToggleRow
+        title="Network"
+        options={NETWORK_LAYERS}
+        isActive={(key) => networkLayers[key]}
+        onSelect={onToggleNetworkLayer}
+      />
+      <ToggleRow
+        title="Coverage"
+        options={COVERAGE_LAYERS}
+        isActive={(key) => coverageChoice === key}
+        onSelect={(key) =>
+          onCoverageChoiceChange(coverageChoice === key ? null : key)
+        }
+      />
     </div>
   );
 }

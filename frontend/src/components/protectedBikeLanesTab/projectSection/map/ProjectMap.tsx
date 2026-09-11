@@ -16,7 +16,12 @@ import {
   MAP_CONFIG,
   type City,
 } from '../../../../utils/constants';
-import type { CoverageChoice } from '../../../../@types/map';
+import type {
+  CoverageChoice,
+  CoverageSelection,
+  NetworkLayerKey,
+  Legend,
+} from '../../../../@types/map';
 import type { CoverageGaps } from '../../../../@types/coverageGap';
 import { STATUS_LABELS, type PopupInfo } from '../../../../@types/project';
 import MapLegend from '../../../shared/MapLegend';
@@ -49,51 +54,40 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
  * layer (itself switchable between a Completed and a Pipeline view).
  *
  * @param {City} selectedCity The currently selected city, used for the map viewport
- * @param {boolean} completedOn Whether the Completed project line layer is visible
- * @param {boolean} pipelineOn Whether the Pipeline project line layer is visible
- * @param {boolean} coverageOn Whether the Coverage fill layer is visible
- * @param {CoverageChoice} coverageChoice Which coverage view (Completed or Pipeline) is shown while Coverage is on
- * @param {boolean} highInjuryNetworkOn Whether the High Injury Network line layer is visible
- * @param {() => void} onToggleCompleted Called when the user toggles the Completed layer
- * @param {() => void} onTogglePipeline Called when the user toggles the Pipeline layer
- * @param {() => void} onToggleCoverage Called when the user toggles the Coverage layer
- * @param {(choice: CoverageChoice) => void} onCoverageChoiceChange Called when the user switches the Coverage sub-choice
- * @param {() => void} onToggleHighInjuryNetwork Called when the user toggles the High Injury Network layer
+ * @param {Record<NetworkLayerKey, boolean>} networkLayers Which of the Completed/Pipeline/High Injury Network line layers are visible
+ * @param {(key: NetworkLayerKey) => void} onToggleNetworkLayer Called when the user toggles a Network layer
+ * @param {CoverageSelection} coverageChoice Which coverage view (Completed or Pipeline) is shown, or null if the Coverage layer is off
+ * @param {(choice: CoverageSelection) => void} onCoverageChoiceChange Called when the user changes the Coverage sub-choice
  * @param {GeoJSON.FeatureCollection} completedProjectsGeoJson The completed-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
  * @param {CoverageGaps} coverageGapsData The coverage-gap GeoJSON feature collection to render on the coverage layer
  */
 function ProjectMap({
   selectedCity,
-  completedOn,
-  pipelineOn,
-  coverageOn,
+  networkLayers,
+  onToggleNetworkLayer,
   coverageChoice,
-  highInjuryNetworkOn,
-  onToggleCompleted,
-  onTogglePipeline,
-  onToggleCoverage,
   onCoverageChoiceChange,
-  onToggleHighInjuryNetwork,
   completedProjectsGeoJson,
   pipelineProjectsGeoJson,
   coverageGapsData,
 }: {
   selectedCity: City;
-  completedOn: boolean;
-  pipelineOn: boolean;
-  coverageOn: boolean;
-  coverageChoice: CoverageChoice;
-  highInjuryNetworkOn: boolean;
-  onToggleCompleted: () => void;
-  onTogglePipeline: () => void;
-  onToggleCoverage: () => void;
-  onCoverageChoiceChange: (choice: CoverageChoice) => void;
-  onToggleHighInjuryNetwork: () => void;
+  networkLayers: Record<NetworkLayerKey, boolean>;
+  onToggleNetworkLayer: (key: NetworkLayerKey) => void;
+  coverageChoice: CoverageSelection;
+  onCoverageChoiceChange: (choice: CoverageSelection) => void;
   completedProjectsGeoJson: GeoJSON.FeatureCollection;
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
   coverageGapsData: CoverageGaps;
 }) {
+  const {
+    completed: completedOn,
+    pipeline: pipelineOn,
+    highInjuryNetwork: highInjuryNetworkOn,
+  } = networkLayers;
+  const coverageOn = coverageChoice !== null;
+
   // configuration for the city map
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
@@ -133,12 +127,25 @@ function ProjectMap({
   } = getHighInjuryNetworkLayerConfig();
 
   // determine which coverage layer to display based on the user's choice
-  const coverageLegend =
-    coverageChoice === 'completed'
-      ? completedCoverageLegend
-      : pipelineCoverageLegend;
-  const coverageFillColor =
-    coverageChoice === 'completed' ? completedFillColor : pipelineFillColor;
+  const coverageLayerConfigByChoice: Record<
+    CoverageChoice,
+    {
+      legend: Legend;
+      fillColorSpecification: DataDrivenPropertyValueSpecification<string>;
+    }
+  > = {
+    completed: {
+      legend: completedCoverageLegend,
+      fillColorSpecification: completedFillColor,
+    },
+    pipeline: {
+      legend: pipelineCoverageLegend,
+      fillColorSpecification: pipelineFillColor,
+    },
+  };
+  const coverageLayerConfig = coverageChoice
+    ? coverageLayerConfigByChoice[coverageChoice]
+    : undefined;
   const coverageFillOpacity = 0.5;
 
   // boundary layer styles
@@ -186,7 +193,7 @@ function ProjectMap({
       visibility: coverageOn ? 'visible' : 'none',
     },
     paint: {
-      'fill-color': coverageFillColor,
+      'fill-color': coverageLayerConfig?.fillColorSpecification,
       'fill-opacity': coverageFillOpacity,
     },
   };
@@ -349,16 +356,10 @@ function ProjectMap({
   return (
     <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
       <LayerToggle
-        completedOn={completedOn}
-        pipelineOn={pipelineOn}
-        coverageOn={coverageOn}
+        networkLayers={networkLayers}
+        onToggleNetworkLayer={onToggleNetworkLayer}
         coverageChoice={coverageChoice}
-        highInjuryNetworkOn={highInjuryNetworkOn}
-        onToggleCompleted={onToggleCompleted}
-        onTogglePipeline={onTogglePipeline}
-        onToggleCoverage={onToggleCoverage}
         onCoverageChoiceChange={onCoverageChoiceChange}
-        onToggleHighInjuryNetwork={onToggleHighInjuryNetwork}
       />
 
       <div className="absolute left-4 bottom-4 z-10 flex flex-col gap-2">
@@ -373,10 +374,10 @@ function ProjectMap({
           />
         )}
 
-        {coverageOn && (
+        {coverageLayerConfig && (
           <MapLegend
             title="Project Status Within 1/4 mile"
-            items={coverageLegend.items}
+            items={coverageLayerConfig.legend.items}
           />
         )}
       </div>

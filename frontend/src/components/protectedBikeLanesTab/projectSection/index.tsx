@@ -4,7 +4,10 @@ import ProjectTable from './ProjectTable';
 import CoverageStats from './CoverageStats';
 import { type Projects } from '../../../@types/project';
 import { type CoverageGaps } from '../../../@types/coverageGap';
-import { type CoverageChoice } from '../../../@types/map';
+import {
+  type CoverageSelection,
+  type NetworkLayerKey,
+} from '../../../@types/map';
 import { type City } from '../../../utils/constants';
 import { mergeProjects } from '../../../utils/calculations';
 
@@ -35,12 +38,17 @@ function ProjectSection({
     features: pipelineProjects,
   };
 
-  const [completedOn, setCompletedOn] = useState(true);
-  const [pipelineOn, setPipelineOn] = useState(true);
-  const [coverageOn, setCoverageOn] = useState(false);
-  const [coverageChoice, setCoverageChoice] =
-    useState<CoverageChoice>('completed');
-  const [highInjuryNetworkOn, setHighInjuryNetworkOn] = useState(false);
+  const [networkLayers, setNetworkLayers] = useState<
+    Record<NetworkLayerKey, boolean>
+  >({
+    completed: true,
+    pipeline: true,
+    highInjuryNetwork: false,
+  });
+  const onToggleNetworkLayer = (key: NetworkLayerKey) =>
+    setNetworkLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const [coverageChoice, setCoverageChoice] = useState<CoverageSelection>(null);
 
   return (
     <section>
@@ -49,18 +57,10 @@ function ProjectSection({
       <div className="flex flex-col gap-12">
         <ProjectMap
           selectedCity={selectedCity}
-          completedOn={completedOn}
-          pipelineOn={pipelineOn}
-          coverageOn={coverageOn}
+          networkLayers={networkLayers}
+          onToggleNetworkLayer={onToggleNetworkLayer}
           coverageChoice={coverageChoice}
-          highInjuryNetworkOn={highInjuryNetworkOn}
-          onToggleCompleted={() => setCompletedOn((value) => !value)}
-          onTogglePipeline={() => setPipelineOn((value) => !value)}
-          onToggleCoverage={() => setCoverageOn((value) => !value)}
           onCoverageChoiceChange={setCoverageChoice}
-          onToggleHighInjuryNetwork={() =>
-            setHighInjuryNetworkOn((value) => !value)
-          }
           completedProjectsGeoJson={completedProjectsGeoJson}
           pipelineProjectsGeoJson={pipelineProjectsGeoJson}
           coverageGapsData={coverageGapsData}

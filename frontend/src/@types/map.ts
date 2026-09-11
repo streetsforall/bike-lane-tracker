@@ -12,3 +12,7 @@ export interface LegendItem {
 }
 
 export type CoverageChoice = 'completed' | 'pipeline';
+
+export type CoverageSelection = CoverageChoice | null;
+
+export type NetworkLayerKey = 'completed' | 'pipeline' | 'highInjuryNetwork';
