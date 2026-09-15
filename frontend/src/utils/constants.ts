@@ -101,7 +101,7 @@ const MAP_CONFIG: Record<City, MapConfig> = {
   },
   'Los Angeles': {
     INIT_LAT: 34.0275,
-    INIT_LON: -118.2437,
+    INIT_LON: -118.3437,
     INIT_ZOOM: 9.1,
     MIN_ZOOM: 8,
     MAX_BOUNDS: [

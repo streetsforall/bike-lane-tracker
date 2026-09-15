@@ -1,12 +1,14 @@
-type ManuallyInput = 'Y' | 'N' | 'Partial';
+type DataSource = {
+  label: string;
+  url?: string;
+  updatedAt: string;
+};
 
 type DataSourceEntry = {
   id: string;
   title: string;
-  sources: string[];
-  sourceUpdatedAt: string;
-  lastProcessedDate: string;
-  manuallyInput: ManuallyInput;
+  sources: DataSource[];
+  notes?: string;
 };
 
-export type { DataSourceEntry, ManuallyInput };
+export type { DataSource, DataSourceEntry };
