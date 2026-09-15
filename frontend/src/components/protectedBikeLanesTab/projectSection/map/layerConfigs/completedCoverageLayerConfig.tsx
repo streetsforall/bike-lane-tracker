@@ -12,7 +12,7 @@ export function getCompletedCoverageLayerConfig(): {
   // Compile legend
   const statuses = [
     { borderColorClass: 'border-green', label: 'Complete' },
-    { borderColorClass: 'border-gray', label: 'No Project' },
+    { borderColorClass: 'border-gray-light', label: 'No Project' },
   ];
 
   const legendItems = statuses.map((status) => ({
@@ -37,7 +37,7 @@ export function getCompletedCoverageLayerConfig(): {
         ['==', ['get', 'status'], 'complete'],
       ],
       COLORS.GREEN,
-      COLORS.GRAY,
+      COLORS.GRAY_LIGHT,
     ];
 
   return { legend, fillColorSpecification };

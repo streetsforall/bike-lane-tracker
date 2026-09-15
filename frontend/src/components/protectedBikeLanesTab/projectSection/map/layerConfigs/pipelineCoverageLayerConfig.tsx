@@ -15,7 +15,7 @@ export function getPipelineCoverageLayerConfig(): {
     { borderColorClass: 'border-blue', label: 'Construction' },
     { borderColorClass: 'border-purple-dark', label: 'Planning' },
     { borderColorClass: 'border-orange', label: 'Stalled' },
-    { borderColorClass: 'border-gray', label: 'No Project' },
+    { borderColorClass: 'border-gray-light', label: 'No Project' },
   ];
 
   const legendItems = statuses.map((status) => ({
@@ -43,7 +43,7 @@ export function getPipelineCoverageLayerConfig(): {
       COLORS.PURPLE_DARK,
       ['==', ['get', 'status'], 'stalled'],
       COLORS.ORANGE,
-      COLORS.GRAY, // not covered
+      COLORS.GRAY_LIGHT, // not covered
     ];
 
   return { legend, fillColorSpecification };

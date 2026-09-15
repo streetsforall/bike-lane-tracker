@@ -44,7 +44,7 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
   'case',
   ['boolean', ['feature-state', 'hover'], false],
   ['case', ['boolean', ['feature-state', 'active'], false], 1, 0.25],
-  0.8,
+  1,
 ];
 
 // Static, zero-argument layer configs: computed once at module load rather
@@ -137,7 +137,7 @@ function ProjectMap({
         : coverageChoice === 'popDensity'
           ? popDensityCoverageLayerConfig
           : undefined;
-  const coverageFillOpacity = 0.5;
+  const coverageFillOpacity = 0.35;
 
   // boundary layer styles
   const boundaryFillStyle: FillLayerSpecification = {
