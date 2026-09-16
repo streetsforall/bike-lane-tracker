@@ -22,7 +22,7 @@ export function getHighInjuryNetworkLayerConfig(): {
   // Map layer style
   const lineColorSpecification: ColorSpecification = COLORS.GRAY;
   const lineWidthSpecification = 2;
-  const lineOpacitySpecification = 1;
+  const lineOpacitySpecification = 0.8;
 
   return {
     legend,

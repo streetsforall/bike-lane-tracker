@@ -44,7 +44,7 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
   'case',
   ['boolean', ['feature-state', 'hover'], false],
   ['case', ['boolean', ['feature-state', 'active'], false], 1, 0.25],
-  1,
+  0.8,
 ];
 
 // Static, zero-argument layer configs: computed once at module load rather
@@ -159,6 +159,21 @@ function ProjectMap({
     },
   };
 
+  // coverage layer styles
+  const coverageFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    layout: {
+      visibility: coverageOn ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color':
+        coverageLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
+      'fill-opacity': coverageFillOpacity,
+    },
+  };
+
   // high injury network layer style
   const highInjuryNetworkLineStyle: LineLayerSpecification = {
     id: 'high-injury-network-line',
@@ -172,20 +187,6 @@ function ProjectMap({
       'line-color': highInjuryNetworkLineColor,
       'line-width': highInjuryNetworkLineWidth,
       'line-opacity': highInjuryNetworkLineOpacity,
-    },
-  };
-
-  // coverage layer styles
-  const coverageFillStyle: FillLayerSpecification = {
-    id: 'coverage-gaps-fill',
-    type: 'fill',
-    source: 'coverage-gaps',
-    layout: {
-      visibility: coverageOn ? 'visible' : 'none',
-    },
-    paint: {
-      'fill-color': coverageLayerConfig?.fillColorSpecification,
-      'fill-opacity': coverageFillOpacity,
     },
   };
 
