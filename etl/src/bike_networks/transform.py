@@ -6,7 +6,7 @@ from shapely.geometry import shape
 
 from src.config import CRS, City
 
-from .constants import COLUMNS_NETWORK, BikewayClass, Source, Status
+from .constants import COLUMNS_NETWORK, STREET_SUFFIX_MAP, BikewayClass, Source, Status
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -15,6 +15,20 @@ def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     gdf = gdf.reindex(columns=COLUMNS_NETWORK, fill_value=pd.NA)
 
     return gdf
+
+
+def normalize_street_suffix(street_name):
+    """Normalizes a street's trailing suffix (e.g. "BL" -> "BLVD") so the same
+    street reported with different abbreviations maps to one canonical name."""
+    if pd.isna(street_name):
+        return street_name
+
+    tokens = street_name.split(" ")
+    last_token = tokens[-1].rstrip(".")
+    if last_token in STREET_SUFFIX_MAP:
+        tokens[-1] = STREET_SUFFIX_MAP[last_token]
+
+    return " ".join(tokens)
 
 
 def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -31,7 +45,10 @@ def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         ),
         axis=1,
     )
-    gdf["street_name"] = gdf["street_name"].str.upper()
+
+    for street_column in ["street_name", "street_from", "street_to"]:
+        gdf[street_column] = gdf[street_column].str.upper()
+        gdf[street_column] = gdf[street_column].apply(normalize_street_suffix)
 
     return gdf
 
