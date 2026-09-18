@@ -3,8 +3,11 @@ import { Icon } from '@iconify/react';
 import bikerIcon from '../../assets/biker-icon.png';
 import networkIcon from '../../assets/network-icon.png';
 import Header from '../../components/header';
-import ProtectedBikeLanesTab from '../../components/protectedBikeLanesTab';
-import DataSourcesSection from '../../components/dataSourcesSection';
+import ProtectedProjects from '../../components/protectedProjects';
+import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity';
+import Methodology from '../../components/methodology';
+import CallToAction from '../../components/callToAction';
+import DataSources from '../../components/dataSources';
 import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from '../../@types/milesCompleted';
 import { CITY_MAP, DEFAULT_YEAR, type City } from '../../utils/constants';
@@ -64,7 +67,7 @@ function CityPage({ city }: { city: City }) {
   ];
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       <Header selectedCity={city} />
 
       <div className="container mx-auto px-8">
@@ -78,24 +81,50 @@ function CityPage({ city }: { city: City }) {
               <Icon icon="meteor-icons:chevron-right" />
             </a>
             <h1 className="font-bold text-3xl">
-              Protected Bike Network Tracker
+              Bike and Roll Network Tracker
             </h1>
           </header>
 
-          <p className="text-lg">
-            Protected bike lanes are an important way for cyclists to get around
-            while staying safe. The more there are, the easier it is for
-            everyone, including seniors and children. We built this tracker to
-            give you visibility into not only the number of lanes completed each
-            year, but also the coverage our network provides.{' '}
-            <a href="#">Learn more</a>
-          </p>
+          {city === 'San Francisco' ? (
+            <>
+              <p className="text-lg">
+                San Francisco adopted the{' '}
+                <a
+                  href="https://www.sfmta.com/projects/biking-and-rolling-plan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  Biking and Rolling Plan in March 2025
+                </a>
+                , which set a goal of connecting every San Franciscan to within
+                1/4 mile of a safe, comfortable “All Ages and Abilities” network
+                within 10 years, by 2035.
+              </p>
+              <p className="text-lg mt-4">
+                Streets For All is tracking the city’s progress toward that
+                goal–and toward closing critical gaps in the bike network–based
+                on how many miles of separated bike lanes and Slow Streets are
+                added to the network or improved upon each year.{' '}
+                <a href="#">Learn more (BLOG LINK?)</a>
+              </p>
+            </>
+          ) : (
+            <p className="text-lg">
+              Protected bike lanes are an important way for cyclists to get
+              around while staying safe. The more there are, the easier it is
+              for everyone, including seniors and children. We built this
+              tracker to give you visibility into not only the number of lanes
+              completed each year, but also the coverage our network provides.{' '}
+              <a href="#">Learn more (BLOG LINK?)</a>
+            </p>
+          )}
         </section>
 
         <div className="flex gap-2 shrink-0 justify-start border-b border-gray-light pb-6">
           {stats.map((item) => (
             <div
-              className="flex w-1/4 shrink-0 items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
+              className="flex w-[calc(25%-0.375rem)] shrink-0 items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
               key={item.id}
             >
               <img src={item.icon} className="h-20" />
@@ -107,7 +136,7 @@ function CityPage({ city }: { city: City }) {
                 <span className="flex min-h-8 items-center leading-tight font-bold text-3xl">
                   {item.stat}
                 </span>
-                <span className="line-clamp-2 min-h-12 leading-tight text-lg text-gray">
+                <span className="line-clamp-2 min-h-12 leading-tight text-base text-gray">
                   {item.subtitle}
                 </span>
               </div>
@@ -115,17 +144,29 @@ function CityPage({ city }: { city: City }) {
           ))}
         </div>
 
-        <div className="pt-12">
-          <ProtectedBikeLanesTab
-            key={`protected-bike-lanes-${CITY_MAP[city].id}`} // forces remount and data refresh on city change
+        <div
+          className="pt-12 flex flex-col gap-20"
+          key={`protected-bike-lanes-${CITY_MAP[city].id}`} // forces remount and data refresh on city change
+        >
+          <ProtectedProjects
             projects={bikewaySegmentData}
             coverageGapsData={coverageGapsData}
             selectedCity={city}
           />
+
+          <MilesCompletedSingleCity projects={bikewaySegmentData} />
         </div>
 
         <div className="pt-12">
-          <DataSourcesSection selectedCity={city} />
+          <CallToAction selectedCity={city} />
+        </div>
+
+        <div className="pt-12">
+          <Methodology selectedCity={city} />
+        </div>
+
+        <div className="pt-12">
+          <DataSources selectedCity={city} />
         </div>
       </div>
       <footer className="p-8"></footer>

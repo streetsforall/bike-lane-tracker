@@ -17,10 +17,10 @@ import {
   COLORS,
   FONT,
   LINE_HEIGHT,
-} from '../../../utils/constants';
-import { getRoundedScaleMaxMiles } from '../../../utils/styling';
+} from '../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../utils/styling';
 
-import type { LaneMilesByYear } from '../../../@types/project';
+import type { LaneMilesByYear } from '../../@types/project';
 
 ChartJS.register(
   CategoryScale,

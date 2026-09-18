@@ -1,8 +1,8 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { LaneMilesByYear, Projects } from '../../../@types/project';
-import { summarizeCompletedLaneMilesByYear } from '../../../utils/calculations';
-import { DEFAULT_YEAR } from '../../../utils/constants';
+import type { LaneMilesByYear, Projects } from '../../@types/project';
+import { summarizeCompletedLaneMilesByYear } from '../../utils/calculations';
+import { DEFAULT_YEAR } from '../../utils/constants';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
 function getPrevYearProratedMiles(milesByYear: LaneMilesByYear[]) {

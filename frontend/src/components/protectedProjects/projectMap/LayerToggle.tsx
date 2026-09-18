@@ -2,7 +2,7 @@ import type {
   CoverageChoice,
   CoverageSelection,
   NetworkLayerKey,
-} from '../../../../@types/map';
+} from '../../../@types/map';
 
 const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },

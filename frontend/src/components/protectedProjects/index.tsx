@@ -1,17 +1,14 @@
 import { useState } from 'react';
-import ProjectMap from './map/ProjectMap';
-import ProjectTable from './ProjectTable';
-import CoverageStats from './CoverageStats';
-import { type Projects } from '../../../@types/project';
-import { type CoverageGaps } from '../../../@types/coverageGap';
-import {
-  type CoverageSelection,
-  type NetworkLayerKey,
-} from '../../../@types/map';
-import { type City } from '../../../utils/constants';
-import { mergeProjects } from '../../../utils/calculations';
+import ProjectMap from './projectMap';
+import PipelineProjectsTable from './pipelineProjectsTable';
+import CoverageStats from './coverageStats';
+import { type Projects } from '../../@types/project';
+import { type CoverageGaps } from '../../@types/coverageGap';
+import { type CoverageSelection, type NetworkLayerKey } from '../../@types/map';
+import { type City } from '../../utils/constants';
+import { mergeProjects } from '../../utils/calculations';
 
-function ProjectSection({
+function ProtectedProjects({
   projects,
   coverageGapsData,
   selectedCity,
@@ -68,10 +65,10 @@ function ProjectSection({
 
         <CoverageStats coverageGapsData={coverageGapsData} />
 
-        <ProjectTable projectsMerged={pipelineProjects} />
+        <PipelineProjectsTable projectsMerged={pipelineProjects} />
       </div>
     </section>
   );
 }
 
-export default ProjectSection;
+export default ProtectedProjects;

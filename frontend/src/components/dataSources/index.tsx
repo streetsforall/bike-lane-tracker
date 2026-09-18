@@ -89,7 +89,7 @@ function getDataSources(city: City): DataSourceEntry[] {
         },
       ],
       notes:
-        'Each census block is split into pieces based on proximity (within a quarter mile) to protected bike lanes, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane.',
+        'Each census block is split into pieces based on proximity (within a quarter mile) to protected bikeways, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane.',
     },
     {
       id: 'multi-city-protected-bikeways-totals',
@@ -105,13 +105,13 @@ function getDataSources(city: City): DataSourceEntry[] {
   ];
 }
 
-function DataSourcesSection({ selectedCity }: { selectedCity: City }) {
+function DataSources({ selectedCity }: { selectedCity: City }) {
   const dataSources = getDataSources(selectedCity);
 
   return (
     <section className="border-t border-gray-light pt-8">
       <h2 className="font-bold text-2xl">Data Sources</h2>
-      <p className="text-gray">
+      <p className="text-gray mb-4">
         Last processed: {formatDate(DATA_LAST_PROCESSED_DATE)}
       </p>
 
@@ -167,4 +167,4 @@ function DataSourcesSection({ selectedCity }: { selectedCity: City }) {
   );
 }
 
-export default DataSourcesSection;
+export default DataSources;
