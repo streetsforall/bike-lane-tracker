@@ -217,7 +217,7 @@ function ProjectMap({
     },
     paint: {
       'line-opacity': 0,
-      'line-width': 12,
+      'line-width': 10,
     },
   };
 
@@ -248,7 +248,7 @@ function ProjectMap({
     },
     paint: {
       'line-opacity': 0,
-      'line-width': 12,
+      'line-width': 10,
     },
   };
 
