@@ -101,17 +101,18 @@ def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def filter_protected(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Filters for protected bike lanes (class I, IV, and safe street)."""
-    gdf_protected = gdf_combined[
-        gdf_combined["bikeway_class"].isin(
-            [
-                BikewayClass.CLASS_I.value,
-                BikewayClass.CLASS_IV.value,
-                BikewayClass.SLOW_STREET.value,
-            ]
-        )
-    ]
-    return gdf_protected
+    """Filters for protected bike lanes (class I, IV, and safe street), plus gap
+    projects, which are allowed through regardless of bikeway_class since their
+    Baserow rows may not have one filled in."""
+    is_protected_class = gdf_combined["bikeway_class"].isin(
+        [
+            BikewayClass.CLASS_I.value,
+            BikewayClass.CLASS_IV.value,
+            BikewayClass.SLOW_STREET.value,
+        ]
+    )
+    is_gap = gdf_combined["status"] == Status.GAP.value
+    return gdf_combined[is_protected_class | is_gap]
 
 
 def clean_geometry_input(geom_raw):
@@ -361,6 +362,7 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                     "street_to": rec.get("street_to"),
                     "project_name": rec.get("project_name"),
                     "project_url": rec.get("project_url"),
+                    "project_notes": rec.get("project_notes"),
                     "bikeway_class": (rec.get("bikeway_class") or {}).get("value"),
                     "completion_year": pd.NA,
                     "completion_month": pd.NA,
