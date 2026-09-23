@@ -23,13 +23,14 @@ import MapLegend from '../../shared/MapLegend';
 import LayerToggle from './LayerToggle';
 import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectLayerConfig';
 import { getPipelineProjectLayerConfig } from './layerConfigs/pipelineProjectLayerConfig';
+import { getGapProjectLayerConfig } from './layerConfigs/gapProjectLayerConfig';
 import { getCompletedCoverageLayerConfig } from './layerConfigs/completedCoverageLayerConfig';
 import { getPipelineCoverageLayerConfig } from './layerConfigs/pipelineCoverageLayerConfig';
 import { getPopDensityCoverageLayerConfig } from './layerConfigs/popDensityCoverageLayerConfig';
 import { getHighInjuryNetworkLayerConfig } from './layerConfigs/highInjuryNetworkLayerConfig';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-type LineSourceId = 'completed-projects' | 'pipeline-projects';
+type LineSourceId = 'completed-projects' | 'pipeline-projects' | 'gap-projects';
 
 // Config
 const mapStyle = import.meta.env.VITE_MAP_STYLE;
@@ -56,6 +57,11 @@ const {
   lineWidthSpecification: pipelineLineWidth,
 } = getPipelineProjectLayerConfig();
 const {
+  legend: gapProjectsLegend,
+  lineColorSpecification: gapLineColor,
+  lineWidthSpecification: gapLineWidth,
+} = getGapProjectLayerConfig();
+const {
   legend: highInjuryNetworkLegend,
   lineColorSpecification: highInjuryNetworkLineColor,
   lineWidthSpecification: highInjuryNetworkLineWidth,
@@ -66,40 +72,48 @@ const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
 
 /**
  * A pre-styled map with independently toggle-able layers: a Completed
- * project line layer, a Pipeline project line layer, and a Coverage fill
- * layer (itself switchable between a Completed and a Pipeline view).
+ * project line layer, a Pipeline project line layer, a Critical Gap line
+ * layer, and a Coverage fill layer (itself switchable between a Completed
+ * and a Pipeline view).
  *
  * @param {City} selectedCity The currently selected city, used for the map viewport
- * @param {Record<NetworkLayerKey, boolean>} networkLayers Which of the Completed/Pipeline/High Injury Network line layers are visible
+ * @param {Record<NetworkLayerKey, boolean>} networkLayers Which of the Completed/Pipeline/Critical Gap/High Injury Network line layers are visible
  * @param {(key: NetworkLayerKey) => void} onToggleNetworkLayer Called when the user toggles a Network layer
+ * @param {boolean} hasGapData Whether the selected city has any Critical Gap projects, gating the Gap toggle/legend
  * @param {CoverageSelection} coverageChoice Which coverage view (Completed or Pipeline) is shown, or null if the Coverage layer is off
  * @param {(choice: CoverageSelection) => void} onCoverageChoiceChange Called when the user changes the Coverage sub-choice
  * @param {GeoJSON.FeatureCollection} completedProjectsGeoJson The completed-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
+ * @param {GeoJSON.FeatureCollection} gapProjectsGeoJson The Critical Gap project GeoJSON feature collection
  * @param {CoverageGaps} coverageGapsData The coverage-gap GeoJSON feature collection to render on the coverage layer
  */
 function ProjectMap({
   selectedCity,
   networkLayers,
   onToggleNetworkLayer,
+  hasGapData,
   coverageChoice,
   onCoverageChoiceChange,
   completedProjectsGeoJson,
   pipelineProjectsGeoJson,
+  gapProjectsGeoJson,
   coverageGapsData,
 }: {
   selectedCity: City;
   networkLayers: Record<NetworkLayerKey, boolean>;
   onToggleNetworkLayer: (key: NetworkLayerKey) => void;
+  hasGapData: boolean;
   coverageChoice: CoverageSelection;
   onCoverageChoiceChange: (choice: CoverageSelection) => void;
   completedProjectsGeoJson: GeoJSON.FeatureCollection;
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
+  gapProjectsGeoJson: GeoJSON.FeatureCollection;
   coverageGapsData: CoverageGaps;
 }) {
   const {
     completed: completedOn,
     pipeline: pipelineOn,
+    gap: gapOn,
     highInjuryNetwork: highInjuryNetworkOn,
   } = networkLayers;
   const coverageOn = coverageChoice !== null;
@@ -249,6 +263,37 @@ function ProjectMap({
     },
   };
 
+  // gap projects line layer style
+  const gapLineStyle: LineLayerSpecification = {
+    id: 'gap-projects-line',
+    type: 'line',
+    source: 'gap-projects',
+    layout: {
+      'line-cap': 'round',
+      visibility: gapOn ? 'visible' : 'none',
+    },
+    paint: {
+      'line-color': gapLineColor,
+      'line-opacity': lineOpacitySpecification,
+      'line-width': gapLineWidth,
+    },
+  };
+
+  // invisible gap projects line layer for better hover detection
+  const gapLineInvisibleStyle: LineLayerSpecification = {
+    id: 'gap-projects-line-invisible',
+    type: 'line',
+    source: 'gap-projects',
+    layout: {
+      'line-cap': 'round',
+      visibility: gapOn ? 'visible' : 'none',
+    },
+    paint: {
+      'line-opacity': 0,
+      'line-width': 12,
+    },
+  };
+
   // hover event handler for map features
   const onHover = (event: MapLayerMouseEvent) => {
     if (event.features?.length) {
@@ -256,7 +301,7 @@ function ProjectMap({
       const feature = event.features[0];
       const source = feature.source as LineSourceId;
 
-      // Fade all features in both sources
+      // Fade all features in all sources
       // index is used by generateId below
       completedProjectsGeoJson.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
@@ -267,6 +312,12 @@ function ProjectMap({
       pipelineProjectsGeoJson.features.forEach((_feature, index) => {
         mapRef.current?.setFeatureState(
           { source: 'pipeline-projects', id: index },
+          { hover: true },
+        );
+      });
+      gapProjectsGeoJson.features.forEach((_feature, index) => {
+        mapRef.current?.setFeatureState(
+          { source: 'gap-projects', id: index },
           { hover: true },
         );
       });
@@ -284,6 +335,8 @@ function ProjectMap({
         hoveredFeature?.source !== source ||
         hoveredFeature?.id !== feature.id
       ) {
+        const isGap = source === 'gap-projects';
+
         const completedYear = feature.properties?.completionYear;
         const completedMonth = feature.properties?.completionMonth;
         let completedLabel = '';
@@ -298,13 +351,17 @@ function ProjectMap({
         setPopupInfo({
           longitude: event.lngLat.lng,
           latitude: event.lngLat.lat,
-          name: feature.properties?.streetName,
+          name: isGap
+            ? feature.properties?.projectName
+            : feature.properties?.streetName,
           projectName: feature.properties?.projectName,
           projectUrl: feature.properties?.projectUrl,
+          projectNotes: feature.properties?.projectNotes,
           status: feature.properties?.status,
           miles: feature.properties?.laneMiles,
           completedLabel,
           showStatus: source !== 'completed-projects',
+          isGap,
         });
       }
 
@@ -328,6 +385,12 @@ function ProjectMap({
           { active: false, hover: false },
         );
       });
+      gapProjectsGeoJson.features.forEach((_feature, index) => {
+        mapRef.current?.setFeatureState(
+          { source: 'gap-projects', id: index },
+          { active: false, hover: false },
+        );
+      });
 
       // Clear active feature
       setHoveredFeature(undefined);
@@ -347,6 +410,7 @@ function ProjectMap({
       <LayerToggle
         networkLayers={networkLayers}
         onToggleNetworkLayer={onToggleNetworkLayer}
+        hasGapData={hasGapData}
         coverageChoice={coverageChoice}
         onCoverageChoiceChange={onCoverageChoiceChange}
       />
@@ -354,6 +418,13 @@ function ProjectMap({
       <div className="absolute left-4 bottom-4 z-10 flex flex-col gap-2">
         {projectStatusItems.length > 0 && (
           <MapLegend title="Project Status" items={projectStatusItems} />
+        )}
+
+        {gapOn && (
+          <MapLegend
+            title={gapProjectsLegend.title}
+            items={gapProjectsLegend.items}
+          />
         )}
 
         {highInjuryNetworkOn && (
@@ -387,6 +458,7 @@ function ProjectMap({
         interactiveLayerIds={[
           'completed-projects-line-invisible',
           'pipeline-projects-line-invisible',
+          'gap-projects-line-invisible',
         ]}
         style={{ height: '100%', width: '100%' }}
       >
@@ -438,6 +510,17 @@ function ProjectMap({
           <Layer {...pipelineLineInvisibleStyle} />
         </Source>
 
+        <Source
+          id="gap-projects"
+          type="geojson"
+          data={gapProjectsGeoJson}
+          buffer={200}
+          generateId={true}
+        >
+          <Layer {...gapLineStyle} />
+          <Layer {...gapLineInvisibleStyle} />
+        </Source>
+
         {popupInfo && (
           <Popup
             longitude={popupInfo.longitude}
@@ -451,57 +534,63 @@ function ProjectMap({
                 {popupInfo.name}
               </span>
 
-              <table className="w-auto border-separate border-spacing-y-2 text-sm">
-                <tbody>
-                  <tr>
-                    <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                      Lane Miles
-                    </th>
-                    <td className="text-wrap text-left align-top text-gray-dark">
-                      {popupInfo.miles?.toFixed(2)} mi
-                    </td>
-                  </tr>
-                  {popupInfo.showStatus && (
+              {popupInfo.isGap ? (
+                <p className="text-wrap text-left text-sm text-gray-dark">
+                  {popupInfo.projectNotes}
+                </p>
+              ) : (
+                <table className="w-auto border-separate border-spacing-y-2 text-sm">
+                  <tbody>
                     <tr>
                       <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                        Status
+                        Lane Miles
                       </th>
                       <td className="text-wrap text-left align-top text-gray-dark">
-                        {STATUS_LABELS[popupInfo.status]}
+                        {popupInfo.miles?.toFixed(2)} mi
                       </td>
                     </tr>
-                  )}
-                  {popupInfo.projectName && popupInfo.projectUrl && (
-                    <tr>
-                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                        Project
-                      </th>
-                      <td className="text-wrap text-left align-top text-blue">
-                        <a
-                          href={popupInfo.projectUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-blue"
-                        >
-                          {popupInfo.projectName}
-                        </a>
-                      </td>
-                    </tr>
-                  )}
-                  {/* if status is complete */}
-                  {STATUS_LABELS[popupInfo.status] ===
-                    STATUS_LABELS.complete && (
-                    <tr>
-                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                        Completed
-                      </th>
-                      <td className="text-wrap text-left align-top text-gray-dark">
-                        {popupInfo.completedLabel}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                    {popupInfo.showStatus && (
+                      <tr>
+                        <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                          Status
+                        </th>
+                        <td className="text-wrap text-left align-top text-gray-dark">
+                          {STATUS_LABELS[popupInfo.status]}
+                        </td>
+                      </tr>
+                    )}
+                    {popupInfo.projectName && popupInfo.projectUrl && (
+                      <tr>
+                        <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                          Project
+                        </th>
+                        <td className="text-wrap text-left align-top text-blue">
+                          <a
+                            href={popupInfo.projectUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-blue"
+                          >
+                            {popupInfo.projectName}
+                          </a>
+                        </td>
+                      </tr>
+                    )}
+                    {/* if status is complete */}
+                    {STATUS_LABELS[popupInfo.status] ===
+                      STATUS_LABELS.complete && (
+                      <tr>
+                        <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                          Completed
+                        </th>
+                        <td className="text-wrap text-left align-top text-gray-dark">
+                          {popupInfo.completedLabel}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              )}
             </div>
           </Popup>
         )}

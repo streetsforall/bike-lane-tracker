@@ -15,4 +15,8 @@ export type CoverageChoice = 'completed' | 'pipeline' | 'popDensity';
 
 export type CoverageSelection = CoverageChoice | null;
 
-export type NetworkLayerKey = 'completed' | 'pipeline' | 'highInjuryNetwork';
+export type NetworkLayerKey =
+  | 'completed'
+  | 'pipeline'
+  | 'gap'
+  | 'highInjuryNetwork';

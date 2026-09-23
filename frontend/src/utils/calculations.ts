@@ -88,7 +88,9 @@ export function summarizeCompletedLaneMilesByYear(
 
 export function summarizePipelineLaneMiles(projects: Projects): number {
   return projects.features.reduce((total, { properties }) => {
-    return !properties.status || properties.status === 'complete'
+    return !properties.status ||
+      properties.status === 'complete' ||
+      properties.status === 'gap'
       ? total
       : total + properties.laneMiles;
   }, 0);
