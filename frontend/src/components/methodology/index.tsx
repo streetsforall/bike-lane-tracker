@@ -41,7 +41,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
       id: 'calculating-coverage',
       title: 'Calculating Coverage',
       description:
-        'Each census block is split into pieces based on proximity (within a quarter mile) to protected bikeways, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane.',
+        'Each census tract is split into pieces based on proximity (within a quarter mile) to protected bikeways, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane. Covered population is calculated as the prorated share of the tract that is "covered". Tract population counts are taken from the 2020 census.',
     },
   ];
 

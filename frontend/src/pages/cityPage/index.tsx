@@ -11,10 +11,7 @@ import DataSources from '../../components/dataSources';
 import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from '../../@types/milesCompleted';
 import { CITY_MAP, DEFAULT_YEAR, type City } from '../../utils/constants';
-import {
-  summarizePopulationCoverage,
-  summarizePipelineLaneMiles,
-} from '../../utils/calculations';
+import { summarizePopulationCoverage } from '../../utils/calculations';
 
 function CityPage({ city }: { city: City }) {
   const bikewaySegmentData = CITY_MAP[city].bikewayData;
@@ -25,8 +22,6 @@ function CityPage({ city }: { city: City }) {
   const displayYearData = milesCompletedTotalsData.find(
     (data) => data.city === city && data.completionYear === DEFAULT_YEAR,
   );
-
-  const pipelineLaneMiles = summarizePipelineLaneMiles(bikewaySegmentData);
 
   const { coveredPercent, pipelinePercent } =
     summarizePopulationCoverage(coverageGapsData);
@@ -49,13 +44,6 @@ function CityPage({ city }: { city: City }) {
       stat: `${coveredPercent.toFixed(0)}%`,
       subtitle: 'of population within .25 mi of a protected lane',
       icon: networkIcon,
-    },
-    {
-      id: 'miles-in-pipeline',
-      title: 'Miles in Pipeline',
-      stat: `${pipelineLaneMiles.toFixed(1)} miles`,
-      subtitle: 'in construction, planning, or stalled',
-      icon: bikerIcon,
     },
     {
       id: 'coverage-in-pipeline',
@@ -124,7 +112,7 @@ function CityPage({ city }: { city: City }) {
         <div className="flex gap-2 shrink-0 justify-start border-b border-gray-light pb-6">
           {stats.map((item) => (
             <div
-              className="flex w-[calc(25%-0.375rem)] shrink-0 items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
+              className="flex w-[calc((100%-1rem)/3)] shrink-0 items-center gap-4 px-4 py-2 rounded-lg border border-gray-light"
               key={item.id}
             >
               <img src={item.icon} className="h-20" />
@@ -145,7 +133,7 @@ function CityPage({ city }: { city: City }) {
         </div>
 
         <div
-          className="pt-12 flex flex-col gap-20"
+          className="pt-12 flex flex-col gap-12"
           key={`protected-bike-lanes-${CITY_MAP[city].id}`} // forces remount and data refresh on city change
         >
           <ProtectedProjects
@@ -157,9 +145,11 @@ function CityPage({ city }: { city: City }) {
           <MilesCompletedSingleCity projects={bikewaySegmentData} />
         </div>
 
-        <div className="pt-12">
-          <CallToAction selectedCity={city} />
-        </div>
+        {city === 'San Francisco' && (
+          <div className="pt-12">
+            <CallToAction />
+          </div>
+        )}
 
         <div className="pt-12">
           <Methodology selectedCity={city} />
@@ -169,7 +159,6 @@ function CityPage({ city }: { city: City }) {
           <DataSources selectedCity={city} />
         </div>
       </div>
-      <footer className="p-8"></footer>
     </div>
   );
 }

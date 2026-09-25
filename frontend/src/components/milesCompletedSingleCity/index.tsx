@@ -31,6 +31,10 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
     <section>
       <div className="mb-6">
         <span className="text-2xl font-bold">Miles Completed Per Year</span>
+        <p className="mb-4 text-gray-dark">
+          Subtitle Subtitle Subtitle Subtitle Subtitle Subtitle Subtitle
+          Subtitle Subtitle
+        </p>
       </div>
 
       <div className="h-full">

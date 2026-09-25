@@ -25,10 +25,9 @@ function Home() {
 
       <p className="relative max-w-2xl text-lg text-white">
         Protected bike lanes are an important way for cyclists to get around
-        while staying safe. The more there are, the easier it is for everyone,
-        including seniors and children. We built this tracker to give you
-        visibility into not only the number of lanes completed each year, but
-        also the coverage our network provides.
+        while staying safe. We built this tracker to give you visibility into
+        the number of lanes completed each year as well as the coverage our
+        network provides.
       </p>
 
       <div className="relative flex flex-wrap justify-center gap-6">

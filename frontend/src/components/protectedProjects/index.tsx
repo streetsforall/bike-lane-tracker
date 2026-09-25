@@ -18,14 +18,14 @@ function ProtectedProjects({
   coverageGapsData: CoverageGaps;
   selectedCity: City;
 }) {
-  // Gap projects are kept out of mergeProjects: it groups by street name, and
-  // gap rows without one all normalize to "UNLABELED", which would collapse
-  // distinct gap projects into a single merged feature.
   const gapProjects = projects.features.filter(
     (project) => project.properties.status === 'gap',
   );
   const hasGapData = gapProjects.length > 0;
 
+  // Gap projects are kept out of mergeProjects. Merging is done by street name, and
+  // gap rows without one all normalize to default "UNLABELED", which would group
+  // distinct gap projects into a single merged feature.
   const projectsMerged = mergeProjects(
     projects.features.filter((project) => project.properties.status !== 'gap'),
   );

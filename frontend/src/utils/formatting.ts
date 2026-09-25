@@ -20,4 +20,9 @@ function formatDate(rawDate: string | Date) {
   return dateFormat.format(date);
 }
 
-export { formatDate };
+// Returns 'is' for a count of 1, otherwise 'are'
+function pluralizeIsOrAreResolver(count: number) {
+  return count === 1 ? 'is' : 'are';
+}
+
+export { formatDate, pluralizeIsOrAreResolver };

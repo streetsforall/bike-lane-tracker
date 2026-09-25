@@ -12,12 +12,7 @@ function Header({ selectedCity }: { selectedCity: City }) {
           "url('https://images.squarespace-cdn.com/content/634e1243add7446ca0901f58/d3e07815-f436-4253-b7d4-00758ae2fd5e/SFA_Landing.jpg?content-type=image/jpeg')",
       }}
     >
-      <a
-        href={CITY_MAP[selectedCity].clickThroughUrl}
-        className="no-underline!"
-      >
-        <img src={sfaLogo} alt="Streets For All logo" className="h-14 w-14" />
-      </a>
+      <img src={sfaLogo} alt="Streets For All logo" className="h-14 w-14" />
       <div className="flex gap-2">
         {Object.keys(CITY_MAP).map((city) => (
           <Link

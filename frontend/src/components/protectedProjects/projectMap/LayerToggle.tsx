@@ -44,7 +44,7 @@ function ToggleRow<Key extends string>({
             type="button"
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
-            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
               isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
             }`}
           >
@@ -74,7 +74,7 @@ function LayerToggle({
     : NETWORK_LAYERS.filter((layer) => layer.key !== 'gap');
 
   return (
-    <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
+    <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-2">
       <ToggleRow
         title="Network"
         options={networkLayerOptions}
