@@ -28,7 +28,7 @@ export function getPipelineCoverageLayerConfig(): {
   const legend: Legend = {
     title: 'Nearest Protected Lane Status',
     items: legendItems,
-    footerText: 'Within a .25 mi radius',
+    footerText: 'Within a 1/4 mi radius',
   };
 
   // Matches the status-color convention used for upcoming projects

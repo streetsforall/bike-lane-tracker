@@ -75,6 +75,7 @@ const COLORS = {
   GRAY_DARK: getPropertyFromCss('--color-gray-dark'),
   ORANGE: getPropertyFromCss('--color-orange'),
   RED: getPropertyFromCss('--color-red'),
+  WHITE: getPropertyFromCss('--color-white'),
 };
 
 const BREAKPOINTS = {
