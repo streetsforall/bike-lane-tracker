@@ -33,10 +33,13 @@ function getShades(baseHex: string, steps: number): string[] {
   return shades;
 }
 
+// Linearly interpolates between `from` and `to` by `fraction` (0-1), rounded to the nearest int.
+// The higher the fraction, the closer the result is to `to`.
 function lerp(from: number, to: number, fraction: number): number {
   return Math.round(from + (to - from) * fraction);
 }
 
+// Parses a `#rrggbb` hex string into its RGB components.
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const normalized = hex.trim().replace(/^#/, '');
   return {
@@ -46,12 +49,14 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
   };
 }
 
+// Formats RGB components as a `#rrggbb` hex string.
 function rgbToHex({ r, g, b }: { r: number; g: number; b: number }): string {
   const toHex = (n: number) => n.toString(16).padStart(2, '0');
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-// Returns numBuckets - 1 sorted breakpoints, usable as MapLibre `step` thresholds.
+// Splits `values` into `numBuckets` groups via linear-interpolation
+// percentiles. Returns numBuckets - 1 sorted breakpoints, usable as MapLibre `step` thresholds.
 function getQuantileBreaks(values: number[], numBuckets: number): number[] {
   if (numBuckets < 1) {
     throw new Error('numBuckets must be at least 1');

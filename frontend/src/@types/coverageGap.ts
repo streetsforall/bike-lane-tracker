@@ -1,21 +1,21 @@
 import type { Status } from './project';
 
-export interface CoverageGaps extends GeoJSON.FeatureCollection {
+interface CoverageGaps extends GeoJSON.FeatureCollection {
   features: CoverageGap[];
 }
 
-export interface CoverageGap extends GeoJSON.Feature {
+interface CoverageGap extends GeoJSON.Feature {
   properties: CoverageGapProperties;
 }
 
-export interface CoverageGapProperties {
+interface CoverageGapProperties {
   covered: boolean;
   population: number;
   popDensity: number;
   status: Status | null;
 }
 
-export interface PopulationCoverageSummary {
+interface PopulationCoverageSummary {
   coveredPopulation: number;
   coveredPercent: number;
   uncoveredPopulation: number;
@@ -26,3 +26,10 @@ export interface PopulationCoverageSummary {
   stalledPopulation: number;
   totalPopulation: number;
 }
+
+export type {
+  CoverageGaps,
+  CoverageGap,
+  CoverageGapProperties,
+  PopulationCoverageSummary,
+};

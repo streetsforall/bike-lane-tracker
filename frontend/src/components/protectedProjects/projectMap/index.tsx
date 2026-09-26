@@ -228,7 +228,7 @@ function ProjectMap({
     },
     paint: {
       'line-opacity': 0,
-      'line-width': 12,
+      'line-width': 10,
     },
   };
 
@@ -259,7 +259,7 @@ function ProjectMap({
     },
     paint: {
       'line-opacity': 0,
-      'line-width': 12,
+      'line-width': 10,
     },
   };
 
@@ -525,7 +525,7 @@ function ProjectMap({
           <Popup
             longitude={popupInfo.longitude}
             latitude={popupInfo.latitude}
-            offset={-8}
+            offset={4}
             focusAfterOpen={false}
             onClose={() => setPopupInfo(undefined)}
           >

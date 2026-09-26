@@ -6,13 +6,25 @@ import type {
 } from '../@types/coverageGap';
 import type { LaneMilesByYear, Project, Projects } from '../@types/project';
 
-// A block piece only counts as covered once its nearby protected lane is
-// actually complete — `covered` alone also matches construction/planning/stalled.
-export function isFullyCovered(properties: CoverageGapProperties): boolean {
+/**
+ * A block piece only counts as covered once its nearby protected lane is
+ * actually complete — `covered` alone also matches construction/planning/stalled.
+ *
+ * @param properties {CoverageGapProperties} The coverage gap properties to check
+ * @returns {boolean} Whether the block piece is covered by a completed protected lane
+ */
+function isFullyCovered(properties: CoverageGapProperties): boolean {
   return properties.covered && properties.status === 'complete';
 }
 
-export function summarizePopulationCoverage(
+/**
+ * Aggregates population totals across coverage gap features by coverage and
+ * pipeline status.
+ *
+ * @param coverageGaps {CoverageGaps} The coverage gap features to summarize
+ * @returns {PopulationCoverageSummary} Population totals and percentages by coverage and pipeline status
+ */
+function summarizePopulationCoverage(
   coverageGaps: CoverageGaps,
 ): PopulationCoverageSummary {
   let coveredPopulation = 0;
@@ -63,7 +75,13 @@ export function summarizePopulationCoverage(
   };
 }
 
-export function summarizeCompletedLaneMilesByYear(
+/**
+ * Sums lane miles of completed projects by completion year.
+ *
+ * @param projects {Projects} The projects to summarize
+ * @returns {LaneMilesByYear[]} Completed lane miles per year, sorted ascending by year
+ */
+function summarizeCompletedLaneMilesByYear(
   projects: Projects,
 ): LaneMilesByYear[] {
   const laneMilesByYear = new Map<number, number>();
@@ -87,7 +105,7 @@ export function summarizeCompletedLaneMilesByYear(
 }
 
 /**
- * Turf combine only supports valid line geometries, so we guard before combining.
+ * Turf combine only supports valid line geometries, so guard before combining.
  */
 function isLineGeometry(
   geometry: GeoJSON.Geometry,
@@ -138,7 +156,7 @@ function combineLineGeometries(
  * @param projects {Project[]} An array of project objects to be merged by street name, completion year, and status
  * @returns {Project[]} An array of merged projects by street name, completion year, and status
  */
-export function mergeProjects(projects: Project[]): Project[] {
+function mergeProjects(projects: Project[]): Project[] {
   const projectsByStreet = new Map<string, Project>();
 
   projects.forEach((project) => {
@@ -168,3 +186,10 @@ export function mergeProjects(projects: Project[]): Project[] {
 
   return Array.from(projectsByStreet.values());
 }
+
+export {
+  isFullyCovered,
+  summarizePopulationCoverage,
+  summarizeCompletedLaneMilesByYear,
+  mergeProjects,
+};
