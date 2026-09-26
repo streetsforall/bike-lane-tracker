@@ -1,5 +1,5 @@
-import type { CoverageGaps } from '../../../@types/coverageGap';
-import { summarizePopulationCoverage } from '../../../utils/calculations';
+import type { CoverageGaps } from '../../@types/coverageGap';
+import { summarizePopulationCoverage } from '../../utils/calculations';
 
 function CoverageStats({
   coverageGapsData,

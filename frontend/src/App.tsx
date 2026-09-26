@@ -4,7 +4,7 @@ import '@fontsource-variable/inter';
 import './App.css';
 import Home from './pages/home';
 import CityPage from './pages/cityPage';
-import Footer from './components/footer';
+import Footer from './components/Footer';
 
 function App() {
   return (

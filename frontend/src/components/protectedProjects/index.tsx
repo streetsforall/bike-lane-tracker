@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import ProjectMap from './projectMap';
-import PipelineProjectsTable from './pipelineProjectsTable';
-import CriticalNetworkGaps from './criticalNetworkGaps';
-import CoverageStats from './coverageStats';
+import PipelineProjectsTable from './PipelineProjectsTable';
+import CriticalNetworkGaps from './CriticalNetworkGaps';
+import CoverageStats from './CoverageStats';
 import { type Projects } from '../../@types/project';
 import { type CoverageGaps } from '../../@types/coverageGap';
 import { type CoverageSelection, type NetworkLayerKey } from '../../@types/map';

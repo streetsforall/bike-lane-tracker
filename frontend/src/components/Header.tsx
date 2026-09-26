@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
-import sfaLogo from '../../assets/sfa-logo.png';
-import { CITY_MAP, type City } from '../../utils/constants';
+import sfaLogo from '../assets/sfa-logo.png';
+import { CITY_MAP, type City } from '../utils/constants';
 
 function Header({ selectedCity }: { selectedCity: City }) {
   return (

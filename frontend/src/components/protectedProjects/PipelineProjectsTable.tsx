@@ -2,9 +2,9 @@ import {
   STATUS_LABELS,
   type ProjectTableColumn,
   type Project,
-} from '../../../@types/project';
-import Table from '../../shared/Table';
-import { pluralizeIsOrAreResolver } from '../../../utils/formatting';
+} from '../../@types/project';
+import Table from '../shared/Table';
+import { pluralizeIsOrAreResolver } from '../../utils/formatting';
 
 function PipelineProjectsTable({
   projectsMerged,

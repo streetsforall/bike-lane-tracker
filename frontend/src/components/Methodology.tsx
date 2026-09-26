@@ -1,6 +1,6 @@
 import { Icon } from '@iconify/react';
 
-import type { City } from '../../utils/constants';
+import type { City } from '../utils/constants';
 
 const METHODOLOGY_BIKEWAY_CLASSES: Record<City, string> = {
   'San Francisco':

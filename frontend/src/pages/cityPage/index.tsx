@@ -2,12 +2,12 @@ import { Icon } from '@iconify/react';
 
 import bikerIcon from '../../assets/biker-icon.png';
 import networkIcon from '../../assets/network-icon.png';
-import Header from '../../components/header';
+import Header from '../../components/Header';
 import ProtectedProjects from '../../components/protectedProjects';
 import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity';
-import Methodology from '../../components/methodology';
-import CallToAction from '../../components/callToAction';
-import DataSources from '../../components/dataSources';
+import Methodology from '../../components/Methodology';
+import CallToAction from '../../components/CallToAction';
+import DataSources from '../../components/DataSources';
 import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
 import type { MilesCompleted } from '../../@types/milesCompleted';
 import { CITY_MAP, DEFAULT_YEAR, type City } from '../../utils/constants';
