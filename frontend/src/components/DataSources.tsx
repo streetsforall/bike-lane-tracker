@@ -1,6 +1,6 @@
-import type { DataSource, DataSourceEntry } from '../../@types/dataSource';
-import type { City } from '../../utils/constants';
-import { formatDate } from '../../utils/formatting';
+import type { DataSource, DataSourceEntry } from '../@types/dataSource';
+import type { City } from '../utils/constants';
+import { formatDate } from '../utils/formatting';
 
 // The ETL pipeline (etl/src/main.py) does not yet write a processing
 // timestamp anywhere, so this is updated by hand whenever the pipeline is
