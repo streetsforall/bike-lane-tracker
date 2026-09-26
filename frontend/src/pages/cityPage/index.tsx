@@ -17,7 +17,7 @@ function CityPage({ city }: { city: City }) {
     <div className="flex flex-col gap-8">
       <Header selectedCity={city} />
 
-      <div className="container mx-auto px-8">
+      <div className="mx-auto px-8">
         <section className="mb-12">
           <header className="mb-4">
             <a

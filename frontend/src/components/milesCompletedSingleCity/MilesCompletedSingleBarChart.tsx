@@ -21,6 +21,8 @@ import {
 import { getRoundedScaleMaxMiles } from '../../utils/styling';
 
 import type { LaneMilesByYear } from '../../@types/project';
+import clsx from 'clsx';
+import styles from './MilesCompletedSingleBarChart.module.scss';
 
 ChartJS.register(
   CategoryScale,
@@ -154,7 +156,7 @@ function MilesCompletedSingleBarChart({
   };
 
   return (
-    <div className="h-64">
+    <div className={clsx('h-64', styles.wrap)}>
       <Bar options={options} data={data} />
     </div>
   );
