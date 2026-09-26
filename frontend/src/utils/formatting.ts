@@ -34,4 +34,13 @@ function toTitleCase(streetName: string) {
     .replace(/(?<=^|[\s-]|\bo'|\bmc)\w/g, (char) => char.toUpperCase());
 }
 
-export { formatDate, toTitleCase, pluralizeIsOrAreResolver };
+// Abbreviates thousands to "k" (rounded to one decimal), e.g. 24000 -> "24k", 7500 -> "7.5k"
+function formatNumber(value: number) {
+  if (Math.abs(value) >= 1000) {
+    return `${Math.round(value / 100) / 10}k`;
+  }
+
+  return value.toLocaleString();
+}
+
+export { formatDate, formatNumber, toTitleCase, pluralizeIsOrAreResolver };

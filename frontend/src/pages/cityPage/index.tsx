@@ -94,7 +94,6 @@ function CityPage({ city }: { city: City }) {
                 goal–and toward closing critical gaps in the bike network–based
                 on how many miles of separated bike lanes and Slow Streets are
                 added to the network or improved upon each year.{' '}
-                <a href="#">Learn more (BLOG LINK?)</a>
               </p>
             </>
           ) : (
@@ -103,8 +102,8 @@ function CityPage({ city }: { city: City }) {
               around while staying safe. The more there are, the easier it is
               for everyone, including seniors and children. We built this
               tracker to give you visibility into not only the number of lanes
-              completed each year, but also the coverage our network provides.{' '}
-              <a href="#">Learn more (BLOG LINK?)</a>
+              completed each year, but also the coverage our network
+              provides.{' '}
             </p>
           )}
         </section>

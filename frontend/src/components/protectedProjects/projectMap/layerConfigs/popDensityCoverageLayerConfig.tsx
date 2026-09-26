@@ -2,14 +2,29 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../../utils/constants';
+import {
+  COLORS,
+  COVERAGE_FILL_OPACITY,
+  type City,
+} from '../../../../utils/constants';
+import { formatNumber } from '../../../../utils/formatting';
 import type { Legend } from '../../../../@types/map';
-import type { CoverageGaps } from '../../../../@types/coverageGap';
 
 const NUM_BUCKETS = 5;
 
-// Generates `steps` shades of `baseHex`, light -> dark, with shades[steps-1]
-// being the base color itself. Used so quantile bucket N (highest value)
+// Population density (per sq. mi.) breakpoints for each city, usable as
+// MapLibre `step` thresholds (NUM_BUCKETS - 1 per city). These values were
+// rounded from quintile calculations over each city's coverage gap data.
+const POP_DENSITY_BREAKS: Record<City, number[]> = {
+  'San Francisco': [16000, 24000, 32000, 45000],
+  'Los Angeles': [7500, 12500, 17500, 25000],
+};
+
+// How far past `baseHex` toward black the darkest shade extends (0 = base color itself).
+const DARKEN_FRACTION = 0.5;
+
+// Generates `steps` shades of `baseHex`, light -> dark, from white to
+// `baseHex` darkened by DARKEN_FRACTION. Used so bucket N (highest value)
 // maps to shades[N] (darkest).
 function getShades(baseHex: string, steps: number): string[] {
   if (steps < 1) {
@@ -18,15 +33,20 @@ function getShades(baseHex: string, steps: number): string[] {
 
   const base = hexToRgb(baseHex);
   const white = { r: 255, g: 255, b: 255 };
+  const darkest = {
+    r: lerp(base.r, 0, DARKEN_FRACTION),
+    g: lerp(base.g, 0, DARKEN_FRACTION),
+    b: lerp(base.b, 0, DARKEN_FRACTION),
+  };
 
   const shades: string[] = [];
   for (let i = 0; i < steps; i++) {
     const fraction = steps === 1 ? 0 : 1 - i / (steps - 1);
     shades.push(
       rgbToHex({
-        r: lerp(base.r, white.r, fraction),
-        g: lerp(base.g, white.g, fraction),
-        b: lerp(base.b, white.b, fraction),
+        r: lerp(darkest.r, white.r, fraction),
+        g: lerp(darkest.g, white.g, fraction),
+        b: lerp(darkest.b, white.b, fraction),
       }),
     );
   }
@@ -55,81 +75,41 @@ function rgbToHex({ r, g, b }: { r: number; g: number; b: number }): string {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-// Splits `values` into `numBuckets` groups via linear-interpolation
-// percentiles. Returns numBuckets - 1 sorted breakpoints, usable as MapLibre `step` thresholds.
-function getQuantileBreaks(values: number[], numBuckets: number): number[] {
-  if (numBuckets < 1) {
-    throw new Error('numBuckets must be at least 1');
-  }
-  if (values.length === 0) {
-    return new Array(Math.max(numBuckets - 1, 0)).fill(0);
-  }
-
-  const sorted = [...values].sort((a, b) => a - b);
-  const breaks: number[] = [];
-
-  for (let k = 1; k < numBuckets; k++) {
-    const percentile = k / numBuckets;
-    const rank = percentile * (sorted.length - 1);
-    const lowerIndex = Math.floor(rank);
-    const upperIndex = Math.ceil(rank);
-    const fraction = rank - lowerIndex;
-
-    const interpolated =
-      sorted[lowerIndex] + (sorted[upperIndex] - sorted[lowerIndex]) * fraction;
-
-    breaks.push(interpolated);
-  }
-
-  // `step` requires strictly ascending stops; nudge duplicates forward.
-  for (let i = 1; i < breaks.length; i++) {
-    if (breaks[i] <= breaks[i - 1]) {
-      breaks[i] = breaks[i - 1] + Number.EPSILON * Math.max(1, breaks[i - 1]);
-    }
-  }
-
-  return breaks;
-}
-
-export function getPopDensityCoverageLayerConfig(
-  coverageGapsData: CoverageGaps,
-): {
+export function getPopDensityCoverageLayerConfig(city: City): {
   legend: Legend;
   fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
-  const popDensityValues = coverageGapsData.features.map(
-    (feature) => feature.properties.popDensity,
-  );
-  const breaks = getQuantileBreaks(popDensityValues, NUM_BUCKETS);
+  const breaks = POP_DENSITY_BREAKS[city];
   // shades[0] = lightest (lowest density bucket) ... shades[4] = darkest (highest density)
   const shades = getShades(COLORS.GRAY, NUM_BUCKETS);
 
   // Compile legend: one row per bucket, with a range label built from the
   // breakpoints. First/last buckets are open-ended.
-  const legendItems = shades.map((shade, index) => {
-    const lower = index === 0 ? null : breaks[index - 1];
-    const upper = index === breaks.length ? null : breaks[index];
-
-    let label: string;
-    if (lower === null) {
-      label = `< ${Math.round(upper!).toLocaleString()}`;
-    } else if (upper === null) {
-      label = `${Math.round(lower).toLocaleString()}+`;
-    } else {
-      label = `${Math.round(lower).toLocaleString()} - ${Math.round(upper).toLocaleString()}`;
-    }
-
-    return {
-      // Colors are computed at runtime, so div uses an inline style rather than static class
-      symbol: (
-        <div
-          className="border-2 border-gray-light rounded h-3 w-3"
-          style={{ backgroundColor: shade }}
-        />
+  const labels = [
+    `< ${formatNumber(breaks[0])}`,
+    ...breaks
+      .slice(1)
+      .map(
+        (upper, index) =>
+          `${formatNumber(breaks[index])}–${formatNumber(upper)}`,
       ),
-      label,
-    };
-  });
+    `${formatNumber(breaks[breaks.length - 1])}+`,
+  ];
+
+  const legendItems = shades.map((shade, index) => ({
+    // Colors are computed at runtime, so div uses an inline style rather than
+    // static class. Swatches are mixed at the map's fill opacity so they match
+    // what's drawn, without fading the border.
+    symbol: (
+      <div
+        className="border-2 border-gray-light rounded h-3 w-3"
+        style={{
+          backgroundColor: `color-mix(in srgb, ${shade} ${COVERAGE_FILL_OPACITY * 100}%, transparent)`,
+        }}
+      />
+    ),
+    label: labels[index],
+  }));
 
   const legend: Legend = {
     title: 'Population Density (per sq. mi.)',

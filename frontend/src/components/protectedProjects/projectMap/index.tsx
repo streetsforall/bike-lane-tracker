@@ -13,6 +13,7 @@ import Map, {
 import {
   CITY_MAP,
   COLORS,
+  COVERAGE_FILL_OPACITY,
   MAP_CONFIG,
   type City,
 } from '../../../utils/constants';
@@ -131,14 +132,13 @@ function ProjectMap({
   }>();
   const [popupInfo, setPopupInfo] = useState<PopupInfo>();
 
-  // popDensity computes quantile breakpoints over every feature in
-  // coverageGapsData, so it's memoized on that prop rather than
-  // recomputed on every unrelated re-render (e.g. hover state). The other
-  // coverage configs are static and zero-argument, so they're computed
-  // once at module load instead.
+  // popDensity breakpoints differ per city, so it's memoized on the selected
+  // city rather than rebuilt on every unrelated re-render (e.g. hover state).
+  // The other coverage configs are static and zero-argument, so they're
+  // computed once at module load instead.
   const popDensityCoverageLayerConfig = useMemo(
-    () => getPopDensityCoverageLayerConfig(coverageGapsData),
-    [coverageGapsData],
+    () => getPopDensityCoverageLayerConfig(selectedCity),
+    [selectedCity],
   );
   const coverageLayerConfig =
     coverageChoice === 'completed'
@@ -148,7 +148,6 @@ function ProjectMap({
         : coverageChoice === 'popDensity'
           ? popDensityCoverageLayerConfig
           : undefined;
-  const coverageFillOpacity = 0.35;
 
   // boundary layer styles
   const boundaryFillStyle: FillLayerSpecification = {
@@ -181,7 +180,7 @@ function ProjectMap({
     paint: {
       'fill-color':
         coverageLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
-      'fill-opacity': coverageFillOpacity,
+      'fill-opacity': COVERAGE_FILL_OPACITY,
     },
   };
 
