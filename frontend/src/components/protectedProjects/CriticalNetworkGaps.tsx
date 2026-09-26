@@ -1,4 +1,5 @@
 import { type Project, type ProjectTableColumn } from '../../@types/project';
+import MoreInfoLink from '../shared/MoreInfoLink';
 import Table from '../shared/Table';
 
 function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
@@ -6,16 +7,23 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
   const tableColumns: ProjectTableColumn[] = [
     {
       id: 'projectName',
-      label: 'Project Name',
+      label: 'Gap',
+      className: 'w-2/12',
     },
     {
       id: 'projectNotes',
-      label: 'Project Notes',
+      label: 'Notes',
+      className: 'w-9/12',
+    },
+    {
+      id: 'projectUrl',
+      label: 'More Info',
+      className: 'w-1/12 [&>span]:justify-center',
     },
   ];
 
   const tableData = gapProjects.map((feature) => {
-    const { projectName, projectNotes } = feature.properties;
+    const { projectName, projectNotes, projectUrl } = feature.properties;
 
     return {
       projectName: {
@@ -24,6 +32,11 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
       },
       projectNotes: {
         content: projectNotes ?? '-',
+      },
+      projectUrl: {
+        content: projectUrl ? (
+          <MoreInfoLink url={projectUrl} projectName={projectName} />
+        ) : null,
       },
     };
   });

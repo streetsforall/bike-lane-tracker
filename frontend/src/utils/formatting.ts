@@ -25,4 +25,13 @@ function pluralizeIsOrAreResolver(count: number) {
   return count === 1 ? 'is' : 'are';
 }
 
-export { formatDate, pluralizeIsOrAreResolver };
+// Converts an all-caps street name to title case, e.g. "O'SHAUGHNESSY BLVD" -> "O'Shaughnessy Blvd"
+function toTitleCase(streetName: string) {
+  // capitalize the first letter of each word, including after hyphens,
+  // a leading "O'" (O'Shaughnessy) and a leading "Mc" (McDowell)
+  return streetName
+    .toLowerCase()
+    .replace(/(?<=^|[\s-]|\bo'|\bmc)\w/g, (char) => char.toUpperCase());
+}
+
+export { formatDate, toTitleCase, pluralizeIsOrAreResolver };

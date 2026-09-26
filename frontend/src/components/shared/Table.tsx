@@ -42,7 +42,7 @@ function sortRows(
 
 /**
  * A pre-styled table with sorting
- * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
+ * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting; optional `className` is applied to the header cell (e.g. `min-w-48`)
  * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortValue` property available when the `content` isn't a simple primitive
  * @param {TableRow} footerData Optional summary row rendered in a sticky footer, independent of sorting; columns omitted from footerData render as empty cells
  * @param {boolean} sortable Whether clicking column headers re-sorts the table; defaults to true
@@ -89,7 +89,7 @@ function Table({
             <th
               key={column.id}
               onClick={sortable ? () => sort(column.id) : undefined}
-              className={`sticky top-0 z-10 border-b-2 border-r border-gray-light last:border-r-0 bg-white p-4 font-medium text-gray text-left ${sortable ? 'cursor-pointer' : ''}`}
+              className={`sticky top-0 z-10 border-b-2 border-r border-gray-light last:border-r-0 bg-white p-4 font-medium text-gray text-left ${sortable ? 'cursor-pointer' : ''} ${column.className ?? ''}`}
               aria-sort={
                 sortable && sortField === column.id
                   ? sortOrder === 'asc'

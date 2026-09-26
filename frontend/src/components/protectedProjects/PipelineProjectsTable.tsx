@@ -3,8 +3,9 @@ import {
   type ProjectTableColumn,
   type Project,
 } from '../../@types/project';
+import MoreInfoLink from '../shared/MoreInfoLink';
 import Table from '../shared/Table';
-import { pluralizeIsOrAreResolver } from '../../utils/formatting';
+import { toTitleCase, pluralizeIsOrAreResolver } from '../../utils/formatting';
 
 function PipelineProjectsTable({
   projectsMerged,
@@ -48,30 +49,40 @@ function PipelineProjectsTable({
   // ids must match keys in table data
   const tableColumns: ProjectTableColumn[] = [
     {
-      id: 'street',
-      label: 'Street',
+      id: 'project',
+      label: 'Project',
+      className: 'w-6/12',
     },
     {
       id: 'status',
       label: 'Status',
+      className: 'w-2/12',
     },
     {
       id: 'miles',
       label: 'Lane Miles',
+      className: 'w-2/12',
     },
     {
-      id: 'project',
-      label: 'Project',
+      id: 'projectUrl',
+      label: 'More Info',
+      className: 'w-2/12 [&>span]:justify-center',
     },
   ];
 
   const tableData = projectsMerged.map((feature) => {
-    const { status, streetName, laneMiles, projectName, projectUrl } =
+    const { status, laneMiles, projectName, streetName, projectUrl } =
       feature.properties;
+    const projectLabel =
+      projectName ??
+      (streetName ? toTitleCase(streetName) : null) ??
+      projectUrl ??
+      '--';
 
     return {
-      street: {
-        content: streetName,
+      project: {
+        content: projectLabel,
+        sortValue: projectLabel,
       },
       status: {
         content: renderStatusBadge(status, STATUS_LABELS[status]),
@@ -81,20 +92,10 @@ function PipelineProjectsTable({
         content: `${laneMiles?.toFixed(2)} mi`,
         sortValue: laneMiles,
       },
-      project: {
+      projectUrl: {
         content: projectUrl ? (
-          <a
-            href={projectUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-blue underline"
-          >
-            {projectName ?? projectUrl}
-          </a>
-        ) : (
-          (projectName ?? '-')
-        ),
-        sortValue: projectName ?? projectUrl ?? '-',
+          <MoreInfoLink url={projectUrl} projectName={projectLabel} />
+        ) : null,
       },
     };
   });
@@ -118,7 +119,7 @@ function PipelineProjectsTable({
         <Table
           columns={tableColumns}
           data={tableData}
-          defaultSortField="street"
+          defaultSortField="project"
           defaultSortOrder="asc"
         />
       </div>
