@@ -14,7 +14,7 @@ function CallToAction() {
         href="#"
         className="mt-4 inline-block cursor-pointer rounded-lg bg-orange px-8 py-3 font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
       >
-        Send a letter
+        Sign the petition
       </a>
     </section>
   );
