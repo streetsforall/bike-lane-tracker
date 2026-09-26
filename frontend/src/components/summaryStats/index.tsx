@@ -23,7 +23,7 @@ function SummaryStats({
   );
 
   return (
-    <div className="grid grid-cols-2 gap-x-8 border-b border-t p-4 border-gray-light pb-6">
+    <div className="grid grid-cols-2 gap-x-8 border-gray-light pb-6">
       <SummaryStat
         icon={bikerIcon}
         title="New Protected Bike Lanes"
