@@ -8,17 +8,18 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
     {
       id: 'projectName',
       label: 'Gap',
-      className: 'w-2/12',
+      className: 'w-3/12',
     },
     {
       id: 'projectNotes',
       label: 'Notes',
-      className: 'w-9/12',
+      className: 'w-8/12',
     },
     {
       id: 'projectUrl',
       label: 'More Info',
       className: 'w-1/12 [&>span]:justify-center',
+      sortable: false,
     },
   ];
 

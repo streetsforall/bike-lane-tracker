@@ -67,6 +67,7 @@ function PipelineProjectsTable({
       id: 'projectUrl',
       label: 'More Info',
       className: 'w-2/12 [&>span]:justify-center',
+      sortable: false,
     },
   ];
 
