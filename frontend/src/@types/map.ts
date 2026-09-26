@@ -15,7 +15,7 @@ type CoverageChoice = 'completed' | 'pipeline' | 'popDensity';
 
 type CoverageSelection = CoverageChoice | null;
 
-type NetworkLayerKey = 'completed' | 'pipeline' | 'highInjuryNetwork';
+type NetworkLayerKey = 'completed' | 'pipeline' | 'gap' | 'highInjuryNetwork';
 
 export type {
   Legend,

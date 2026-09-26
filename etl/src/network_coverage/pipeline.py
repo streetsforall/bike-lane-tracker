@@ -48,6 +48,8 @@ def compute_coverage_gaps(
     When a piece is within `distance_miles` of features with different statuses at once, it is
     tagged with the highest-priority status present (``complete`` > ``construction`` >
     ``planning`` > ``stalled``, i.e. ``Status`` enum order) rather than being split further.
+    ``gap`` features are excluded entirely: they never buffer/claim area, so this analysis
+    ignores them.
 
     Parameters
     ----------
@@ -70,6 +72,8 @@ def compute_coverage_gaps(
     distance_m = distance_miles * MILES_TO_METERS
     status_unions = []
     for status in Status:
+        if status == Status.GAP:
+            continue
         status_features = features_proj[features_proj["status"] == status.value]
         if status_features.empty:
             continue

@@ -2,9 +2,9 @@ import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../../../utils/constants';
-import type { Legend } from '../../../../../@types/map';
-import type { CoverageGaps } from '../../../../../@types/coverageGap';
+import { COLORS } from '../../../../utils/constants';
+import type { Legend } from '../../../../@types/map';
+import type { CoverageGaps } from '../../../../@types/coverageGap';
 
 const NUM_BUCKETS = 5;
 

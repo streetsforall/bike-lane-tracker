@@ -105,20 +105,6 @@ function summarizeCompletedLaneMilesByYear(
 }
 
 /**
- * Sums lane miles of projects that are not yet complete.
- *
- * @param projects {Projects} The projects to summarize
- * @returns {number} Total lane miles across construction, planning, and stalled projects
- */
-function summarizePipelineLaneMiles(projects: Projects): number {
-  return projects.features.reduce((total, { properties }) => {
-    return !properties.status || properties.status === 'complete'
-      ? total
-      : total + properties.laneMiles;
-  }, 0);
-}
-
-/**
  * Turf combine only supports valid line geometries, so guard before combining.
  */
 function isLineGeometry(
@@ -205,6 +191,5 @@ export {
   isFullyCovered,
   summarizePopulationCoverage,
   summarizeCompletedLaneMilesByYear,
-  summarizePipelineLaneMiles,
   mergeProjects,
 };

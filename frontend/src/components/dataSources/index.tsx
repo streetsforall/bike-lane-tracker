@@ -29,7 +29,7 @@ const COMPLETED_BIKE_LANE_SOURCES_SF: DataSource[] = [
 
 const PIPELINE_BIKE_LANE_SOURCES: DataSource[] = [
   {
-    label: 'Pipeline Projects Tracked Manually',
+    label: 'Pipeline Projects - Tracked Manually',
     updatedAt: '#TODO: PULL FROM SOURCE',
   },
 ];
@@ -69,8 +69,6 @@ function getDataSources(city: City): DataSourceEntry[] {
       id: 'protected-bike-lanes-pipeline',
       title: 'Protected Bike Lanes - Pipeline',
       sources: PIPELINE_BIKE_LANE_SOURCES,
-      notes:
-        'Projects are manually tracked by Streets For All Development Team.',
     },
     {
       id: 'high-injury-network',
@@ -88,30 +86,17 @@ function getDataSources(city: City): DataSourceEntry[] {
           updatedAt: '2020 Census release',
         },
       ],
-      notes:
-        'Each census block is split into pieces based on proximity (within a quarter mile) to protected bike lanes, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane.',
-    },
-    {
-      id: 'multi-city-protected-bikeways-totals',
-      title: 'Multi-City Protected Bikeways Totals',
-      sources: [
-        {
-          label: 'Manually Tracked Count of City Annual Bikeways',
-          updatedAt: '#TODO: PULL FROM SOURCE',
-        },
-      ],
-      notes: 'Totals are manually tracked by Streets For All Development Team',
     },
   ];
 }
 
-function DataSourcesSection({ selectedCity }: { selectedCity: City }) {
+function DataSources({ selectedCity }: { selectedCity: City }) {
   const dataSources = getDataSources(selectedCity);
 
   return (
-    <section className="border-t border-gray-light pt-8">
+    <section className="border-t border-gray-light pt-8 mb-2">
       <h2 className="font-bold text-2xl">Data Sources</h2>
-      <p className="text-gray">
+      <p className="text-gray mb-4">
         Last processed: {formatDate(DATA_LAST_PROCESSED_DATE)}
       </p>
 
@@ -167,4 +152,4 @@ function DataSourcesSection({ selectedCity }: { selectedCity: City }) {
   );
 }
 
-export default DataSourcesSection;
+export default DataSources;
