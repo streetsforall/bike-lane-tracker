@@ -39,3 +39,17 @@ class BikewayClass(enum.Enum):
     CLASS_III = "III"
     CLASS_IV = "IV"
     SLOW_STREET = "SLOW STREET"
+
+
+# Maps street suffix variants to a single form. (e.g. "VENICE BL" / "VENICE BLVD")
+STREET_SUFFIX_MAP = {
+    "BL": "BLVD",
+    "BLVD": "BLVD",
+    "DR": "DR",
+    "DRIVE": "DR",
+    "AV": "AVE",
+    "AVE": "AVE",
+    "AVENUE": "AVE",
+    "ST": "ST",
+    "STREET": "ST",
+}

@@ -1,22 +1,22 @@
 import { type TableColumn } from './table';
 
-export const STATUS_LABELS = {
+const STATUS_LABELS = {
   complete: 'Completed',
   construction: 'Construction',
   planning: 'Planning',
   stalled: 'Stalled',
 } as const;
-export type Status = keyof typeof STATUS_LABELS;
+type Status = keyof typeof STATUS_LABELS;
 
-export interface Projects extends GeoJSON.FeatureCollection {
+interface Projects extends GeoJSON.FeatureCollection {
   features: Project[];
 }
 
-export interface Project extends GeoJSON.Feature {
+interface Project extends GeoJSON.Feature {
   properties: ProjectProperties;
 }
 
-export interface ProjectProperties {
+interface ProjectProperties {
   sourceId: string;
   streetName: string;
   streetFrom: string | null;
@@ -33,7 +33,7 @@ export interface ProjectProperties {
   sourceUpdatedAt: string;
 }
 
-export interface PopupInfo {
+interface PopupInfo {
   longitude: number;
   latitude: number;
   name: string | null;
@@ -42,9 +42,26 @@ export interface PopupInfo {
   status: Status;
   miles: number;
   completedLabel: string;
+  showStatus: boolean;
 }
 
-export interface ProjectTableColumn extends TableColumn {
+interface ProjectTableColumn extends TableColumn {
   id: keyof ProjectProperties | string;
   label: string;
 }
+
+interface LaneMilesByYear {
+  completionYear: number;
+  laneMiles: number;
+}
+
+export {
+  STATUS_LABELS,
+  type Status,
+  type Projects,
+  type Project,
+  type ProjectProperties,
+  type PopupInfo,
+  type ProjectTableColumn,
+  type LaneMilesByYear,
+};

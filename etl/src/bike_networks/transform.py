@@ -6,15 +6,29 @@ from shapely.geometry import shape
 
 from src.config import CRS, City
 
-from .constants import COLUMNS_NETWORK, BikewayClass, Source, Status
+from .constants import COLUMNS_NETWORK, STREET_SUFFIX_MAP, BikewayClass, Source, Status
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     # Enforce canonical ETL output columns and order.
     gdf = gdf_combined.copy()
-    gdf = gdf.reindex(columns=COLUMNS_NETWORK, fill_value=pd.NA)
+    gdf = gdf.reindex(columns=COLUMNS_NETWORK, fill_value=pd.NA)  # pyright: ignore[reportArgumentType]
 
     return gdf
+
+
+def normalize_street_suffix(street_name):
+    """Normalizes a street's trailing suffix (e.g. "BL" -> "BLVD") so the same
+    street reported with different abbreviations maps to one canonical name."""
+    if pd.isna(street_name):
+        return street_name
+
+    tokens = street_name.split(" ")
+    last_token = tokens[-1].rstrip(".")
+    if last_token in STREET_SUFFIX_MAP:
+        tokens[-1] = STREET_SUFFIX_MAP[last_token]
+
+    return " ".join(tokens)
 
 
 def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -31,7 +45,10 @@ def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         ),
         axis=1,
     )
-    gdf["street_name"] = gdf["street_name"].str.upper()
+
+    for street_column in ["street_name", "street_from", "street_to"]:
+        gdf[street_column] = gdf[street_column].str.upper()
+        gdf[street_column] = gdf[street_column].apply(normalize_street_suffix)
 
     return gdf
 
@@ -112,11 +129,19 @@ def clean_geometry_input(geom_raw):
             try:
                 geom_obj = json.loads(geom_raw)
 
-                # Check if it's a FeatureCollection - extract geometry from first feature
+                # Check if it's a FeatureCollection - combine all features' geometries
                 if isinstance(geom_obj, dict) and geom_obj.get("type") == "FeatureCollection":
                     features = geom_obj.get("features", [])
-                    if features and len(features) > 0:
-                        geom_obj = features[0].get("geometry")
+                    geometries = [f.get("geometry") for f in features if f.get("geometry")]
+                    if len(geometries) == 1:
+                        geom_obj = geometries[0]
+                    elif len(geometries) > 1:
+                        line_coords = [
+                            g["coordinates"] for g in geometries if g.get("type") == "LineString"
+                        ]
+                        geom_obj = {"type": "MultiLineString", "coordinates": line_coords}
+                    else:
+                        return None
 
                 # if there is no type but there are coordinates. infer type by coordinates structure
                 if (
@@ -365,7 +390,8 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
 
     # Build intermediate table with predictable columns even when empty
     df_baserow_manual_raw = pd.DataFrame(flat_records).reindex(
-        columns=COLUMNS_NETWORK, fill_value=pd.NA
+        columns=COLUMNS_NETWORK,
+        fill_value=pd.NA,  # pyright: ignore[reportArgumentType]
     )
     if row_errors:
         print(

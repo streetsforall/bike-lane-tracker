@@ -1,11 +1,11 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { MilesCompleted } from '../../../@types/milesCompleted';
+import type { LaneMilesByYear, Projects } from '../../../@types/project';
+import { summarizeCompletedLaneMilesByYear } from '../../../utils/calculations';
 import { DEFAULT_YEAR } from '../../../utils/constants';
-import type { City } from '../../../utils/constants';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
-function getPrevYearProratedMiles(milesByYear: MilesCompleted[]) {
+function getPrevYearProratedMiles(milesByYear: LaneMilesByYear[]) {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
 
@@ -22,16 +22,8 @@ function getPrevYearProratedMiles(milesByYear: MilesCompleted[]) {
   }
 }
 
-function MilesCompletedSingleCity({
-  selectedCity,
-  milesCompletedTotals,
-}: {
-  selectedCity: City;
-  milesCompletedTotals: MilesCompleted[];
-}) {
-  const cityMilesByYear = milesCompletedTotals
-    .filter((row) => row.city === selectedCity)
-    .sort((a, b) => a.completionYear - b.completionYear);
+function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
+  const cityMilesByYear = summarizeCompletedLaneMilesByYear(projects);
 
   const proratedMiles = getPrevYearProratedMiles(cityMilesByYear);
 

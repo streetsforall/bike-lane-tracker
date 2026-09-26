@@ -1,0 +1,89 @@
+import type {
+  CoverageChoice,
+  CoverageSelection,
+  NetworkLayerKey,
+} from '../../../../@types/map';
+
+const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
+  { key: 'completed', label: 'Completed' },
+  { key: 'pipeline', label: 'Pipeline' },
+  { key: 'highInjuryNetwork', label: 'High Injury' },
+];
+
+const COVERAGE_LAYERS: { key: CoverageChoice; label: string }[] = [
+  { key: 'completed', label: 'Completed' },
+  { key: 'pipeline', label: 'Pipeline' },
+  { key: 'popDensity', label: 'Density' },
+];
+
+function ToggleRow<Key extends string>({
+  title,
+  options,
+  isActive,
+  onSelect,
+}: {
+  title: string;
+  options: { key: Key; label: string }[];
+  isActive: (key: Key) => boolean;
+  onSelect: (key: Key) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-white/80 px-2 py-1 shadow backdrop-blur-sm">
+      <span className="w-20 shrink-0 whitespace-nowrap text-center text-xs text-gray">
+        {title}
+      </span>
+      <div
+        role="group"
+        aria-label={title}
+        className="flex overflow-hidden rounded-lg border border-gray-light bg-white text-sm"
+      >
+        {options.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={isActive(key)}
+            onClick={() => onSelect(key)}
+            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+              isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LayerToggle({
+  networkLayers,
+  onToggleNetworkLayer,
+  coverageChoice,
+  onCoverageChoiceChange,
+}: {
+  networkLayers: Record<NetworkLayerKey, boolean>;
+  onToggleNetworkLayer: (key: NetworkLayerKey) => void;
+  coverageChoice: CoverageSelection;
+  onCoverageChoiceChange: (choice: CoverageSelection) => void;
+}) {
+  return (
+    <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
+      <ToggleRow
+        title="Network"
+        options={NETWORK_LAYERS}
+        isActive={(key) => networkLayers[key]}
+        onSelect={onToggleNetworkLayer}
+      />
+      <ToggleRow
+        title="Coverage"
+        options={COVERAGE_LAYERS}
+        isActive={(key) => coverageChoice === key}
+        onSelect={(key) =>
+          onCoverageChoiceChange(coverageChoice === key ? null : key)
+        }
+      />
+    </div>
+  );
+}
+
+export default LayerToggle;

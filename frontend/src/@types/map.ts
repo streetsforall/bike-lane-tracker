@@ -1,11 +1,26 @@
 import type { ReactNode } from 'react';
 
-export interface Legend {
+interface Legend {
   title: string;
   items: LegendItem[];
+  footerText?: string;
 }
 
-export interface LegendItem {
+interface LegendItem {
   symbol: ReactNode;
   label: string;
 }
+
+type CoverageChoice = 'completed' | 'pipeline' | 'popDensity';
+
+type CoverageSelection = CoverageChoice | null;
+
+type NetworkLayerKey = 'completed' | 'pipeline' | 'highInjuryNetwork';
+
+export type {
+  Legend,
+  LegendItem,
+  CoverageChoice,
+  CoverageSelection,
+  NetworkLayerKey,
+};

@@ -1,4 +1,4 @@
-export interface MilesCompleted {
+interface MilesCompleted {
   city: string;
   completionYear: number;
   laneMiles: number;
@@ -6,4 +6,6 @@ export interface MilesCompleted {
   updatedAt: string;
 }
 
-export type MilesCompletedMetric = 'laneMiles' | 'laneMilesPer100kPopulation';
+type MilesCompletedMetric = 'laneMiles' | 'laneMilesPer100kPopulation';
+
+export type { MilesCompleted, MilesCompletedMetric };

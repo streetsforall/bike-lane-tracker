@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
-import type { TableColumn, TableRow } from '../@types/table';
+import type { TableColumn, TableRow } from '../../@types/table';
 
 function sortRows(
   rows: TableRow[],
@@ -45,6 +45,7 @@ function sortRows(
  * @param {TableColumn[]} columns The column headers; `id` must match keys in table data to enable sorting
  * @param {TableRow[]} data The data rows in the table body, each row with an optional `sortValue` property available when the `content` isn't a simple primitive
  * @param {TableRow} footerData Optional summary row rendered in a sticky footer, independent of sorting; columns omitted from footerData render as empty cells
+ * @param {boolean} sortable Whether clicking column headers re-sorts the table; defaults to true
  */
 function Table({
   columns,
@@ -52,12 +53,14 @@ function Table({
   defaultSortField,
   defaultSortOrder = 'asc',
   footerData,
+  sortable = true,
 }: {
   columns: TableColumn[];
   data: TableRow[];
   defaultSortField?: string;
   defaultSortOrder?: 'asc' | 'desc';
   footerData?: TableRow;
+  sortable?: boolean;
 }) {
   const [tableData, setTableData] = useState(() =>
     defaultSortField
@@ -85,10 +88,10 @@ function Table({
           {columns.map((column) => (
             <th
               key={column.id}
-              onClick={() => sort(column.id)}
-              className="sticky top-0 z-10 cursor-pointer border-b-2 border-r border-gray-light last:border-r-0 bg-white p-4 font-medium text-gray text-left"
+              onClick={sortable ? () => sort(column.id) : undefined}
+              className={`sticky top-0 z-10 border-b-2 border-r border-gray-light last:border-r-0 bg-white p-4 font-medium text-gray text-left ${sortable ? 'cursor-pointer' : ''}`}
               aria-sort={
-                sortField === column.id
+                sortable && sortField === column.id
                   ? sortOrder === 'asc'
                     ? 'ascending'
                     : 'descending'
@@ -98,12 +101,14 @@ function Table({
               <span className="flex gap-1 items-center">
                 {column.label}
 
-                {sortField === column.id && sortOrder === 'asc' && (
+                {sortable && sortField === column.id && sortOrder === 'asc' && (
                   <Icon icon="meteor-icons:chevron-up" />
                 )}
-                {sortField === column.id && sortOrder === 'desc' && (
-                  <Icon icon="meteor-icons:chevron-down" />
-                )}
+                {sortable &&
+                  sortField === column.id &&
+                  sortOrder === 'desc' && (
+                    <Icon icon="meteor-icons:chevron-down" />
+                  )}
               </span>
             </th>
           ))}

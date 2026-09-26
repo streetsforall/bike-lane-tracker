@@ -1,8 +1,20 @@
 import os
+from typing import TypedDict
 
 import geopandas as gpd
 
 from src.clients import fetch_arcgis, fetch_baserow, fetch_socrata
+
+
+class LosAngelesNetworkSources(TypedDict):
+    network_raw: gpd.GeoDataFrame
+    baserow_manual_raw: list[dict]
+
+
+class SanFranciscoNetworkSources(TypedDict):
+    network_raw: gpd.GeoDataFrame
+    slow_streets_raw: gpd.GeoDataFrame
+    baserow_manual_raw: list[dict]
 
 
 def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
@@ -22,7 +34,7 @@ def fetch_baserow_manual_projects_la() -> list[dict]:
     return fetch_baserow(url=url, query_params={"user_field_names": "true"})
 
 
-def fetch_networks_los_angeles() -> dict[str, gpd.GeoDataFrame | list[dict]]:
+def fetch_networks_los_angeles() -> LosAngelesNetworkSources:
     """Fetch all network-related data for Los Angeles."""
     gdf_bike_network_la_raw = fetch_arcgis_bikeways_la()
     baserow_manual_rows_la_raw = fetch_baserow_manual_projects_la()
@@ -49,7 +61,7 @@ def fetch_baserow_manual_projects_sf() -> list[dict]:
     return fetch_baserow(url=url, query_params={"user_field_names": "true"})
 
 
-def fetch_networks_san_francisco() -> dict[str, gpd.GeoDataFrame | list[dict]]:
+def fetch_networks_san_francisco() -> SanFranciscoNetworkSources:
     """Fetch all network-related data for San Francisco."""
     bike_network_sf_raw = fetch_socrata_bikeways_sf()
     slow_streets_sf_raw = fetch_socrata_slow_streets_sf()

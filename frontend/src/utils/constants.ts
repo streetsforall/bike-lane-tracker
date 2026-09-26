@@ -3,29 +3,46 @@ import { getPropertyFromCss, convertRemToPixels } from './styling';
 
 import losAngelesBikewayData from '../data/protectedBikewaysLosAngeles.json';
 import sanFranciscoBikewayData from '../data/protectedBikewaysSanFrancisco.json';
+import losAngelesCoverageGapsData from '../data/coverageGapsLosAngeles.json';
+import sanFranciscoCoverageGapsData from '../data/coverageGapsSanFrancisco.json';
+import losAngelesBoundaryData from '../data/boundaryLosAngeles.json';
+import sanFranciscoBoundaryData from '../data/boundarySanFrancisco.json';
+import losAngelesHighInjuryNetworkData from '../data/highInjuryNetworkLosAngeles.json';
+import sanFranciscoHighInjuryNetworkData from '../data/highInjuryNetworkSanFrancisco.json';
 import type { Projects } from '../@types/project';
+import type { CoverageGaps } from '../@types/coverageGap';
 
 /* App Config */
 
 const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
-const CHART_YEAR_RANGE = 4; // number of years to show in bar chart
+const CHART_YEAR_RANGE_LONG = 10; // number of years to show in single bar chart
 
-const DEFAULT_CITY = import.meta.env.VITE_DEFAULT_CITY ?? 'San Francisco';
+const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar chart
 
 const CITY_MAP = {
   'San Francisco': {
     id: 'san-francisco',
     name: 'San Francisco',
+    route: '/sf',
     clickThroughUrl: 'https://www.streetsforallsf.org',
     bikewayData: sanFranciscoBikewayData as Projects,
+    coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
+    boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
+    highInjuryNetworkData:
+      sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
   'Los Angeles': {
     id: 'los-angeles',
     name: 'Los Angeles',
+    route: '/la',
     clickThroughUrl: 'https://www.streetsforall.org',
     bikewayData: losAngelesBikewayData as Projects,
+    coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
+    boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
+    highInjuryNetworkData:
+      losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
 };
 
@@ -84,7 +101,7 @@ const MAP_CONFIG: Record<City, MapConfig> = {
   },
   'Los Angeles': {
     INIT_LAT: 34.0275,
-    INIT_LON: -118.2437,
+    INIT_LON: -118.3437,
     INIT_ZOOM: 9.1,
     MIN_ZOOM: 8,
     MAX_BOUNDS: [
@@ -97,12 +114,12 @@ const MAP_CONFIG: Record<City, MapConfig> = {
 export {
   type City,
   DEFAULT_YEAR,
-  DEFAULT_CITY,
   CITY_MAP,
   LINE_HEIGHT,
   FONT,
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
-  CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE_LONG,
+  CHART_YEAR_RANGE_SHORT,
 };

@@ -12,7 +12,7 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
-  CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE_LONG,
   DEFAULT_YEAR,
   COLORS,
   FONT,
@@ -20,7 +20,7 @@ import {
 } from '../../../utils/constants';
 import { getRoundedScaleMaxMiles } from '../../../utils/styling';
 
-import type { MilesCompleted } from '../../../@types/milesCompleted';
+import type { LaneMilesByYear } from '../../../@types/project';
 
 ChartJS.register(
   CategoryScale,
@@ -37,17 +37,17 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
-function isLastIndex(index: number, array: MilesCompleted[]) {
+function isLastIndex(index: number, array: LaneMilesByYear[]) {
   return index === array.length - 1;
 }
 
 function MilesCompletedSingleBarChart({
   completedMilesByYear,
 }: {
-  completedMilesByYear: MilesCompleted[];
+  completedMilesByYear: LaneMilesByYear[];
 }) {
   const maxYear = DEFAULT_YEAR;
-  const windowStartYear = maxYear - CHART_YEAR_RANGE + 1;
+  const windowStartYear = maxYear - CHART_YEAR_RANGE_LONG + 1;
 
   const filteredMilesByYear = completedMilesByYear
     .filter(
@@ -59,9 +59,11 @@ function MilesCompletedSingleBarChart({
 
   const scaleMaxMiles = getRoundedScaleMaxMiles(
     Math.max(...filteredMilesByYear.map((data) => data.laneMiles), 0),
+    5,
+    0.25,
   );
 
-  const datasets: ChartDataset<'bar', MilesCompleted[]>[] = [
+  const datasets: ChartDataset<'bar', LaneMilesByYear[]>[] = [
     {
       label: 'Miles',
       data: filteredMilesByYear,

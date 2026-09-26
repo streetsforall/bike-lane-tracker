@@ -11,19 +11,19 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
-  CHART_YEAR_RANGE,
+  CHART_YEAR_RANGE_SHORT,
   BREAKPOINTS,
   COLORS,
   FONT,
   LINE_HEIGHT,
   DEFAULT_YEAR,
-} from '../../../utils/constants';
-import { getRoundedScaleMaxMiles } from '../../../utils/styling';
+} from '../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../utils/styling';
 
 import type {
   MilesCompleted,
   MilesCompletedMetric,
-} from '../../../@types/milesCompleted';
+} from '../../@types/milesCompleted';
 
 const CITY_COLORS = [
   COLORS.PURPLE_DARK,
@@ -84,7 +84,7 @@ function MilesCompletedMultiBarChart({
   milesCompletedTotals: MilesCompleted[];
 }) {
   const maxYear = DEFAULT_YEAR;
-  const windowStartYear = maxYear - CHART_YEAR_RANGE + 1;
+  const windowStartYear = maxYear - CHART_YEAR_RANGE_SHORT + 1;
 
   const filteredData = milesCompletedTotals
     .filter(

@@ -3,7 +3,7 @@ import MilesCompletedMultiBarChart from './MilesCompletedMultiBarChart';
 import type {
   MilesCompleted,
   MilesCompletedMetric,
-} from '../../../@types/milesCompleted';
+} from '../../@types/milesCompleted';
 
 function MilesCompletedMultiCity({
   milesCompletedTotals,

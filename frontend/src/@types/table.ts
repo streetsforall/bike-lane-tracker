@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 
-export interface TableColumn {
+interface TableColumn {
   id: string;
   label: string;
 }
 
-export type TableRow = {
+type TableRow = {
   [key: string]: {
     content: ReactNode;
     sortValue?: string | number;
   };
 };
+
+export type { TableColumn, TableRow };
