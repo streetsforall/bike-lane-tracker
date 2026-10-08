@@ -172,7 +172,7 @@ function ProjectMap({
     source: 'city-boundary',
     paint: {
       'fill-color': COLORS.GRAY_LIGHT,
-      'fill-opacity': 0.25,
+      'fill-opacity': 0.0,
     },
   };
   const boundaryStyle: LineLayerSpecification = {
@@ -181,7 +181,7 @@ function ProjectMap({
     source: 'city-boundary',
     paint: {
       'line-color': COLORS.GRAY_9,
-      'line-width': 1,
+      'line-width': 2,
     },
   };
 

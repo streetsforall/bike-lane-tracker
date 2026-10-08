@@ -1,6 +1,6 @@
 function Footer() {
   return (
-    <footer className="flex flex-col items-center gap-1 border-t border-gray-light px-8 py-6 text-sm text-gray">
+    <footer className="flex flex-col items-center gap-1 px-8 py-20 text-sm text-gray">
       <p>
         Built with care by the{' '}
         <a

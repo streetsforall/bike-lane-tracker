@@ -26,7 +26,7 @@ const CITY_MAP = {
     id: 'san-francisco',
     name: 'San Francisco',
     route: '/sf',
-    clickThroughUrl: 'https://www.streetsforallsf.org',
+    clickThroughUrl: '/',
     bikewayData: sanFranciscoBikewayData as Projects,
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
     boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
@@ -37,7 +37,7 @@ const CITY_MAP = {
     id: 'los-angeles',
     name: 'Los Angeles',
     route: '/la',
-    clickThroughUrl: 'https://www.streetsforall.org',
+    clickThroughUrl: '/',
     bikewayData: losAngelesBikewayData as Projects,
     coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
     boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
@@ -90,7 +90,7 @@ const BREAKPOINTS = {
 /* Maps */
 
 // Shared by the coverage fill layer and its legend swatches so they render the same color.
-const COVERAGE_FILL_OPACITY = 0.4;
+const COVERAGE_FILL_OPACITY = 0.5;
 
 const MAP_CONFIG: Record<City, MapConfig> = {
   'San Francisco': {

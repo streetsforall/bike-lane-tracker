@@ -14,11 +14,15 @@ function SummaryStat({
   return (
     // spans the parent grid's three rows (title, subtitle, value) via subgrid,
     // so those rows line up across stats regardless of content height
-    <div className="row-span-3 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-subgrid gap-x-6">
-      <img src={icon} className="row-span-3 h-36 self-center" />
-      <h3 className="font-bold text-xl leading-tight">{title}</h3>
-      <span className="text-gray text-sm leading-tight">{subtitle}</span>
-      <div className="mt-4 min-w-0">{children}</div>
+    <div className="row-span-3 grid grid-cols-[1fr_3fr] grid-rows-subgrid gap-8">
+      <div className="flex justify-end">
+        <img src={icon} className="row-span-3 h-auto max-h-24 self-center" />
+      </div>
+      <div>
+        <h3 className="font-bold text-xl leading-tight mb-1">{title}</h3>
+        <div className="text-gray leading-tight">{subtitle}</div>
+        <div className="mt-4 min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

@@ -26,7 +26,7 @@ function CoverageStats({
           <span className="leading-tight text-lg">
             Population with coverage
           </span>
-          <span className="leading-tight font-bold text-3xl">
+          <span className="text-[3rem]">
             {Math.round(coveredPopulation).toLocaleString()}
           </span>
           <span className="leading-tight text-lg text-gray">
@@ -38,7 +38,7 @@ function CoverageStats({
           <span className="leading-tight text-lg">
             Population without coverage
           </span>
-          <span className="leading-tight font-bold text-3xl">
+          <span className="text-[3rem] text-red">
             {Math.round(uncoveredPopulation).toLocaleString()}
           </span>
           <span className="leading-tight text-lg text-gray">
@@ -50,7 +50,7 @@ function CoverageStats({
           <span className="leading-tight text-lg">
             Population coverage in pipeline
           </span>
-          <span className="leading-tight font-bold text-3xl">
+          <span className="text-[3rem]">
             {Math.round(pipelinePopulation).toLocaleString()}
           </span>
           <span className="leading-tight text-lg text-gray">

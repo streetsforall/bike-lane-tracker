@@ -29,8 +29,8 @@ function ToggleRow<Key extends string>({
   onSelect: (key: Key) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-white/80 px-2 py-1 shadow backdrop-blur-sm">
-      <span className="w-20 shrink-0 whitespace-nowrap text-center text-xs text-gray">
+    <div className="flex items-center gap-2 rounded-[0.75rem] bg-white/80 px-1 py-1 shadow backdrop-blur-sm">
+      <span className="w-20 shrink-0 whitespace-nowrap text-center text-sm  text-gray">
         {title}
       </span>
       <div
@@ -44,8 +44,10 @@ function ToggleRow<Key extends string>({
             type="button"
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
-            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
-              isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
+            className={`w-24 shrink-0  cursor-pointer whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+              isActive(key)
+                ? 'bg-orange-light text-orange '
+                : 'text-gray-dark bg-transparent'
             }`}
           >
             {label}

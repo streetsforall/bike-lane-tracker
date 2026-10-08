@@ -23,17 +23,17 @@ function SummaryStats({
   );
 
   return (
-    <div className="grid grid-cols-2 gap-x-8 border-b border-t p-4 border-gray-light pb-6">
+    <div className="grid md:grid-cols-2 gap-2 my-12">
       <SummaryStat
         icon={bikerIcon}
         title="New Protected Bike Lanes"
         subtitle={`Protected bike lanes completed in ${DEFAULT_YEAR}`}
       >
-        <span className="leading-tight font-bold text-4xl">
+        <div className="leading-tight font-bold text-[3rem]">
           {displayYearData
             ? `${displayYearData.laneMiles.toFixed(1)} miles`
             : 'N/A'}
-        </span>
+        </div>
       </SummaryStat>
 
       <SummaryStat

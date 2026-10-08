@@ -116,7 +116,7 @@ function PipelineProjectsTable({
         in {renderStatusBadge('stalled', STATUS_LABELS['stalled'])}. Click on a
         project name to view more details.
       </p>
-      <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
+      <div className="max-h-126 overflow-y-auto rounded-lg border-1 border-gray-light [&_th]:font-bold">
         <Table
           columns={tableColumns}
           data={tableData}

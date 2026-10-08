@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Funnel+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+
 @import 'tailwindcss';
 
 @theme {
@@ -12,14 +14,16 @@
   --color-green: #14ae5c;
   --color-green-light: #7ed2a5;
   --color-green-dark: #0b6033;
-  --color-orange: #f97a43;
+  --color-orange: #ee6629;
   --color-orange-light: #fef1eb;
   --color-purple-dark: #9c56b8;
   --color-purple-light: #d5b7e1;
   --color-red: #ff1c1c;
   --color-white: #ffffff;
 
-  --font-sans: 'Inter Variable', sans-serif;
+  /* --font-sans: 'Inter Variable', sans-serif; */
+    --font-sans: "Funnel Sans", sans-serif;
+
 }
 
 a {
