@@ -9,7 +9,7 @@ function Footer() {
           rel="noopener noreferrer"
           className="underline"
         >
-          Streets for All Data/Dev Team
+          Streets For All Data/Dev Team
         </a>
       </p>
       <p>
@@ -20,7 +20,7 @@ function Footer() {
           rel="noopener noreferrer"
           className="underline"
         >
-          Streets for All
+          Streets For All
         </a>
       </p>
     </footer>

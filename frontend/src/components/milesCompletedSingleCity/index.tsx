@@ -32,8 +32,8 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
       <div className="mb-6">
         <span className="text-2xl font-bold">Miles Completed Per Year</span>
         <p className="mb-4 text-gray-dark">
-          Subtitle Subtitle Subtitle Subtitle Subtitle Subtitle Subtitle
-          Subtitle Subtitle
+          Yearly totals of completed protected bike lanes and “All Ages and
+          Abilities” infrastructure, as tracked by city data sources.
         </p>
       </div>
 

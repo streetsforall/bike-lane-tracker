@@ -65,12 +65,12 @@ function MilesCompletedMultiCity({
       <ul className="mt-4 list-disc space-y-1 pl-5 text-xs text-gray">
         <li>Chart last updated: {formatDate(lastUpdatedAt)}.</li>
         <li>
-          2025 census population totals used for the &quot;Per 100k
-          Population&quot; chart.
-        </li>
-        <li>
           The data used in this chart is maintained manually. The chart may not
           reflect the most current status for all locations.
+        </li>
+        <li>
+          2025 census population totals used for the &quot;Per 100k
+          Population&quot; chart.
         </li>
       </ul>
     </section>
