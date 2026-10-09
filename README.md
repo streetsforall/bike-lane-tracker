@@ -63,7 +63,7 @@ Entrypoint: `etl/src/main.py`
 
 **Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`
 filled in — unlike other statuses, they're not filtered out for lacking one. `gap` rows
-are excluded from `network_coverage`'s coverage-gap analysis (see below) and from
+are excluded from `network_coverage`'s coverage-gap analysis and from
 frontend pipeline/in-progress aggregates.
 
 #### Protected Totals (`protectedBikewaysTotals.json`)
