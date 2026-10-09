@@ -1,31 +1,12 @@
 import type { DataSource, DataSourceEntry } from '../@types/dataSource';
 import type { City } from '../utils/constants';
+import { CITY_CONTENT } from '../utils/cityContent';
 import { formatDate } from '../utils/formatting';
 
 // The ETL pipeline (etl/src/main.py) does not yet write a processing
 // timestamp anywhere, so this is updated by hand whenever the pipeline is
 // re-run. TODO: replace with a real value written by the ETL pipeline.
 const DATA_LAST_PROCESSED_DATE = '2026-09-01';
-
-const COMPLETED_BIKE_LANE_SOURCES_LA: DataSource[] = [
-  {
-    label: 'LA GeoHub — LA City Bikeways',
-    url: 'https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about',
-    updatedAt: '#TODO: PULL FROM SOURCE',
-  },
-];
-const COMPLETED_BIKE_LANE_SOURCES_SF: DataSource[] = [
-  {
-    label: 'SFMTA Open Data — Bikeway Network',
-    url: 'https://data.sf.gov/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data',
-    updatedAt: '#TODO: PULL FROM SOURCE',
-  },
-  {
-    label: 'SFMTA Open Data — Slow Streets',
-    url: 'https://data.sf.gov/Transportation/Slow-Streets/hkz3-itiu/about_data',
-    updatedAt: '#TODO: PULL FROM SOURCE',
-  },
-];
 
 const PIPELINE_BIKE_LANE_SOURCES: DataSource[] = [
   {
@@ -34,36 +15,15 @@ const PIPELINE_BIKE_LANE_SOURCES: DataSource[] = [
   },
 ];
 
-const HIGH_INJURY_NETWORK_SOURCES_LA: DataSource[] = [
-  {
-    label: 'Los Angeles Vision Zero High Injury Network',
-    url: 'https://geohub.lacity.org/datasets/ladot::high-injury-network-2024/about?layer=10',
-    updatedAt: 'Jan 7, 2026',
-  },
-];
-const HIGH_INJURY_NETWORK_SOURCES_SF: DataSource[] = [
-  {
-    label: 'San Francisco Vision Zero High Injury Network',
-    url: 'https://data.sf.gov/Health-and-Social-Services/Map-of-2024-High-Injury-Network/je98-scwe',
-    updatedAt: 'Apr 13, 2026',
-  },
-];
-
 function getDataSources(city: City): DataSourceEntry[] {
-  const completedBikeLaneSources =
-    city === 'Los Angeles'
-      ? COMPLETED_BIKE_LANE_SOURCES_LA
-      : COMPLETED_BIKE_LANE_SOURCES_SF;
-  const highInjuryNetworkSources =
-    city === 'Los Angeles'
-      ? HIGH_INJURY_NETWORK_SOURCES_LA
-      : HIGH_INJURY_NETWORK_SOURCES_SF;
+  const { completedBikeLanes, highInjuryNetwork } =
+    CITY_CONTENT[city].dataSources;
 
   return [
     {
       id: 'protected-bike-lanes-completed',
       title: 'Protected Bike Lanes - Completed',
-      sources: completedBikeLaneSources,
+      sources: completedBikeLanes,
     },
     {
       id: 'protected-bike-lanes-pipeline',
@@ -73,7 +33,7 @@ function getDataSources(city: City): DataSourceEntry[] {
     {
       id: 'high-injury-network',
       title: 'High Injury Network',
-      sources: highInjuryNetworkSources,
+      sources: highInjuryNetwork,
       notes: '#TODO: Description of what a High Injury Network Is.',
     },
     {

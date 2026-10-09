@@ -1,16 +1,10 @@
 import { Icon } from '@iconify/react';
 
 import type { City } from '../utils/constants';
-
-const METHODOLOGY_BIKEWAY_CLASSES: Record<City, string> = {
-  'San Francisco':
-    'bikeways designated by SFMTA as Class I (off-street path), Class IV (on-street separated bikeway), and Slow Streets as All Ages and Abilities infrastructure.',
-  'Los Angeles':
-    'bikeways designated by MTA as Class I (off-street path), Class IV (on-street separated bikeway) as All Ages and Abilities infrastructure.',
-};
+import { CITY_CONTENT } from '../utils/cityContent';
 
 function Methodology({ selectedCity }: { selectedCity: City }) {
-  const bikewayClasses = METHODOLOGY_BIKEWAY_CLASSES[selectedCity];
+  const bikewayClasses = CITY_CONTENT[selectedCity].methodologyBikewayClasses;
 
   const sections = [
     {

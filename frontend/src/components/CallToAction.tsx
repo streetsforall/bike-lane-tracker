@@ -1,13 +1,11 @@
-function CallToAction() {
+import type { ReactNode } from 'react';
+
+function CallToAction({ children }: { children: ReactNode }) {
   return (
     <section className="border-t border-gray-light pt-8">
       <h2 className="font-bold text-2xl">Call to Action</h2>
       <p className="text-lg mt-2">Take action!</p>
-      <p className="text-lg mt-2">
-        Tell Mayor Lurie and SFMTA that you’re ready for the city to{' '}
-        <strong>close the gaps</strong> in the city’s most popular and critical
-        crosstown routes.
-      </p>
+      <p className="text-lg mt-2">{children}</p>
 
       {/* TODO: wire up real action link (SF: embed Action Network form) */}
       <a
