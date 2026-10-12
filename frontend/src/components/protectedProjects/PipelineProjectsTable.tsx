@@ -114,7 +114,7 @@ function PipelineProjectsTable({
         {renderStatusBadge('planning', STATUS_LABELS['planning'])}, and{' '}
         <strong>{stalledCount}</strong> {pluralizeIsOrAreResolver(stalledCount)}{' '}
         in {renderStatusBadge('stalled', STATUS_LABELS['stalled'])}. Click a
-        row's 'More Info' link to view additional project details.
+        project's 'More Info' link to view additional project details.
       </p>
       <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
         <Table
