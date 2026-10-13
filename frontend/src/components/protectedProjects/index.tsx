@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import ProjectMap from './map/ProjectMap';
-import ProjectTable from './ProjectTable';
-import CoverageStats from './CoverageStats';
-import { type Projects } from '../../../@types/project';
-import { type CoverageGaps } from '../../../@types/coverageGap';
-import {
-  type CoverageSelection,
-  type NetworkLayerKey,
-} from '../../../@types/map';
-import { type City } from '../../../utils/constants';
-import { mergeProjects } from '../../../utils/calculations';
+import ProjectMap from './projectMap';
+import PipelineProjectsTable from './PipelineProjectsTable';
+import CriticalNetworkGaps from './CriticalNetworkGaps';
+import CoverageStats from './coverageStats';
+import { type Projects } from '../../@types/project';
+import { type CoverageGaps } from '../../@types/coverageGap';
+import { type CoverageSelection, type NetworkLayerKey } from '../../@types/map';
+import { type City } from '../../utils/constants';
+import { mergeProjects } from '../../utils/calculations';
 
-function ProjectSection({
+function ProtectedProjects({
   projects,
   coverageGapsData,
   selectedCity,
@@ -20,7 +18,17 @@ function ProjectSection({
   coverageGapsData: CoverageGaps;
   selectedCity: City;
 }) {
-  const projectsMerged = mergeProjects(projects.features);
+  const gapProjects = projects.features.filter(
+    (project) => project.properties.status === 'gap',
+  );
+  const hasGapData = gapProjects.length > 0;
+
+  // Gap projects are kept out of mergeProjects. Merging is done by street name, and
+  // gap rows without one all normalize to default "UNLABELED", which would group
+  // distinct gap projects into a single merged feature.
+  const projectsMerged = mergeProjects(
+    projects.features.filter((project) => project.properties.status !== 'gap'),
+  );
 
   const completedProjects = projectsMerged.filter(
     (project) => project.properties.status === 'complete',
@@ -37,12 +45,17 @@ function ProjectSection({
     type: 'FeatureCollection',
     features: pipelineProjects,
   };
+  const gapProjectsGeoJson: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: gapProjects,
+  };
 
   const [networkLayers, setNetworkLayers] = useState<
     Record<NetworkLayerKey, boolean>
   >({
     completed: true,
     pipeline: true,
+    gap: false,
     highInjuryNetwork: false,
   });
   const onToggleNetworkLayer = (key: NetworkLayerKey) =>
@@ -59,19 +72,23 @@ function ProjectSection({
           selectedCity={selectedCity}
           networkLayers={networkLayers}
           onToggleNetworkLayer={onToggleNetworkLayer}
+          hasGapData={hasGapData}
           coverageChoice={coverageChoice}
           onCoverageChoiceChange={setCoverageChoice}
           completedProjectsGeoJson={completedProjectsGeoJson}
           pipelineProjectsGeoJson={pipelineProjectsGeoJson}
+          gapProjectsGeoJson={gapProjectsGeoJson}
           coverageGapsData={coverageGapsData}
         />
 
         <CoverageStats coverageGapsData={coverageGapsData} />
 
-        <ProjectTable projectsMerged={pipelineProjects} />
+        <PipelineProjectsTable projectsMerged={pipelineProjects} />
+
+        {hasGapData && <CriticalNetworkGaps gapProjects={gapProjects} />}
       </div>
     </section>
   );
 }
 
-export default ProjectSection;
+export default ProtectedProjects;

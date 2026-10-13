@@ -1,8 +1,8 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
-import type { LaneMilesByYear, Projects } from '../../../@types/project';
-import { summarizeCompletedLaneMilesByYear } from '../../../utils/calculations';
-import { DEFAULT_YEAR } from '../../../utils/constants';
+import type { LaneMilesByYear, Projects } from '../../@types/project';
+import { summarizeCompletedLaneMilesByYear } from '../../utils/calculations';
+import { DEFAULT_YEAR } from '../../utils/constants';
 
 // TODO: Currently Displaying prorated miles because completion month data currently unreliable
 function getPrevYearProratedMiles(milesByYear: LaneMilesByYear[]) {
@@ -31,6 +31,10 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
     <section>
       <div className="mb-6">
         <span className="text-2xl font-bold">Miles Completed Per Year</span>
+        <p className="mb-4 text-gray-dark">
+          Yearly totals of completed protected bike lanes and “All Ages and
+          Abilities” infrastructure, as tracked by city data sources.
+        </p>
       </div>
 
       <div className="h-full">

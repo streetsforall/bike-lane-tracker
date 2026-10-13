@@ -48,18 +48,23 @@ Entrypoint: `etl/src/main.py`
 
 #### Bike Network (`protectedBikeways{City}.json`)
 
-| Column                                    | Description                                                           |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| `source_id`                               | Source record identifier                                              |
-| `street_name`, `street_from`, `street_to` | Segment street labeling                                               |
-| `project_name`, `project_url`             | Project metadata when available                                       |
-| `bikeway_class`                           | Normalized bikeway class                                              |
-| `completion_year`, `completion_month`     | Completion date fields                                                |
-| `status`                                  | Normalized status (`complete`, `construction`, `planning`, `stalled`) |
-| `lane_miles`                              | Segment length in miles                                               |
-| `geometry`                                | Segment geometry                                                      |
-| `city`, `source`                          | City and source labels                                                |
-| `source_updated_at`                       | Source update timestamp                                               |
+| Column                                         | Description                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| `source_id`                                    | Source record identifier                                                     |
+| `street_name`, `street_from`, `street_to`      | Segment street labeling                                                      |
+| `project_name`, `project_url`, `project_notes` | Project metadata when available                                              |
+| `bikeway_class`                                | Normalized bikeway class                                                     |
+| `completion_year`, `completion_month`          | Completion date fields                                                       |
+| `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`) |
+| `lane_miles`                                   | Segment length in miles                                                      |
+| `geometry`                                     | Segment geometry                                                             |
+| `city`, `source`                               | City and source labels                                                       |
+| `source_updated_at`                            | Source update timestamp                                                      |
+
+**Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`
+filled in — unlike other statuses, they're not filtered out for lacking one. `gap` rows
+are excluded from `network_coverage`'s coverage-gap analysis and from
+frontend pipeline/in-progress aggregates.
 
 #### Protected Totals (`protectedBikewaysTotals.json`)
 
@@ -73,13 +78,13 @@ Entrypoint: `etl/src/main.py`
 
 #### Coverage Gaps (`coverageGaps*.json`)
 
-| Column        | Description                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `geometry`    | Census block piece geometry                                                                                                                       |
-| `covered`     | `true` if within 0.25 miles of a network feature of any status, `false` otherwise                                                                               |
+| Column        | Description                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `geometry`    | Census block piece geometry                                                                                                                      |
+| `covered`     | `true` if within 0.25 miles of a network feature of any status, `false` otherwise                                                                |
 | `status`      | Normalized status of the nearest-priority covering feature (`complete`, `construction`, `planning`, `stalled`); `null` when `covered` is `false` |
-| `population`  | Prorated population within this piece                                                                                                             |
-| `pop_density` | Population per square mile within this piece                                                                                                      |
+| `population`  | Prorated population within this piece                                                                                                            |
+| `pop_density` | Population per square mile within this piece                                                                                                     |
 
 ### Current ETL Structure
 
@@ -140,7 +145,6 @@ Set these before running in your `.env` file:
 - `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/1050433))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_PROTECTED_TOTALS_TABLE_ID` (required)
 - `CENSUS_API_KEY` (required, key instructions [here](https://api.census.gov/data/key_signup.html))
 

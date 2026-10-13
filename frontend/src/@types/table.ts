@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 interface TableColumn {
   id: string;
   label: string;
+  className?: string;
+  sortable?: boolean;
 }
 
 type TableRow = {

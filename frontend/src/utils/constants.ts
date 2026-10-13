@@ -75,6 +75,7 @@ const COLORS = {
   GRAY_DARK: getPropertyFromCss('--color-gray-dark'),
   ORANGE: getPropertyFromCss('--color-orange'),
   RED: getPropertyFromCss('--color-red'),
+  WHITE: getPropertyFromCss('--color-white'),
 };
 
 const BREAKPOINTS = {
@@ -87,6 +88,9 @@ const BREAKPOINTS = {
 };
 
 /* Maps */
+
+// Shared by the coverage fill layer and its legend swatches so they render the same color.
+const COVERAGE_FILL_OPACITY = 0.4;
 
 const MAP_CONFIG: Record<City, MapConfig> = {
   'San Francisco': {
@@ -120,6 +124,7 @@ export {
   COLORS,
   BREAKPOINTS,
   MAP_CONFIG,
+  COVERAGE_FILL_OPACITY,
   CHART_YEAR_RANGE_LONG,
   CHART_YEAR_RANGE_SHORT,
 };

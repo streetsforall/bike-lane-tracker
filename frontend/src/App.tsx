@@ -4,15 +4,19 @@ import '@fontsource-variable/inter';
 import './App.css';
 import Home from './pages/home';
 import CityPage from './pages/cityPage';
+import Footer from './components/Footer';
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/la" element={<CityPage city="Los Angeles" />} />
-      <Route path="/sf" element={<CityPage city="San Francisco" />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/la" element={<CityPage city="Los Angeles" />} />
+        <Route path="/sf" element={<CityPage city="San Francisco" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Footer />
+    </>
   );
 }
 

@@ -7,6 +7,7 @@ COLUMNS_NETWORK = [
     "street_to",
     "project_name",
     "project_url",
+    "project_notes",
     "bikeway_class",
     "completion_year",
     "completion_month",
@@ -31,6 +32,7 @@ class Status(enum.Enum):
     CONSTRUCTION = "construction"
     PLANNING = "planning"
     STALLED = "stalled"
+    GAP = "gap"
 
 
 class BikewayClass(enum.Enum):

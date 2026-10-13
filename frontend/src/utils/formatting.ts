@@ -20,4 +20,27 @@ function formatDate(rawDate: string | Date) {
   return dateFormat.format(date);
 }
 
-export { formatDate };
+// Returns 'is' for a count of 1, otherwise 'are'
+function pluralizeIsOrAreResolver(count: number) {
+  return count === 1 ? 'is' : 'are';
+}
+
+// Converts an all-caps street name to title case, e.g. "O'SHAUGHNESSY BLVD" -> "O'Shaughnessy Blvd"
+function toTitleCase(streetName: string) {
+  // capitalize the first letter of each word, including after hyphens,
+  // a leading "O'" (O'Shaughnessy) and a leading "Mc" (McDowell)
+  return streetName
+    .toLowerCase()
+    .replace(/(?<=^|[\s-]|\bo'|\bmc)\w/g, (char) => char.toUpperCase());
+}
+
+// Abbreviates thousands to "k" (rounded to one decimal), e.g. 24000 -> "24k", 7500 -> "7.5k"
+function formatNumber(value: number) {
+  if (Math.abs(value) >= 1000) {
+    return `${Math.round(value / 100) / 10}k`;
+  }
+
+  return value.toLocaleString();
+}
+
+export { formatDate, formatNumber, toTitleCase, pluralizeIsOrAreResolver };

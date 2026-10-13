@@ -2,11 +2,12 @@ import type {
   CoverageChoice,
   CoverageSelection,
   NetworkLayerKey,
-} from '../../../../@types/map';
+} from '../../../@types/map';
 
 const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
   { key: 'pipeline', label: 'Pipeline' },
+  { key: 'gap', label: 'Critical Gap' },
   { key: 'highInjuryNetwork', label: 'High Injury' },
 ];
 
@@ -43,7 +44,7 @@ function ToggleRow<Key extends string>({
             type="button"
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
-            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
               isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
             }`}
           >
@@ -58,19 +59,25 @@ function ToggleRow<Key extends string>({
 function LayerToggle({
   networkLayers,
   onToggleNetworkLayer,
+  hasGapData,
   coverageChoice,
   onCoverageChoiceChange,
 }: {
   networkLayers: Record<NetworkLayerKey, boolean>;
   onToggleNetworkLayer: (key: NetworkLayerKey) => void;
+  hasGapData: boolean;
   coverageChoice: CoverageSelection;
   onCoverageChoiceChange: (choice: CoverageSelection) => void;
 }) {
+  const networkLayerOptions = hasGapData
+    ? NETWORK_LAYERS
+    : NETWORK_LAYERS.filter((layer) => layer.key !== 'gap');
+
   return (
-    <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
+    <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-2">
       <ToggleRow
         title="Network"
-        options={NETWORK_LAYERS}
+        options={networkLayerOptions}
         isActive={(key) => networkLayers[key]}
         onSelect={onToggleNetworkLayer}
       />

@@ -5,6 +5,7 @@ const STATUS_LABELS = {
   construction: 'Construction',
   planning: 'Planning',
   stalled: 'Stalled',
+  gap: 'Critical Gap',
 } as const;
 type Status = keyof typeof STATUS_LABELS;
 
@@ -23,6 +24,7 @@ interface ProjectProperties {
   streetTo: string | null;
   projectName: string | null;
   projectUrl: string | null;
+  projectNotes: string | null;
   bikewayClass: string;
   completionYear: number | null;
   completionMonth: number | null;
@@ -39,10 +41,12 @@ interface PopupInfo {
   name: string | null;
   projectName: string | null;
   projectUrl: string | null;
+  projectNotes: string | null;
   status: Status;
   miles: number;
   completedLabel: string;
   showStatus: boolean;
+  isGap: boolean;
 }
 
 interface ProjectTableColumn extends TableColumn {

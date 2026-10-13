@@ -17,10 +17,10 @@ import {
   COLORS,
   FONT,
   LINE_HEIGHT,
-} from '../../../utils/constants';
-import { getRoundedScaleMaxMiles } from '../../../utils/styling';
+} from '../../utils/constants';
+import { getRoundedScaleMaxMiles } from '../../utils/styling';
 
-import type { LaneMilesByYear } from '../../../@types/project';
+import type { LaneMilesByYear } from '../../@types/project';
 
 ChartJS.register(
   CategoryScale,
@@ -70,8 +70,8 @@ function MilesCompletedSingleBarChart({
       parsing: { xAxisKey: 'completionYear', yAxisKey: 'laneMiles' },
       backgroundColor: function (context) {
         return isLastIndex(context.dataIndex, filteredMilesByYear)
-          ? COLORS.PURPLE_DARK
-          : COLORS.PURPLE_LIGHT;
+          ? COLORS.GREEN
+          : COLORS.GREEN_LIGHT;
       },
       borderRadius: 8,
       borderWidth: 0,
