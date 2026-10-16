@@ -1,6 +1,6 @@
-from .pipeline import run_bike_network_los_angeles_pipeline, run_bike_network_san_francisco_pipeline
+from .pipeline import fetch_and_transform_network_segments, merge_and_write_network_projects
 
 __all__ = [
-    "run_bike_network_los_angeles_pipeline",
-    "run_bike_network_san_francisco_pipeline",
+    "fetch_and_transform_network_segments",
+    "merge_and_write_network_projects",
 ]

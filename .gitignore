@@ -13,6 +13,9 @@ frontend/dist
 dist-ssr
 *.local
 
+# test
+.pytest_cache/
+
 # etl
 __pycache__/
 *.pyc

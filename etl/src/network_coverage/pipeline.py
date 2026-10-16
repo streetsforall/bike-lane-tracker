@@ -7,7 +7,7 @@ import geopandas as gpd
 from shapely.ops import unary_union
 
 from src.bike_networks.constants import Status
-from src.config import CRS, DATA_DIR_FINAL
+from src.config import CRS
 from src.writers import write_geoframe_to_json
 
 from .fetch_census import build_and_cache_census_data
@@ -32,7 +32,7 @@ def _auto_utm_epsg(gdf: gpd.GeoDataFrame) -> int:
 
 def compute_coverage_gaps(
     census_path: Path,
-    network_features_path: Path,
+    network_features: gpd.GeoDataFrame,
     distance_miles: float = DEFAULT_DISTANCE_MILES,
 ) -> gpd.GeoDataFrame:
     """
@@ -56,18 +56,17 @@ def compute_coverage_gaps(
     census_path:
         GeoJSON file containing census block polygons. Each feature must have a
         ``prorated_population`` property.
-    network_features_path:
-        GeoJSON file defining the features of interest (e.g. bike lanes as LineStrings). Each
-        feature must have a ``status`` property.
+    network_features:
+        Features of interest (e.g. bike lane segments as LineStrings). Must have a ``status``
+        column.
     distance_miles:
         Buffer radius in miles. Defaults to 0.25 (quarter mile).
     """
     census_gdf = gpd.read_file(census_path)
-    features_gdf = gpd.read_file(network_features_path)
 
     utm_epsg = _auto_utm_epsg(census_gdf)
     census_proj = census_gdf.to_crs(epsg=utm_epsg)
-    features_proj = features_gdf.to_crs(epsg=utm_epsg)
+    features_proj = network_features.to_crs(epsg=utm_epsg)
 
     distance_m = distance_miles * MILES_TO_METERS
     status_unions = []
@@ -126,19 +125,18 @@ def compute_coverage_gaps(
 # ---------------------------------------------------------------------------
 
 
-def run_network_coverage_pipeline(city: str) -> None:
+def run_network_coverage_pipeline(city: str, network_segments: gpd.GeoDataFrame) -> None:
     """Run the network coverage pipeline for *city*.
 
     Builds and caches census tract data if not already present, then computes
-    status-tagged coverage gaps for bike network features.
+    status-tagged coverage gaps for the city's unmerged bike network segments.
     """
     city_camel = city.replace(" ", "")
 
     census_path = build_and_cache_census_data(city)
-    network_path = DATA_DIR_FINAL / f"protectedBikeways{city_camel}.json"
 
     coverage_gaps = compute_coverage_gaps(
-        census_path=census_path, network_features_path=network_path
+        census_path=census_path, network_features=network_segments
     )
 
     write_geoframe_to_json(coverage_gaps, f"coverageGaps{city_camel}.json")

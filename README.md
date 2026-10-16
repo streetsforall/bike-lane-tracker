@@ -30,8 +30,8 @@ Entrypoint: `etl/src/main.py`
 
 1. Run protected totals pipeline.
 2. For each city (`Los Angeles`, `San Francisco`):
-   - Run bike network pipeline.
-   - Run network coverage pipeline (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
+   - Run bike network pipeline (merges segments into one feature per project).
+   - Run network coverage pipeline on the unmerged segments (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
 
 ### Sources
 
@@ -48,16 +48,21 @@ Entrypoint: `etl/src/main.py`
 
 #### Bike Network (`protectedBikeways{City}.json`)
 
+Each row is a project: segments sharing `street_name`, `completion_year`, and `status` are merged
+into one feature (`etl/src/bike_networks/merge.py`). `lane_miles` is summed, geometries are
+combined into a `MultiLineString`, and all other fields come from the group's first segment in the
+ETL's deterministic sort order. `gap` rows are never merged.
+
 | Column                                         | Description                                                                  |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `source_id`                                    | Source record identifier                                                     |
+| `source_id`                                    | Source record identifier (first segment's, for merged rows)                  |
 | `street_name`, `street_from`, `street_to`      | Segment street labeling                                                      |
 | `project_name`, `project_url`, `project_notes` | Project metadata when available                                              |
 | `bikeway_class`                                | Normalized bikeway class                                                     |
 | `completion_year`, `completion_month`          | Completion date fields                                                       |
 | `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`) |
-| `lane_miles`                                   | Segment length in miles                                                      |
-| `geometry`                                     | Segment geometry                                                             |
+| `lane_miles`                                   | Length in miles, summed across merged segments                               |
+| `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                        |
 | `city`, `source`                               | City and source labels                                                       |
 | `source_updated_at`                            | Source update timestamp                                                      |
 
@@ -91,7 +96,7 @@ frontend pipeline/in-progress aggregates.
 - `etl/src/main.py`: orchestration entrypoint
 - `etl/src/clients.py`: API clients for ArcGIS, Socrata, and Baserow
 - `etl/src/writers.py`: deterministic JSON and GeoJSON writers
-- `etl/src/bike_networks/`: fetch + transform + output for SF/LA network segments
+- `etl/src/bike_networks/`: fetch + transform + merge + output for SF/LA network segments
 - `etl/src/protected_totals/`: transform and export protected totals by year
 - `etl/src/network_coverage/`: compute status-tagged coverage gaps
   - `fetch_census.py`: download, process, and cache city census tract data
