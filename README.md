@@ -179,7 +179,7 @@ Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 
 ### Data Notes
 
-On the frontend, bike segments are currently grouped by `street_name`, `status`, and `completion_year`.
+Bike segments are merged into projects by `street_name`, `status`, and `completion_year` in the ETL. The frontend renders the merged features as-is.
 
 ## Baserow - Manually Maintained Data
 

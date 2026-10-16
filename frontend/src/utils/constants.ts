@@ -9,7 +9,7 @@ import losAngelesBoundaryData from '../data/boundaryLosAngeles.json';
 import sanFranciscoBoundaryData from '../data/boundarySanFrancisco.json';
 import losAngelesHighInjuryNetworkData from '../data/highInjuryNetworkLosAngeles.json';
 import sanFranciscoHighInjuryNetworkData from '../data/highInjuryNetworkSanFrancisco.json';
-import type { Projects } from '../@types/project';
+import type { Projects, Status } from '../@types/project';
 import type { CoverageGaps } from '../@types/coverageGap';
 
 /* App Config */
@@ -20,6 +20,9 @@ const DEFAULT_YEAR =
 const CHART_YEAR_RANGE_LONG = 10; // number of years to show in single bar chart
 
 const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar chart
+
+// Statuses of projects that are in progress: not yet complete, and not a critical gap
+const PIPELINE_STATUSES: Status[] = ['construction', 'planning', 'stalled'];
 
 const CITY_MAP = {
   'San Francisco': {
@@ -127,4 +130,5 @@ export {
   COVERAGE_FILL_OPACITY,
   CHART_YEAR_RANGE_LONG,
   CHART_YEAR_RANGE_SHORT,
+  PIPELINE_STATUSES,
 };

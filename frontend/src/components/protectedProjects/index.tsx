@@ -6,8 +6,7 @@ import CoverageStats from './coverageStats';
 import { type Projects } from '../../@types/project';
 import { type CoverageGaps } from '../../@types/coverageGap';
 import { type CoverageSelection, type NetworkLayerKey } from '../../@types/map';
-import { type City } from '../../utils/constants';
-import { mergeProjects } from '../../utils/calculations';
+import { PIPELINE_STATUSES, type City } from '../../utils/constants';
 
 function ProtectedProjects({
   projects,
@@ -23,18 +22,12 @@ function ProtectedProjects({
   );
   const hasGapData = gapProjects.length > 0;
 
-  // Gap projects are kept out of mergeProjects. Merging is done by street name, and
-  // gap rows without one all normalize to default "UNLABELED", which would group
-  // distinct gap projects into a single merged feature.
-  const projectsMerged = mergeProjects(
-    projects.features.filter((project) => project.properties.status !== 'gap'),
-  );
-
-  const completedProjects = projectsMerged.filter(
+  // Segments are already merged into projects by the ETL (etl/src/bike_networks/merge.py).
+  const completedProjects = projects.features.filter(
     (project) => project.properties.status === 'complete',
   );
-  const pipelineProjects = projectsMerged.filter(
-    (project) => project.properties.status !== 'complete',
+  const pipelineProjects = projects.features.filter((project) =>
+    PIPELINE_STATUSES.includes(project.properties.status),
   );
 
   const completedProjectsGeoJson: GeoJSON.FeatureCollection = {
@@ -83,7 +76,7 @@ function ProtectedProjects({
 
         <CoverageStats coverageGapsData={coverageGapsData} />
 
-        <PipelineProjectsTable projectsMerged={pipelineProjects} />
+        <PipelineProjectsTable projects={pipelineProjects} />
 
         {hasGapData && <CriticalNetworkGaps gapProjects={gapProjects} />}
       </div>
