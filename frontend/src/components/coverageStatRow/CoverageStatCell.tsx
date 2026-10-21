@@ -1,4 +1,4 @@
-function CoverageStat({
+function CoverageStatCell({
   label,
   population,
   percent,
@@ -20,4 +20,4 @@ function CoverageStat({
   );
 }
 
-export default CoverageStat;
+export default CoverageStatCell;

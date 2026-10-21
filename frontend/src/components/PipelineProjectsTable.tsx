@@ -2,10 +2,10 @@ import {
   STATUS_LABELS,
   type ProjectTableColumn,
   type Project,
-} from '../../@types/project';
-import MoreInfoLink from '../shared/MoreInfoLink';
-import Table from '../shared/Table';
-import { toTitleCase, pluralizeIsOrAreResolver } from '../../utils/formatting';
+} from '../@types/project';
+import MoreInfoLink from './shared/MoreInfoLink';
+import Table from './shared/Table';
+import { toTitleCase, pluralizeIsOrAreResolver } from '../utils/formatting';
 
 function PipelineProjectsTable({ projects }: { projects: Project[] }) {
   const renderStatusBadge = (

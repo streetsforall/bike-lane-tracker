@@ -2,11 +2,11 @@ import { useState } from 'react';
 import ProjectMap from './projectMap';
 import PipelineProjectsTable from './PipelineProjectsTable';
 import CriticalNetworkGaps from './CriticalNetworkGaps';
-import CoverageStats from './coverageStats';
-import { type Projects } from '../../@types/project';
-import { type CoverageGaps } from '../../@types/coverageGap';
-import { type CoverageSelection, type NetworkLayerKey } from '../../@types/map';
-import { PIPELINE_STATUSES, type City } from '../../utils/constants';
+import CoverageStatRow from './coverageStatRow';
+import { type Projects } from '../@types/project';
+import { type CoverageGaps } from '../@types/coverageGap';
+import { type CoverageSelection, type NetworkLayerKey } from '../@types/map';
+import { PIPELINE_STATUSES, type City } from '../utils/constants';
 
 function ProtectedProjects({
   projects,
@@ -74,7 +74,7 @@ function ProtectedProjects({
           coverageGapsData={coverageGapsData}
         />
 
-        <CoverageStats coverageGapsData={coverageGapsData} />
+        <CoverageStatRow coverageGapsData={coverageGapsData} />
 
         <PipelineProjectsTable projects={pipelineProjects} />
 
