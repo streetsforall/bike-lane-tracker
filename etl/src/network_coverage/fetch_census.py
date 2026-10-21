@@ -9,10 +9,10 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
-import requests
 from shapely.validation import make_valid
 from tqdm import tqdm
 
+from src.clients import SESSION
 from src.config import CRS, DATA_DIR_RAW, DATA_DIR_REFERENCE, City
 from src.writers import write_city_census_blocks
 
@@ -32,7 +32,7 @@ CITY_CENSUS_PRESETS = {
 
 def _download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
     """Download a zipped shapefile from *url* and return as a GeoDataFrame."""
-    resp = requests.get(url, stream=True, timeout=300)
+    resp = SESSION.get(url, stream=True, timeout=300)
     resp.raise_for_status()
 
     total = int(resp.headers.get("content-length", 0))
@@ -74,7 +74,7 @@ def _fetch_tract_populations(state_fips: str, county_fips: str) -> pd.DataFrame:
     if api_key:
         params["key"] = api_key
 
-    resp = requests.get("https://api.census.gov/data/2020/dec/pl", params=params, timeout=120)
+    resp = SESSION.get("https://api.census.gov/data/2020/dec/pl", params=params, timeout=120)
     resp.raise_for_status()
 
     # The Census API can occasionally return plain-text error pages with HTTP 200.

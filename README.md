@@ -94,7 +94,7 @@ frontend pipeline/in-progress aggregates.
 ### Current ETL Structure
 
 - `etl/src/main.py`: orchestration entrypoint
-- `etl/src/clients.py`: API clients for ArcGIS, Socrata, and Baserow
+- `etl/src/clients.py`: API clients for ArcGIS, Socrata, and Baserow. All source requests (including census downloads) share one session with retries and timeouts.
 - `etl/src/writers.py`: deterministic JSON and GeoJSON writers
 - `etl/src/bike_networks/`: fetch + transform + merge + output for SF/LA network segments
 - `etl/src/protected_totals/`: transform and export protected totals by year
