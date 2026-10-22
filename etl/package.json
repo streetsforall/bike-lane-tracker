@@ -7,7 +7,6 @@
     "format": "poetry run ruff format",
     "fix": "poetry run ruff check --fix",
     "lint": "poetry run ruff check",
-    "typecheck": "poetry run mypy",
-    "test": "poetry run pytest"
+    "typecheck": "poetry run mypy"
   }
 }

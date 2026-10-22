@@ -7,10 +7,8 @@ from .constants import MERGE_KEY_COLUMNS, Status
 
 
 def combine_line_geometries(geometries: gpd.GeoSeries) -> BaseGeometry | None:
-    """Combines a group's line geometries into a single MultiLineString, keeping part order.
-
-    A group with only one line geometry keeps it unchanged. Null and non-line geometries are
-    skipped; if there are no line geometries at all, the first geometry is kept as-is.
+    """
+    Combines a group's line geometries into a single MultiLineString, keeping part order.
     """
     lines = [geom for geom in geometries if isinstance(geom, (LineString, MultiLineString))]
     if not lines:
@@ -36,12 +34,12 @@ def merge_segments_into_projects(segments: gpd.GeoDataFrame) -> gpd.GeoDataFrame
     segments_to_merge = segments[~is_gap]
     gap_segments = segments[is_gap]
 
-    # ngroup() numbers groups by first appearance, so grouping on it keeps that order.
+    # numbers groups by first appearance, so grouping on it keeps that order.
     group_ids = segments_to_merge.groupby(MERGE_KEY_COLUMNS, sort=False, dropna=False).ngroup()
+
     groups = segments_to_merge.groupby(group_ids, sort=True)
 
-    # head(1) keeps each group's first row as-is (nulls included), in ascending group order.
-    projects = groups.head(1).copy()
+    projects = groups.head(1).copy()  # chooses group's first row as-is (nulls included)
     projects["lane_miles"] = groups["lane_miles"].sum(min_count=1).round(5).to_numpy()
     projects["geometry"] = groups["geometry"].agg(combine_line_geometries).to_numpy()
 
