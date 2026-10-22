@@ -44,6 +44,10 @@ const LINE_SOURCE_IDS: LineSourceId[] = [
 // Config
 const mapStyle = import.meta.env.VITE_MAP_STYLE;
 
+// MAP_CONFIG zooms are tuned for the full-size map, whose height is capped at
+// this size (max-h-[640px] below).
+const FULL_MAP_SIZE_PX = 640;
+
 // How long a hover popup lingers after the pointer leaves its line, giving
 // the user time to move onto the popup (e.g. to click the project link).
 const POPUP_HIDE_DELAY_MS = 300;
@@ -136,6 +140,19 @@ function ProjectMap({
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
   const highInjuryNetworkData = CITY_MAP[selectedCity].highInjuryNetworkData;
   const mapRef = useRef<MapRef>(null);
+
+  // The map's rendered size, measured before the map mounts. This code
+  // ensures smaller maps (small screens) start zoomed out by how much smaller
+  // they are than the full-size map, so the whole city stays in view. Each
+  // zoom level doubles the scale, hence log2.
+  const [mapSize, setMapSize] = useState<number | null>(null);
+  const measureMapContainer = useCallback((element: HTMLDivElement | null) => {
+    if (element) {
+      setMapSize(Math.min(element.clientWidth, element.clientHeight));
+    }
+  }, []);
+  const zoomOffset =
+    mapSize === null ? 0 : Math.min(0, Math.log2(mapSize / FULL_MAP_SIZE_PX));
 
   // states
   const [activeFeature, setActiveFeature] = useState<{
@@ -470,7 +487,9 @@ function ProjectMap({
   ];
 
   return (
-    <div className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg">
+    // small screens: toggles sit above the map and legends below it;
+    // md+: both are absolutely positioned over the map
+    <div className="relative flex flex-col gap-2 md:block">
       <LayerToggle
         networkLayers={networkLayers}
         onToggleNetworkLayer={onToggleNetworkLayer}
@@ -479,7 +498,177 @@ function ProjectMap({
         onCoverageChoiceChange={onCoverageChoiceChange}
       />
 
-      <div className="absolute left-4 bottom-4 z-10 flex flex-col gap-2">
+      <div
+        ref={measureMapContainer}
+        className="aspect-square max-h-[640px] w-full overflow-hidden rounded-lg"
+      >
+        {mapSize !== null && (
+          <Map
+            ref={mapRef}
+            initialViewState={{
+              longitude: cityMapConfig.INIT_LON,
+              latitude: cityMapConfig.INIT_LAT,
+              zoom: cityMapConfig.INIT_ZOOM + zoomOffset,
+            }}
+            maxBounds={cityMapConfig.MAX_BOUNDS}
+            minZoom={cityMapConfig.MIN_ZOOM + zoomOffset}
+            mapStyle={mapStyle}
+            attributionControl={{ compact: true }}
+            cursor={cursor}
+            onMouseMove={onMouseMove}
+            onMouseOut={scheduleHide}
+            onClick={onClick}
+            onMouseEnter={() => setCursor('pointer')}
+            onMouseLeave={() => setCursor(undefined)}
+            interactiveLayerIds={[
+              'completed-projects-line-invisible',
+              'pipeline-projects-line-invisible',
+              'gap-projects-line-invisible',
+            ]}
+            style={{ height: '100%', width: '100%' }}
+          >
+            <NavigationControl />
+
+            <Source id="city-boundary" type="geojson" data={boundaryData}>
+              <Layer {...boundaryFillStyle} />
+              <Layer {...boundaryStyle} />
+            </Source>
+
+            <Source
+              id="coverage-gaps"
+              type="geojson"
+              data={coverageGapsData}
+              buffer={200}
+            >
+              <Layer {...coverageFillStyle} />
+            </Source>
+
+            <Source
+              id="high-injury-network"
+              type="geojson"
+              data={highInjuryNetworkData}
+              buffer={200}
+            >
+              <Layer {...highInjuryNetworkLineStyle} />
+            </Source>
+
+            {/* generateId uses each feature's array index as the id. Ideally we would use the id from the GeoJSON source, but this only works for integers. */}
+            <Source
+              id="completed-projects"
+              type="geojson"
+              data={completedProjectsGeoJson}
+              buffer={200}
+              generateId={true}
+            >
+              <Layer {...completedLineStyle} />
+              <Layer {...completedLineInvisibleStyle} />
+            </Source>
+
+            <Source
+              id="pipeline-projects"
+              type="geojson"
+              data={pipelineProjectsGeoJson}
+              buffer={200}
+              generateId={true}
+            >
+              <Layer {...pipelineLineStyle} />
+              <Layer {...pipelineLineInvisibleStyle} />
+            </Source>
+
+            <Source
+              id="gap-projects"
+              type="geojson"
+              data={gapProjectsGeoJson}
+              buffer={200}
+              generateId={true}
+            >
+              <Layer {...gapLineStyle} />
+              <Layer {...gapLineInvisibleStyle} />
+            </Source>
+
+            {popupInfo && (
+              <Popup
+                longitude={popupInfo.longitude}
+                latitude={popupInfo.latitude}
+                offset={4}
+                focusAfterOpen={false}
+                closeOnClick={false}
+                onClose={clearActiveFeature}
+              >
+                <div
+                  className="mx-auto flex w-full flex-col items-start px-1 py-1 text-left"
+                  onMouseEnter={cancelHide}
+                  onMouseLeave={scheduleHide}
+                >
+                  <span className="mb-4 block w-full text-center font-bold">
+                    {popupInfo.name}
+                  </span>
+
+                  {popupInfo.isGap ? (
+                    <p className="text-wrap text-left text-sm text-gray-dark">
+                      {popupInfo.projectNotes}
+                    </p>
+                  ) : (
+                    <table className="w-auto border-separate border-spacing-y-2 text-sm">
+                      <tbody>
+                        <tr>
+                          <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                            Lane Miles
+                          </th>
+                          <td className="text-wrap text-left align-top text-gray-dark">
+                            {popupInfo.miles?.toFixed(2)} mi
+                          </td>
+                        </tr>
+                        {popupInfo.showStatus && (
+                          <tr>
+                            <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                              Status
+                            </th>
+                            <td className="text-wrap text-left align-top text-gray-dark">
+                              {STATUS_LABELS[popupInfo.status]}
+                            </td>
+                          </tr>
+                        )}
+                        {popupInfo.projectName && popupInfo.projectUrl && (
+                          <tr>
+                            <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                              Project
+                            </th>
+                            <td className="text-wrap text-left align-top text-blue">
+                              <a
+                                href={popupInfo.projectUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-blue"
+                              >
+                                {popupInfo.projectName}
+                              </a>
+                            </td>
+                          </tr>
+                        )}
+                        {/* if status is complete */}
+                        {STATUS_LABELS[popupInfo.status] ===
+                          STATUS_LABELS.complete && (
+                          <tr>
+                            <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                              Completed
+                            </th>
+                            <td className="text-wrap text-left align-top text-gray-dark">
+                              {popupInfo.completedLabel}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </Popup>
+            )}
+          </Map>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 md:absolute md:bottom-4 md:left-4 md:z-10 md:flex-col md:flex-nowrap">
         {projectStatusItems.length > 0 && (
           <MapLegend title="Project Status" items={projectStatusItems} />
         )}
@@ -506,169 +695,6 @@ function ProjectMap({
           />
         )}
       </div>
-
-      <Map
-        ref={mapRef}
-        initialViewState={{
-          longitude: cityMapConfig.INIT_LON,
-          latitude: cityMapConfig.INIT_LAT,
-          zoom: cityMapConfig.INIT_ZOOM,
-        }}
-        maxBounds={cityMapConfig.MAX_BOUNDS}
-        minZoom={cityMapConfig.MIN_ZOOM}
-        mapStyle={mapStyle}
-        attributionControl={{ compact: true }}
-        cursor={cursor}
-        onMouseMove={onMouseMove}
-        onMouseOut={scheduleHide}
-        onClick={onClick}
-        onMouseEnter={() => setCursor('pointer')}
-        onMouseLeave={() => setCursor(undefined)}
-        interactiveLayerIds={[
-          'completed-projects-line-invisible',
-          'pipeline-projects-line-invisible',
-          'gap-projects-line-invisible',
-        ]}
-        style={{ height: '100%', width: '100%' }}
-      >
-        <NavigationControl />
-
-        <Source id="city-boundary" type="geojson" data={boundaryData}>
-          <Layer {...boundaryFillStyle} />
-          <Layer {...boundaryStyle} />
-        </Source>
-
-        <Source
-          id="coverage-gaps"
-          type="geojson"
-          data={coverageGapsData}
-          buffer={200}
-        >
-          <Layer {...coverageFillStyle} />
-        </Source>
-
-        <Source
-          id="high-injury-network"
-          type="geojson"
-          data={highInjuryNetworkData}
-          buffer={200}
-        >
-          <Layer {...highInjuryNetworkLineStyle} />
-        </Source>
-
-        {/* generateId uses each feature's array index as the id. Ideally we would use the id from the GeoJSON source, but this only works for integers. */}
-        <Source
-          id="completed-projects"
-          type="geojson"
-          data={completedProjectsGeoJson}
-          buffer={200}
-          generateId={true}
-        >
-          <Layer {...completedLineStyle} />
-          <Layer {...completedLineInvisibleStyle} />
-        </Source>
-
-        <Source
-          id="pipeline-projects"
-          type="geojson"
-          data={pipelineProjectsGeoJson}
-          buffer={200}
-          generateId={true}
-        >
-          <Layer {...pipelineLineStyle} />
-          <Layer {...pipelineLineInvisibleStyle} />
-        </Source>
-
-        <Source
-          id="gap-projects"
-          type="geojson"
-          data={gapProjectsGeoJson}
-          buffer={200}
-          generateId={true}
-        >
-          <Layer {...gapLineStyle} />
-          <Layer {...gapLineInvisibleStyle} />
-        </Source>
-
-        {popupInfo && (
-          <Popup
-            longitude={popupInfo.longitude}
-            latitude={popupInfo.latitude}
-            offset={4}
-            focusAfterOpen={false}
-            closeOnClick={false}
-            onClose={clearActiveFeature}
-          >
-            <div
-              className="mx-auto flex w-full flex-col items-start px-1 py-1 text-left"
-              onMouseEnter={cancelHide}
-              onMouseLeave={scheduleHide}
-            >
-              <span className="mb-4 block w-full text-center font-bold">
-                {popupInfo.name}
-              </span>
-
-              {popupInfo.isGap ? (
-                <p className="text-wrap text-left text-sm text-gray-dark">
-                  {popupInfo.projectNotes}
-                </p>
-              ) : (
-                <table className="w-auto border-separate border-spacing-y-2 text-sm">
-                  <tbody>
-                    <tr>
-                      <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                        Lane Miles
-                      </th>
-                      <td className="text-wrap text-left align-top text-gray-dark">
-                        {popupInfo.miles?.toFixed(2)} mi
-                      </td>
-                    </tr>
-                    {popupInfo.showStatus && (
-                      <tr>
-                        <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                          Status
-                        </th>
-                        <td className="text-wrap text-left align-top text-gray-dark">
-                          {STATUS_LABELS[popupInfo.status]}
-                        </td>
-                      </tr>
-                    )}
-                    {popupInfo.projectName && popupInfo.projectUrl && (
-                      <tr>
-                        <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                          Project
-                        </th>
-                        <td className="text-wrap text-left align-top text-blue">
-                          <a
-                            href={popupInfo.projectUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-blue"
-                          >
-                            {popupInfo.projectName}
-                          </a>
-                        </td>
-                      </tr>
-                    )}
-                    {/* if status is complete */}
-                    {STATUS_LABELS[popupInfo.status] ===
-                      STATUS_LABELS.complete && (
-                      <tr>
-                        <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                          Completed
-                        </th>
-                        <td className="text-wrap text-left align-top text-gray-dark">
-                          {popupInfo.completedLabel}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </Popup>
-        )}
-      </Map>
     </div>
   );
 }
