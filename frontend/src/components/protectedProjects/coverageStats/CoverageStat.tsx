@@ -1,3 +1,5 @@
+import { formatNumber } from '../../../utils/formatting';
+
 function CoverageStat({
   label,
   population,
@@ -11,7 +13,7 @@ function CoverageStat({
     <div className="flex-1 flex flex-col items-center rounded-lg border border-gray-light bg-white p-4">
       <span className="leading-tight text-lg">{label}</span>
       <span className="leading-tight font-bold text-3xl">
-        {Math.round(population).toLocaleString()}
+        {formatNumber(Math.round(population))}
       </span>
       <span className="leading-tight text-lg text-gray">
         {percent.toFixed(0)}% of total population
