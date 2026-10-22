@@ -43,7 +43,10 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
 
       {proratedMiles !== null && (
         <div className="flex items-center bg-gray-blue-light p-4 rounded-lg mt-4">
-          <Icon icon="material-symbols:info-outline" className="text-xl mr-1" />
+          <Icon
+            icon="material-symbols:info-outline"
+            className="mr-3 text-2xl sm:mr-1 sm:text-xl"
+          />
           <span>
             At this time last year, {proratedMiles?.toFixed(1)} miles of
             protected bike lanes had been completed.

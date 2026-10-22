@@ -10,8 +10,10 @@ function Home() {
     protectedBikewaysTotalsData as MilesCompleted[];
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-white px-8 py-16 text-center text-black">
-      <h1 className="font-bold text-4xl">Bike and Roll Network Tracker</h1>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-white px-4 py-12 text-center text-black sm:px-8 sm:py-16">
+      <h1 className="font-bold text-3xl sm:text-4xl">
+        Bike and Roll Network Tracker
+      </h1>
 
       <p className="max-w-2xl text-lg">
         Protected bike lanes are an important way for cyclists to get around
@@ -35,7 +37,7 @@ function Home() {
         </Link>
       </div>
 
-      <div className="w-full max-w-4xl rounded-2xl border border-gray-light bg-white p-6 text-left">
+      <div className="w-full max-w-4xl rounded-2xl border border-gray-light bg-white p-4 text-left sm:p-6">
         <MilesCompletedMultiCity
           milesCompletedTotals={milesCompletedTotalsData}
         />

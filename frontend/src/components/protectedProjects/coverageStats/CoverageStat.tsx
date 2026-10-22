@@ -10,7 +10,7 @@ function CoverageStat({
   percent: number;
 }) {
   return (
-    <div className="flex-1 flex flex-col items-center rounded-lg border border-gray-light bg-white p-4">
+    <div className="flex-1 flex flex-col items-center justify-center rounded-lg border border-gray-light bg-white p-4 text-center">
       <span className="leading-tight text-lg">{label}</span>
       <span className="leading-tight font-bold text-3xl">
         {formatNumber(Math.round(population))}

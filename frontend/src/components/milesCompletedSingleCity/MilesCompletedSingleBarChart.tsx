@@ -12,6 +12,7 @@ import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
 import {
+  BREAKPOINTS,
   CHART_YEAR_RANGE_LONG,
   DEFAULT_YEAR,
   COLORS,
@@ -57,11 +58,12 @@ function MilesCompletedSingleBarChart({
     )
     .sort((a, b) => a.completionYear - b.completionYear);
 
-  const scaleMaxMiles = getRoundedScaleMaxMiles(
-    Math.max(...filteredMilesByYear.map((data) => data.laneMiles), 0),
-    5,
-    0.25,
+  const maxMiles = Math.max(
+    ...filteredMilesByYear.map((data) => data.laneMiles),
+    0,
   );
+  // leave headroom above the tallest bar so its annotation isn't cut off
+  const scaleMaxMiles = getRoundedScaleMaxMiles(maxMiles, 5, maxMiles * 0.15);
 
   const datasets: ChartDataset<'bar', LaneMilesByYear[]>[] = [
     {
@@ -87,6 +89,12 @@ function MilesCompletedSingleBarChart({
     responsive: true,
     maintainAspectRatio: false,
     events: [], // disable interactions
+    layout: {
+      // room for the rotated small-screen labels above the tallest bar and
+      // right of the last bar (only fires when chart renders / resizes)
+      padding: () =>
+        window.innerWidth < BREAKPOINTS.SM ? { top: 20, right: 16 } : 0,
+    },
     scales: {
       x: {
         grid: {
@@ -138,6 +146,10 @@ function MilesCompletedSingleBarChart({
         },
         formatter: function (value) {
           return value.laneMiles?.toFixed(1) + ' mi';
+        },
+        rotation: () => {
+          // rendering options based on window size (only fires when chart renders / resizes)
+          return window.innerWidth < BREAKPOINTS.SM ? 315 : 0;
         },
       },
       legend: {

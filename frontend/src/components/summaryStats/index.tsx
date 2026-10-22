@@ -26,7 +26,7 @@ function SummaryStats({
   const { uncoveredPopulation } = summarizePopulationCoverage(coverageGapsData);
 
   return (
-    <div className="grid grid-cols-2 gap-x-8 border-gray-light pb-6">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-8 pb-6 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-0">
       <SummaryStat
         icon={bikerIcon}
         title="New Protected Bike Lanes"

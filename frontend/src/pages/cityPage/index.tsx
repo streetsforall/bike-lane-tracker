@@ -1,5 +1,3 @@
-import { Icon } from '@iconify/react';
-
 import Header from '../../components/Header';
 import ProtectedProjects from '../../components/protectedProjects';
 import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity';
@@ -17,16 +15,9 @@ function CityPage({ city }: { city: City }) {
     <div className="flex flex-col gap-8">
       <Header selectedCity={city} />
 
-      <div className="container mx-auto px-8">
+      <div className="container mx-auto px-4 sm:px-8">
         <section className="mb-12">
           <header className="mb-4">
-            <a
-              href={CITY_MAP[city].clickThroughUrl}
-              className="inline-flex gap-1 items-center no-underline! text-gray"
-            >
-              {city}
-              <Icon icon="meteor-icons:chevron-right" />
-            </a>
             <h1 className="font-bold text-3xl">
               Bike and Roll Network Tracker
             </h1>
