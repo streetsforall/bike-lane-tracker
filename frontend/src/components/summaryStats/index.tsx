@@ -32,7 +32,7 @@ function SummaryStats({
         title="New Protected Bike Lanes"
         subtitle={`Protected bike lanes completed in ${DEFAULT_YEAR} (in lane miles)`}
       >
-        <span className="leading-tight font-bold text-4xl">
+        <span className="leading-tight font-bold text-3xl sm:text-4xl">
           {displayYearData
             ? `${displayYearData.laneMiles.toFixed(1)} miles`
             : 'N/A'}
@@ -44,7 +44,7 @@ function SummaryStats({
         title="Citizens Not Covered by Network"
         subtitle="City residents not within 1/4 mile of a protected bike lane"
       >
-        <span className="leading-tight font-bold text-4xl">
+        <span className="leading-tight font-bold text-3xl sm:text-4xl">
           {`${formatNumber(Math.round(uncoveredPopulation))} people`}
         </span>
       </SummaryStat>

@@ -48,6 +48,10 @@ const mapStyle = import.meta.env.VITE_MAP_STYLE;
 // this size (max-h-[640px] below).
 const FULL_MAP_SIZE_PX = 640;
 
+// The city nearly fills the full-size map edge to edge, so smaller maps zoom
+// out further to give it some breathing room.
+const SMALL_MAP_ZOOM_PADDING = 0.2;
+
 // How long a hover popup lingers after the pointer leaves its line, giving
 // the user time to move onto the popup (e.g. to click the project link).
 const POPUP_HIDE_DELAY_MS = 300;
@@ -152,7 +156,9 @@ function ProjectMap({
     }
   }, []);
   const zoomOffset =
-    mapSize === null ? 0 : Math.min(0, Math.log2(mapSize / FULL_MAP_SIZE_PX));
+    mapSize === null || mapSize >= FULL_MAP_SIZE_PX
+      ? 0
+      : Math.log2(mapSize / FULL_MAP_SIZE_PX) - SMALL_MAP_ZOOM_PADDING;
 
   // states
   const [activeFeature, setActiveFeature] = useState<{
