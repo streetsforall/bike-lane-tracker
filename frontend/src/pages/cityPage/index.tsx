@@ -2,7 +2,6 @@ import Header from '../../components/Header';
 import ProtectedProjects from '../../components/protectedProjects';
 import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity';
 import Methodology from '../../components/Methodology';
-import CallToAction from '../../components/CallToAction';
 import DataSources from '../../components/DataSources';
 import SummaryStats from '../../components/summaryStats';
 import { CITY_MAP, type City } from '../../utils/constants';
@@ -75,7 +74,23 @@ function CityPage({ city }: { city: City }) {
 
         {city === 'San Francisco' && (
           <div className="pt-12">
-            <CallToAction />
+            <section className="border-t border-gray-light pt-8">
+              <h2 className="font-bold text-2xl">Call to Action</h2>
+              <p className="text-lg mt-2">Take action!</p>
+              <p className="text-lg mt-2">
+                Tell Mayor Lurie and SFMTA that you’re ready for the city to{' '}
+                <strong>close the gaps</strong> in the city’s most popular and
+                critical crosstown routes.
+              </p>
+
+              {/* TODO: wire up real action link (SF: embed Action Network form) */}
+              <a
+                href="#"
+                className="mt-4 inline-block cursor-pointer rounded-lg bg-orange px-8 py-3 font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
+              >
+                Sign the petition
+              </a>
+            </section>
           </div>
         )}
 
@@ -85,6 +100,23 @@ function CityPage({ city }: { city: City }) {
 
         <div className="pt-12">
           <DataSources selectedCity={city} />
+        </div>
+
+        <div>
+          <section className="border-t border-gray-light pt-8 mb-8">
+            <h2 className="font-bold text-2xl">Feedback</h2>
+            <p className="text-gray mb-4">
+              Notice anything wrong or missing?{' '}
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                Let us know
+              </a>
+            </p>
+          </section>
         </div>
       </div>
     </div>

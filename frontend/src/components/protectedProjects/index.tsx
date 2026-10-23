@@ -64,7 +64,7 @@ function ProtectedProjects({
   const [coverageChoice, setCoverageChoice] = useState<CoverageSelection>(null);
 
   return (
-    <section>
+    <section className="border-t border-gray-light pt-8">
       <h2 className="mb-6 font-bold text-2xl">Protected Bike Lane Projects</h2>
 
       <div className="flex flex-col gap-12">

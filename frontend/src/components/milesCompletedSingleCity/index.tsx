@@ -28,7 +28,7 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
   const proratedMiles = getPrevYearProratedMiles(cityMilesByYear);
 
   return (
-    <section>
+    <section className="border-t border-gray-light pt-8">
       <div className="mb-6">
         <span className="text-2xl font-bold">Miles Completed Per Year</span>
         <p className="mb-4 text-gray-dark">
