@@ -16,12 +16,6 @@ function CityPage({ city }: { city: City }) {
 
       <div className="container mx-auto px-4 sm:px-8">
         <section className="mb-12">
-          <header className="mb-4">
-            <h1 className="font-bold text-3xl">
-              Bike and Roll Network Tracker
-            </h1>
-          </header>
-
           {city === 'San Francisco' ? (
             <>
               <p className="text-lg">
@@ -111,7 +105,7 @@ function CityPage({ city }: { city: City }) {
             <p className="text-gray mb-4">
               Notice anything wrong or missing?{' '}
               <a
-                href="#"
+                href="https://docs.google.com/forms/d/e/1FAIpQLScpHTWolH7PpjZnBXWgV76iFNKhtGlxbzAjWEU-lV3KCRVrWg/viewform"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline"
