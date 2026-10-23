@@ -1,26 +1,24 @@
 import SummaryStat from './SummaryStat';
 import bikerIcon from '../../assets/biker-icon.png';
 import networkIcon from '../../assets/network-icon.png';
-import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
 import type { CoverageGaps } from '../../@types/coverageGap';
-import type { MilesCompleted } from '../../@types/milesCompleted';
-import { summarizePopulationCoverage } from '../../utils/calculations';
+import type { Projects } from '../../@types/project';
+import {
+  summarizeCompletedLaneMilesByYear,
+  summarizePopulationCoverage,
+} from '../../utils/calculations';
 import { formatNumber } from '../../utils/formatting';
-import { DEFAULT_YEAR, type City } from '../../utils/constants';
+import { DEFAULT_YEAR } from '../../utils/constants';
 
 function SummaryStats({
-  selectedCity,
+  projects,
   coverageGapsData,
 }: {
-  selectedCity: City;
+  projects: Projects;
   coverageGapsData: CoverageGaps;
 }) {
-  const milesCompletedTotalsData =
-    protectedBikewaysTotalsData as MilesCompleted[];
-
-  const displayYearData = milesCompletedTotalsData.find(
-    (data) =>
-      data.city === selectedCity && data.completionYear === DEFAULT_YEAR,
+  const displayYearData = summarizeCompletedLaneMilesByYear(projects).find(
+    (data) => data.completionYear === DEFAULT_YEAR,
   );
 
   const { uncoveredPopulation } = summarizePopulationCoverage(coverageGapsData);

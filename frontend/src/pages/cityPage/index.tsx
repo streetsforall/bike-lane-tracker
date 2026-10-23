@@ -57,7 +57,10 @@ function CityPage({ city }: { city: City }) {
           )}
         </section>
 
-        <SummaryStats selectedCity={city} coverageGapsData={coverageGapsData} />
+        <SummaryStats
+          projects={bikewaySegmentData}
+          coverageGapsData={coverageGapsData}
+        />
 
         <div
           className="pt-12 flex flex-col gap-12"
