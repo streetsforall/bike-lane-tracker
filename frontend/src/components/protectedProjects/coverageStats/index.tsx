@@ -17,7 +17,7 @@ function CoverageStats({
 
   return (
     <div>
-      <h3 className="mb-2 font-bold text-xl">Network Coverage</h3>
+      <h2 className="mb-2 font-bold text-2xl">Network Coverage</h2>
       <p className="mb-4 text-gray-dark">
         Coverage is defined by the proximity of the population to All Ages and
         Abilities infrastructure. For our analysis, we consider a citizen

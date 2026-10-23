@@ -44,7 +44,7 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
 
   return (
     <div>
-      <h3 className="mb-2 font-bold text-xl">Critical Network Gaps</h3>
+      <h2 className="mb-2 font-bold text-2xl">Critical Network Gaps</h2>
       <p className="mb-4 text-gray-dark">
         Closing gaps in the bike network delivers outsized benefits for the
         city. Connected networks are strongly associated with ridership growth,

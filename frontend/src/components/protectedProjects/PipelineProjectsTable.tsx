@@ -103,7 +103,7 @@ function PipelineProjectsTable({
 
   return (
     <div>
-      <h3 className="mb-2 font-bold text-xl">Pipeline Projects</h3>
+      <h2 className="mb-2 font-bold text-2xl">Pipeline Projects</h2>
       <p className="mb-4 leading-7 text-gray-dark">
         Of the <strong>{projectsMerged.length}</strong> projects,{' '}
         <strong>{constructionCount}</strong>{' '}
