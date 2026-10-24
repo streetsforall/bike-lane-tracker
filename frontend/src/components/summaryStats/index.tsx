@@ -39,7 +39,7 @@ function SummaryStats({
 
       <SummaryStat
         icon={networkIcon}
-        title="Citizens Not Covered by Network"
+        title="Residents Not Covered by Network"
         subtitle="City residents not within 1/4 mile of a protected bike lane"
       >
         <span className="leading-tight font-bold text-3xl sm:text-4xl">
