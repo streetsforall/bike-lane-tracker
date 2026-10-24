@@ -1,7 +1,7 @@
 import { Icon } from '@iconify/react';
 
 import Header from '../../components/Header';
-import ProtectedProjects from '../../components/protectedProjects';
+import ProtectedProjects from '../../components/ProtectedProjects';
 import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity';
 import Methodology from '../../components/Methodology';
 import CallToAction from '../../components/CallToAction';

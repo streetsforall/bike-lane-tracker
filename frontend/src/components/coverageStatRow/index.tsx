@@ -1,8 +1,8 @@
-import CoverageStat from './CoverageStat';
-import type { CoverageGaps } from '../../../@types/coverageGap';
-import { summarizePopulationCoverage } from '../../../utils/calculations';
+import CoverageStatCell from './CoverageStatCell';
+import type { CoverageGaps } from '../../@types/coverageGap';
+import { summarizePopulationCoverage } from '../../utils/calculations';
 
-function CoverageStats({
+function CoverageStatRow({
   coverageGapsData,
 }: {
   coverageGapsData: CoverageGaps;
@@ -24,17 +24,17 @@ function CoverageStats({
         "covered" if they are within a 1/4 mile of such infrastructure.
       </p>
       <div className="flex flex-col gap-4 sm:flex-row">
-        <CoverageStat
+        <CoverageStatCell
           label="Population with coverage"
           population={coveredPopulation}
           percent={coveredPercent}
         />
-        <CoverageStat
+        <CoverageStatCell
           label="Population without coverage"
           population={uncoveredPopulation}
           percent={100 - coveredPercent}
         />
-        <CoverageStat
+        <CoverageStatCell
           label="Population coverage in pipeline"
           population={pipelinePopulation}
           percent={pipelinePercent}
@@ -44,4 +44,4 @@ function CoverageStats({
   );
 }
 
-export default CoverageStats;
+export default CoverageStatRow;

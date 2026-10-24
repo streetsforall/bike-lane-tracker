@@ -19,6 +19,9 @@ COLUMNS_NETWORK = [
     "source_updated_at",
 ]
 
+# Segments sharing these values are merged into a single project feature.
+MERGE_KEY_COLUMNS = ["street_name", "completion_year", "status"]
+
 
 class Source(enum.Enum):
     BIKE_NETWORK = "Bike Network"

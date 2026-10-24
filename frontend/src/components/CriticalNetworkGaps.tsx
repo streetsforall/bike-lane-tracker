@@ -1,6 +1,6 @@
-import { type Project, type ProjectTableColumn } from '../../@types/project';
-import MoreInfoLink from '../shared/MoreInfoLink';
-import Table from '../shared/Table';
+import { type Project, type ProjectTableColumn } from '../@types/project';
+import MoreInfoLink from './shared/MoreInfoLink';
+import Table from './shared/Table';
 
 function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
   // ids must match keys in table data
