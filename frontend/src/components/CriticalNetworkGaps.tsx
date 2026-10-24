@@ -43,29 +43,26 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
   });
 
   return (
-    <div>
-      <section className="border-t border-gray-light pt-8">
-        <h2 className="mb-2 font-bold text-2xl">Critical Network Gaps</h2>
-        <p className="mb-4 text-gray-dark">
-          Closing gaps in the bike network delivers outsized benefits for the
-          city. Connected networks are strongly associated with ridership
-          growth, because more people ride when they feel safe on their daily
-          routes. Streets For All is advocating for the city to close
-          high-priority gaps in crosstown routes, many of which are on
-          high-injury corridors and are already densely packed with people
-          biking and rolling.
-        </p>
+    <section className="border-t border-gray-light pt-8">
+      <h2 className="mb-2 font-bold text-2xl">Critical Network Gaps</h2>
+      <p className="mb-4 text-gray-dark">
+        Closing gaps in the bike network delivers outsized benefits for the
+        city. Connected networks are strongly associated with ridership growth,
+        because more people ride when they feel safe on their daily routes.
+        Streets For All is advocating for the city to close high-priority gaps
+        in crosstown routes, many of which are on high-injury corridors and are
+        already densely packed with people biking and rolling.
+      </p>
 
-        <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
-          <Table
-            columns={tableColumns}
-            data={tableData}
-            defaultSortField="projectName"
-            defaultSortOrder="asc"
-          />
-        </div>
-      </section>
-    </div>
+      <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
+        <Table
+          columns={tableColumns}
+          data={tableData}
+          defaultSortField="projectName"
+          defaultSortOrder="asc"
+        />
+      </div>
+    </section>
   );
 }
 

@@ -97,32 +97,29 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
   });
 
   return (
-    <div>
-      <section className="border-t border-gray-light pt-8">
-        <h2 className="mb-2 font-bold text-2xl">Pipeline Projects</h2>
-        <p className="mb-4 leading-7 text-gray-dark">
-          Of the <strong>{projects.length}</strong> projects,{' '}
-          <strong>{constructionCount}</strong>{' '}
-          {pluralizeIsOrAreResolver(constructionCount)} in{' '}
-          {renderStatusBadge('construction', STATUS_LABELS['construction'])},{' '}
-          <strong>{planningCount}</strong>{' '}
-          {pluralizeIsOrAreResolver(planningCount)} in{' '}
-          {renderStatusBadge('planning', STATUS_LABELS['planning'])}, and{' '}
-          <strong>{stalledCount}</strong>{' '}
-          {pluralizeIsOrAreResolver(stalledCount)} in{' '}
-          {renderStatusBadge('stalled', STATUS_LABELS['stalled'])}. Click a
-          project's 'More Info' link to view additional project details.
-        </p>
-        <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
-          <Table
-            columns={tableColumns}
-            data={tableData}
-            defaultSortField="project"
-            defaultSortOrder="asc"
-          />
-        </div>
-      </section>
-    </div>
+    <section className="border-t border-gray-light pt-8">
+      <h2 className="mb-2 font-bold text-2xl">Pipeline Projects</h2>
+      <p className="mb-4 leading-7 text-gray-dark">
+        Of the <strong>{projects.length}</strong> projects,{' '}
+        <strong>{constructionCount}</strong>{' '}
+        {pluralizeIsOrAreResolver(constructionCount)} in{' '}
+        {renderStatusBadge('construction', STATUS_LABELS['construction'])},{' '}
+        <strong>{planningCount}</strong>{' '}
+        {pluralizeIsOrAreResolver(planningCount)} in{' '}
+        {renderStatusBadge('planning', STATUS_LABELS['planning'])}, and{' '}
+        <strong>{stalledCount}</strong> {pluralizeIsOrAreResolver(stalledCount)}{' '}
+        in {renderStatusBadge('stalled', STATUS_LABELS['stalled'])}. Click a
+        project's 'More Info' link to view additional project details.
+      </p>
+      <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
+        <Table
+          columns={tableColumns}
+          data={tableData}
+          defaultSortField="project"
+          defaultSortOrder="asc"
+        />
+      </div>
+    </section>
   );
 }
 
