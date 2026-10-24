@@ -6,9 +6,9 @@ import {
   COLORS,
   COVERAGE_FILL_OPACITY,
   type City,
-} from '../../../../utils/constants';
-import { formatNumber } from '../../../../utils/formatting';
-import type { Legend } from '../../../../@types/map';
+} from '../../../utils/constants';
+import { formatNumber } from '../../../utils/formatting';
+import type { Legend } from '../../../@types/map';
 
 const NUM_BUCKETS = 5;
 

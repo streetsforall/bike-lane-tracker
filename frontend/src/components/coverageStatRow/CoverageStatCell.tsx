@@ -1,6 +1,6 @@
-import { formatNumber } from '../../../utils/formatting';
+import { formatNumber } from '../../utils/formatting';
 
-function CoverageStat({
+function CoverageStatCell({
   label,
   population,
   percent,
@@ -22,4 +22,4 @@ function CoverageStat({
   );
 }
 
-export default CoverageStat;
+export default CoverageStatCell;

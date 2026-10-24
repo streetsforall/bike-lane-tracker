@@ -51,7 +51,6 @@ jobs:
           rsync -av \
             --include='*.json' \
             --exclude='*' \
-            --delete \
             etl/data/final/ frontend/src/data/
 
       - name: Set up Node.js

@@ -4,15 +4,16 @@ import io
 import json
 import os
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
-import requests
 from shapely.validation import make_valid
 from tqdm import tqdm
 
+from src.clients import SESSION
 from src.config import CRS, DATA_DIR_RAW, DATA_DIR_REFERENCE, City
 from src.writers import write_city_census_blocks
 
@@ -30,9 +31,8 @@ CITY_CENSUS_PRESETS = {
 }
 
 
-def _download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
-    """Download a zipped shapefile from *url* and return as a GeoDataFrame."""
-    resp = requests.get(url, stream=True, timeout=300)
+def _download_to_buffer(url: str, label: str = "", params: dict | None = None) -> io.BytesIO:
+    resp = SESSION.get(url, params=params, stream=True, timeout=300)
     resp.raise_for_status()
 
     total = int(resp.headers.get("content-length", 0))
@@ -45,6 +45,24 @@ def _download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
             pbar.update(len(chunk))
 
     buf.seek(0)
+    return buf
+
+
+def _download_zip_to_gdf(url: str, label: str = "") -> gpd.GeoDataFrame:
+    """Download a zipped shapefile from *url* and return as a GeoDataFrame."""
+    buf = _download_to_buffer(url, label)
+
+    # census.gov's Cloudflare edge can cache a WAF "Request Rejected" HTML page
+    # (served with HTTP 200) for a URL. A unique query string bypasses the cached
+    # entry and reaches the origin.
+    if not zipfile.is_zipfile(buf):
+        print(f"[census][download] Non-zip response from {url}; retrying with cache-bust...")
+        buf = _download_to_buffer(url, label, params={"cachebust": int(time.time())})
+
+    if not zipfile.is_zipfile(buf):
+        body_preview = buf.getvalue()[:300].decode("utf-8", errors="replace")
+        raise RuntimeError(f"Expected a zip from {url}. Body preview: {body_preview!r}")
+
     zf = zipfile.ZipFile(buf)
     with tempfile.TemporaryDirectory() as tmpdir:
         zf.extractall(tmpdir)
@@ -74,7 +92,7 @@ def _fetch_tract_populations(state_fips: str, county_fips: str) -> pd.DataFrame:
     if api_key:
         params["key"] = api_key
 
-    resp = requests.get("https://api.census.gov/data/2020/dec/pl", params=params, timeout=120)
+    resp = SESSION.get("https://api.census.gov/data/2020/dec/pl", params=params, timeout=120)
     resp.raise_for_status()
 
     # The Census API can occasionally return plain-text error pages with HTTP 200.

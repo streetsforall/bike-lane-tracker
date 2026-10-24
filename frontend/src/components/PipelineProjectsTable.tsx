@@ -2,16 +2,12 @@ import {
   STATUS_LABELS,
   type ProjectTableColumn,
   type Project,
-} from '../../@types/project';
-import MoreInfoLink from '../shared/MoreInfoLink';
-import Table from '../shared/Table';
-import { toTitleCase, pluralizeIsOrAreResolver } from '../../utils/formatting';
+} from '../@types/project';
+import MoreInfoLink from './shared/MoreInfoLink';
+import Table from './shared/Table';
+import { toTitleCase, pluralizeIsOrAreResolver } from '../utils/formatting';
 
-function PipelineProjectsTable({
-  projectsMerged,
-}: {
-  projectsMerged: Project[];
-}) {
+function PipelineProjectsTable({ projects }: { projects: Project[] }) {
   const renderStatusBadge = (
     status: Project['properties']['status'],
     label: string,
@@ -39,8 +35,7 @@ function PipelineProjectsTable({
   };
 
   const countByStatus = (status: Project['properties']['status']) =>
-    projectsMerged.filter((feature) => feature.properties.status === status)
-      .length;
+    projects.filter((feature) => feature.properties.status === status).length;
 
   const constructionCount = countByStatus('construction');
   const planningCount = countByStatus('planning');
@@ -71,7 +66,7 @@ function PipelineProjectsTable({
     },
   ];
 
-  const tableData = projectsMerged.map((feature) => {
+  const tableData = projects.map((feature) => {
     const { status, laneMiles, projectName, streetName, projectUrl } =
       feature.properties;
     const projectLabel =
@@ -106,7 +101,7 @@ function PipelineProjectsTable({
       <section className="border-t border-gray-light pt-8">
         <h2 className="mb-2 font-bold text-2xl">Pipeline Projects</h2>
         <p className="mb-4 leading-7 text-gray-dark">
-          Of the <strong>{projectsMerged.length}</strong> projects,{' '}
+          Of the <strong>{projects.length}</strong> projects,{' '}
           <strong>{constructionCount}</strong>{' '}
           {pluralizeIsOrAreResolver(constructionCount)} in{' '}
           {renderStatusBadge('construction', STATUS_LABELS['construction'])},{' '}

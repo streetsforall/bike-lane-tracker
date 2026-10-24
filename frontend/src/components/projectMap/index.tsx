@@ -18,11 +18,11 @@ import {
   COVERAGE_FILL_OPACITY,
   MAP_CONFIG,
   type City,
-} from '../../../utils/constants';
-import type { CoverageSelection, NetworkLayerKey } from '../../../@types/map';
-import type { CoverageGaps } from '../../../@types/coverageGap';
-import { STATUS_LABELS, type PopupInfo } from '../../../@types/project';
-import MapLegend from '../../shared/MapLegend';
+} from '../../utils/constants';
+import type { CoverageSelection, NetworkLayerKey } from '../../@types/map';
+import type { CoverageGaps } from '../../@types/coverageGap';
+import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
+import MapLegend from '../shared/MapLegend';
 import LayerToggle from './LayerToggle';
 import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectLayerConfig';
 import { getPipelineProjectLayerConfig } from './layerConfigs/pipelineProjectLayerConfig';

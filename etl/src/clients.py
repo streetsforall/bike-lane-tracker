@@ -2,6 +2,31 @@ import os
 
 import geopandas as gpd
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+REQUEST_TIMEOUT_SECONDS = 60
+
+
+def create_session() -> requests.Session:
+    """Create a session that retries rate limits, transient server errors, and dropped
+    connections, waiting 0s, 4s, 8s, then 16s between its 5 attempts."""
+    retry = Retry(
+        total=4,
+        backoff_factor=2,
+        status_forcelist=[429, 500, 502, 503, 504],
+        # Socrata queries are POSTs but only read data, so they are safe to retry.
+        allowed_methods=["GET", "POST"],
+        # Return the last failed response so raise_for_status reports its status and URL.
+        raise_on_status=False,
+    )
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    return session
+
+
+# Shared by every source request in an ETL run.
+SESSION = create_session()
 
 
 def fetch_arcgis(
@@ -27,7 +52,7 @@ def fetch_arcgis(
         }
 
         print(f"[fetch][arcgis] Requesting page with offset={offset}, limit={limit}...")
-        response = requests.get(url, params=params)
+        response = SESSION.get(url, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
         response.raise_for_status()
 
         data = response.json()
@@ -59,7 +84,7 @@ def fetch_socrata(
     options = query_params or {"query": "SELECT *"}
 
     print(f"[fetch][socrata] Starting request to {url}...")
-    response = requests.post(url, headers=headers, json=options)
+    response = SESSION.post(url, headers=headers, json=options, timeout=REQUEST_TIMEOUT_SECONDS)
     response.raise_for_status()
 
     gdf = gpd.GeoDataFrame.from_features(response.json())
@@ -79,7 +104,9 @@ def fetch_baserow(
     headers = {"Authorization": f"Token {token}"}
 
     print(f"[fetch][baserow] Starting request to {url}...")
-    response = requests.get(url, headers=headers, params=query_params)
+    response = SESSION.get(
+        url, headers=headers, params=query_params, timeout=REQUEST_TIMEOUT_SECONDS
+    )
     response.raise_for_status()
 
     rows_data = response.json().get("results", [])
