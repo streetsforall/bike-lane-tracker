@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import ButtonPrimary from '../../components/shared/ButtonPrimary';
 import { CITY_MAP } from '../../utils/constants';
 
 // NOTE: Hidden as of 10/2026 - hide until data process for other cities is improved
@@ -24,18 +24,12 @@ function Home() {
       </p>
 
       <div className="flex flex-wrap justify-center gap-6">
-        <Link
-          to={CITY_MAP['Los Angeles'].route}
-          className="cursor-pointer rounded-lg bg-orange px-6 py-3 text-base font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
-        >
+        <ButtonPrimary url={CITY_MAP['Los Angeles'].route}>
           Los Angeles
-        </Link>
-        <Link
-          to={CITY_MAP['San Francisco'].route}
-          className="cursor-pointer rounded-lg bg-orange px-6 py-3 text-base font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
-        >
+        </ButtonPrimary>
+        <ButtonPrimary url={CITY_MAP['San Francisco'].route}>
           San Francisco
-        </Link>
+        </ButtonPrimary>
       </div>
 
       {/* NOTE: Hidden as of 10/2026 - hide until data process for other cities is improved  */}

@@ -4,6 +4,7 @@ import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity'
 import Methodology from '../../components/Methodology';
 import DataSources from '../../components/DataSources';
 import SummaryStats from '../../components/summaryStats';
+import ButtonPrimary from '../../components/shared/ButtonPrimary';
 import { CITY_MAP, type City } from '../../utils/constants';
 
 function CityPage({ city }: { city: City }) {
@@ -81,12 +82,9 @@ function CityPage({ city }: { city: City }) {
               </p>
 
               {/* TODO: wire up real action link (SF: embed Action Network form) */}
-              <a
-                href="#"
-                className="mt-4 inline-block cursor-pointer rounded-lg bg-orange px-8 py-3 font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
-              >
+              <ButtonPrimary url="#" isExternal className="mt-4">
                 Sign the petition
-              </a>
+              </ButtonPrimary>
             </section>
           </div>
         )}
