@@ -3,6 +3,7 @@ import ProjectMap from './projectMap';
 import PipelineProjectsTable from './PipelineProjectsTable';
 import CriticalNetworkGaps from './CriticalNetworkGaps';
 import CoverageStatRow from './coverageStatRow';
+import ContentSection from './shared/ContentSection';
 import { type Projects } from '../@types/project';
 import { type CoverageGaps } from '../@types/coverageGap';
 import { type CoverageSelection, type NetworkLayerKey } from '../@types/map';
@@ -57,10 +58,8 @@ function ProtectedProjects({
   const [coverageChoice, setCoverageChoice] = useState<CoverageSelection>(null);
 
   return (
-    <section className="border-t border-gray-light pt-8">
-      <h2 className="mb-6 font-bold text-2xl">Protected Bike Lane Projects</h2>
-
-      <div className="flex flex-col gap-12">
+    <ContentSection title="Protected Bike Lane Projects">
+      <div className="flex flex-col gap-8">
         <ProjectMap
           selectedCity={selectedCity}
           networkLayers={networkLayers}
@@ -80,7 +79,7 @@ function ProtectedProjects({
 
         {hasGapData && <CriticalNetworkGaps gapProjects={gapProjects} />}
       </div>
-    </section>
+    </ContentSection>
   );
 }
 

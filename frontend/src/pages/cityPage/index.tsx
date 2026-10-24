@@ -5,6 +5,7 @@ import Methodology from '../../components/Methodology';
 import DataSources from '../../components/DataSources';
 import SummaryStats from '../../components/summaryStats';
 import ButtonPrimary from '../../components/shared/ButtonPrimary';
+import ContentSection from '../../components/shared/ContentSection';
 import { CITY_MAP, type City } from '../../utils/constants';
 
 function CityPage({ city }: { city: City }) {
@@ -15,8 +16,8 @@ function CityPage({ city }: { city: City }) {
     <div className="flex flex-col gap-8">
       <Header selectedCity={city} />
 
-      <div className="container mx-auto px-4 sm:px-8">
-        <section className="mb-12">
+      <div className="container mx-auto flex flex-col gap-8 px-4 sm:px-8">
+        <section>
           {city === 'San Francisco' ? (
             <>
               <p className="text-lg">
@@ -57,50 +58,39 @@ function CityPage({ city }: { city: City }) {
           coverageGapsData={coverageGapsData}
         />
 
-        <div
-          className="pt-12 flex flex-col gap-12"
-          key={`protected-bike-lanes-${CITY_MAP[city].id}`} // forces remount and data refresh on city change
-        >
-          <ProtectedProjects
-            projects={bikewaySegmentData}
-            coverageGapsData={coverageGapsData}
-            selectedCity={city}
-          />
+        <ProtectedProjects
+          key={CITY_MAP[city].id} // forces remount and state reset on city change
+          projects={bikewaySegmentData}
+          coverageGapsData={coverageGapsData}
+          selectedCity={city}
+        />
 
-          <MilesCompletedSingleCity projects={bikewaySegmentData} />
-        </div>
+        <MilesCompletedSingleCity projects={bikewaySegmentData} />
 
         {city === 'San Francisco' && (
-          <div className="pt-12">
-            <section className="border-t border-gray-light pt-8">
-              <h2 className="font-bold text-2xl">Call to Action</h2>
-              <p className="text-lg mt-2">Take action!</p>
-              <p className="text-lg mt-2">
-                Tell Mayor Lurie and SFMTA that you’re ready for the city to{' '}
-                <strong>close the gaps</strong> in the city’s most popular and
-                critical crosstown routes.
-              </p>
+          <ContentSection title="Call to Action">
+            <p className="text-lg">Take action!</p>
+            <p className="text-lg mt-2">
+              Tell Mayor Lurie and SFMTA that you’re ready for the city to{' '}
+              <strong>close the gaps</strong> in the city’s most popular and
+              critical crosstown routes.
+            </p>
 
-              {/* TODO: wire up real action link (SF: embed Action Network form) */}
-              <ButtonPrimary url="#" isExternal className="mt-4">
-                Sign the petition
-              </ButtonPrimary>
-            </section>
-          </div>
+            {/* TODO: wire up real action link (SF: embed Action Network form) */}
+            <ButtonPrimary url="#" isExternal className="mt-4">
+              Sign the petition
+            </ButtonPrimary>
+          </ContentSection>
         )}
 
-        <div className="pt-12">
-          <Methodology selectedCity={city} />
-        </div>
+        <Methodology selectedCity={city} />
 
-        <div className="pt-12">
-          <DataSources selectedCity={city} />
-        </div>
+        <DataSources selectedCity={city} />
 
-        <div>
-          <section className="border-t border-gray-light pt-8 mb-8">
-            <h2 className="font-bold text-2xl">Feedback</h2>
-            <p className="text-gray mb-4">
+        <ContentSection
+          title="Feedback"
+          description={
+            <>
               Notice anything wrong or missing?{' '}
               <a
                 href="https://docs.google.com/forms/d/e/1FAIpQLScpHTWolH7PpjZnBXWgV76iFNKhtGlxbzAjWEU-lV3KCRVrWg/viewform"
@@ -110,9 +100,9 @@ function CityPage({ city }: { city: City }) {
               >
                 Let us know
               </a>
-            </p>
-          </section>
-        </div>
+            </>
+          }
+        />
       </div>
     </div>
   );

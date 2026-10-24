@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
+import ContentSection from '../shared/ContentSection';
 import type { LaneMilesByYear, Projects } from '../../@types/project';
 import { summarizeCompletedLaneMilesByYear } from '../../utils/calculations';
 import { DEFAULT_YEAR } from '../../utils/constants';
@@ -28,15 +29,10 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
   const proratedMiles = getPrevYearProratedMiles(cityMilesByYear);
 
   return (
-    <section className="border-t border-gray-light pt-8">
-      <div className="mb-6">
-        <span className="text-2xl font-bold">Miles Completed Per Year</span>
-        <p className="mb-4 text-gray-dark">
-          Yearly totals of completed protected bike lanes and “All Ages and
-          Abilities” infrastructure, as tracked by city data sources.
-        </p>
-      </div>
-
+    <ContentSection
+      title="Miles Completed Per Year"
+      description="Yearly totals of completed protected bike lanes and “All Ages and Abilities” infrastructure, as tracked by city data sources."
+    >
       <div className="h-full">
         <MilesCompletedSingleBarChart completedMilesByYear={cityMilesByYear} />
       </div>
@@ -53,7 +49,7 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
           </span>
         </div>
       )}
-    </section>
+    </ContentSection>
   );
 }
 
