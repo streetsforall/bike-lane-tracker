@@ -1,4 +1,5 @@
 import CoverageStatCell from './CoverageStatCell';
+import ContentSection from '../shared/ContentSection';
 import type { CoverageGaps } from '../../@types/coverageGap';
 import { summarizePopulationCoverage } from '../../utils/calculations';
 
@@ -16,13 +17,10 @@ function CoverageStatRow({
   } = summarizePopulationCoverage(coverageGapsData);
 
   return (
-    <div>
-      <h3 className="mb-2 font-bold text-xl">Network Coverage</h3>
-      <p className="mb-4 text-gray-dark">
-        Coverage is defined by the proximity of the population to All Ages and
-        Abilities infrastructure. For our analysis, we consider a citizen
-        "covered" if they are within a 1/4 mile of such infrastructure.
-      </p>
+    <ContentSection
+      title="Network Coverage"
+      description={`Coverage is defined by the proximity of the population to All Ages and Abilities infrastructure. For our analysis, we consider a citizen "covered" if they are within a 1/4 mile of such infrastructure.`}
+    >
       <div className="flex flex-col gap-4 sm:flex-row">
         <CoverageStatCell
           label="Population with coverage"
@@ -40,7 +38,7 @@ function CoverageStatRow({
           percent={pipelinePercent}
         />
       </div>
-    </div>
+    </ContentSection>
   );
 }
 

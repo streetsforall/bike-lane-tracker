@@ -1,17 +1,20 @@
-import { Link } from 'react-router-dom';
-
-import MilesCompletedMultiCity from '../../components/milesCompletedMultiCity';
-import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
-import type { MilesCompleted } from '../../@types/milesCompleted';
+import ButtonPrimary from '../../components/shared/ButtonPrimary';
 import { CITY_MAP } from '../../utils/constants';
 
+// NOTE: Hidden as of 10/2026 - hide until data process for other cities is improved
+// import MilesCompletedMultiCity from '../../components/milesCompletedMultiCity'; #
+// import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
+// import type { MilesCompleted } from '../../@types/milesCompleted';
+
 function Home() {
-  const milesCompletedTotalsData =
-    protectedBikewaysTotalsData as MilesCompleted[];
+  // NOTE: Hidden as of 10/2026 - hide until data process for other cities is improved
+  // const milesCompletedTotalsData = protectedBikewaysTotalsData as MilesCompleted[];
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-white px-8 py-16 text-center text-black">
-      <h1 className="font-bold text-4xl">Bike and Roll Network Tracker</h1>
+    <div className="flex flex-1 flex-col items-center justify-center gap-8 bg-white px-4 py-12 text-center text-black sm:px-8 sm:py-16">
+      <h1 className="font-bold text-3xl sm:text-4xl">
+        Bike and Roll Network Tracker
+      </h1>
 
       <p className="max-w-2xl text-lg">
         Protected bike lanes are an important way for cyclists to get around
@@ -21,25 +24,20 @@ function Home() {
       </p>
 
       <div className="flex flex-wrap justify-center gap-6">
-        <Link
-          to={CITY_MAP['Los Angeles'].route}
-          className="cursor-pointer rounded-lg bg-orange px-6 py-3 text-base font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
-        >
+        <ButtonPrimary url={CITY_MAP['Los Angeles'].route}>
           Los Angeles
-        </Link>
-        <Link
-          to={CITY_MAP['San Francisco'].route}
-          className="cursor-pointer rounded-lg bg-orange px-6 py-3 text-base font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black"
-        >
+        </ButtonPrimary>
+        <ButtonPrimary url={CITY_MAP['San Francisco'].route}>
           San Francisco
-        </Link>
+        </ButtonPrimary>
       </div>
 
-      <div className="w-full max-w-4xl rounded-2xl border border-gray-light bg-white p-6 text-left">
+      {/* NOTE: Hidden as of 10/2026 - hide until data process for other cities is improved  */}
+      {/* <div className="w-full max-w-4xl rounded-2xl border border-gray-light bg-white p-4 text-left sm:p-6">
         <MilesCompletedMultiCity
           milesCompletedTotals={milesCompletedTotalsData}
         />
-      </div>
+      </div> */}
     </div>
   );
 }

@@ -1,38 +1,36 @@
 import SummaryStat from './SummaryStat';
-import PopulationCoverageBarChart from './PopulationCoverageBarChart';
 import bikerIcon from '../../assets/biker-icon.png';
 import networkIcon from '../../assets/network-icon.png';
-import protectedBikewaysTotalsData from '../../data/protectedBikewaysTotals.json';
 import type { CoverageGaps } from '../../@types/coverageGap';
-import type { MilesCompleted } from '../../@types/milesCompleted';
-import { summarizePopulationCoverage } from '../../utils/calculations';
-import { DEFAULT_YEAR, type City } from '../../utils/constants';
+import type { Projects } from '../../@types/project';
+import {
+  summarizeCompletedLaneMilesByYear,
+  summarizePopulationCoverage,
+} from '../../utils/calculations';
+import { formatNumber } from '../../utils/formatting';
+import { DEFAULT_YEAR } from '../../utils/constants';
 
 function SummaryStats({
-  selectedCity,
+  projects,
   coverageGapsData,
 }: {
-  selectedCity: City;
+  projects: Projects;
   coverageGapsData: CoverageGaps;
 }) {
-  const milesCompletedTotalsData =
-    protectedBikewaysTotalsData as MilesCompleted[];
-
-  const displayYearData = milesCompletedTotalsData.find(
-    (data) =>
-      data.city === selectedCity && data.completionYear === DEFAULT_YEAR,
+  const displayYearData = summarizeCompletedLaneMilesByYear(projects).find(
+    (data) => data.completionYear === DEFAULT_YEAR,
   );
 
-  const coverageSummary = summarizePopulationCoverage(coverageGapsData);
+  const { uncoveredPopulation } = summarizePopulationCoverage(coverageGapsData);
 
   return (
-    <div className="grid grid-cols-2 gap-x-8 border-gray-light pb-6">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-6 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-0">
       <SummaryStat
         icon={bikerIcon}
         title="New Protected Bike Lanes"
-        subtitle={`Protected bike lanes completed in ${DEFAULT_YEAR}`}
+        subtitle={`Protected bike lanes completed in ${DEFAULT_YEAR} (in lane miles)`}
       >
-        <span className="leading-tight font-bold text-4xl">
+        <span className="leading-tight font-bold text-3xl sm:text-4xl">
           {displayYearData
             ? `${displayYearData.laneMiles.toFixed(1)} miles`
             : 'N/A'}
@@ -41,10 +39,12 @@ function SummaryStats({
 
       <SummaryStat
         icon={networkIcon}
-        title="Network Coverage"
-        subtitle="City population living within a 1/4 mile of a protected bike lane"
+        title="Residents Not Covered by Network"
+        subtitle="City residents not within 1/4 mile of a protected bike lane"
       >
-        <PopulationCoverageBarChart coverageSummary={coverageSummary} />
+        <span className="leading-tight font-bold text-3xl sm:text-4xl">
+          {`${formatNumber(Math.round(uncoveredPopulation))} people`}
+        </span>
       </SummaryStat>
     </div>
   );

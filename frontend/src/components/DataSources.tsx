@@ -1,3 +1,4 @@
+import ContentSection from './shared/ContentSection';
 import type { DataSource, DataSourceEntry } from '../@types/dataSource';
 import type { City } from '../utils/constants';
 import { formatDate } from '../utils/formatting';
@@ -94,12 +95,10 @@ function DataSources({ selectedCity }: { selectedCity: City }) {
   const dataSources = getDataSources(selectedCity);
 
   return (
-    <section className="border-t border-gray-light pt-8 mb-2">
-      <h2 className="font-bold text-2xl">Data Sources</h2>
-      <p className="text-gray mb-4">
-        Last processed: {formatDate(DATA_LAST_PROCESSED_DATE)}
-      </p>
-
+    <ContentSection
+      title="Data Sources"
+      description={`Last processed: ${formatDate(DATA_LAST_PROCESSED_DATE)}`}
+    >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {dataSources.map((dataSource) => (
           <div
@@ -148,7 +147,7 @@ function DataSources({ selectedCity }: { selectedCity: City }) {
           </div>
         ))}
       </div>
-    </section>
+    </ContentSection>
   );
 }
 

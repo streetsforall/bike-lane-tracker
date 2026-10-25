@@ -4,6 +4,7 @@ import {
   type Project,
 } from '../@types/project';
 import MoreInfoLink from './shared/MoreInfoLink';
+import ContentSection from './shared/ContentSection';
 import Table from './shared/Table';
 import { toTitleCase, pluralizeIsOrAreResolver } from '../utils/formatting';
 
@@ -97,20 +98,25 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
   });
 
   return (
-    <div>
-      <h3 className="mb-2 font-bold text-xl">Pipeline Projects</h3>
-      <p className="mb-4 text-gray-dark">
-        Of the <strong>{projects.length}</strong> projects,{' '}
-        <strong>{constructionCount}</strong>{' '}
-        {pluralizeIsOrAreResolver(constructionCount)} in{' '}
-        {renderStatusBadge('construction', STATUS_LABELS['construction'])},{' '}
-        <strong>{planningCount}</strong>{' '}
-        {pluralizeIsOrAreResolver(planningCount)} in{' '}
-        {renderStatusBadge('planning', STATUS_LABELS['planning'])}, and{' '}
-        <strong>{stalledCount}</strong> {pluralizeIsOrAreResolver(stalledCount)}{' '}
-        in {renderStatusBadge('stalled', STATUS_LABELS['stalled'])}. Click a
-        project's 'More Info' link to view additional project details.
-      </p>
+    <ContentSection
+      title="Pipeline Projects"
+      description={
+        <>
+          Of the <strong>{projects.length}</strong> projects,{' '}
+          <strong>{constructionCount}</strong>{' '}
+          {pluralizeIsOrAreResolver(constructionCount)} in{' '}
+          {renderStatusBadge('construction', STATUS_LABELS['construction'])},{' '}
+          <strong>{planningCount}</strong>{' '}
+          {pluralizeIsOrAreResolver(planningCount)} in{' '}
+          {renderStatusBadge('planning', STATUS_LABELS['planning'])}, and{' '}
+          <strong>{stalledCount}</strong>{' '}
+          {pluralizeIsOrAreResolver(stalledCount)} in{' '}
+          {renderStatusBadge('stalled', STATUS_LABELS['stalled'])}. Click a
+          project's 'More Info' link to view additional project details.
+        </>
+      }
+      descriptionClassName="leading-7" // room for the inline status badges
+    >
       <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
         <Table
           columns={tableColumns}
@@ -119,7 +125,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
           defaultSortOrder="asc"
         />
       </div>
-    </div>
+    </ContentSection>
   );
 }
 

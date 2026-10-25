@@ -1,4 +1,5 @@
 import { Icon } from '@iconify/react';
+import ContentSection from './shared/ContentSection';
 
 import type { City } from '../utils/constants';
 
@@ -46,9 +47,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
   ];
 
   return (
-    <section className="border-t border-gray-light pt-8">
-      <h2 className="font-bold text-2xl">Methodology</h2>
-
+    <ContentSection title="Methodology">
       <div className="mt-4 flex flex-col gap-4">
         {sections.map((item) => (
           <div key={item.id} className="flex gap-2">
@@ -63,7 +62,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
           </div>
         ))}
       </div>
-    </section>
+    </ContentSection>
   );
 }
 

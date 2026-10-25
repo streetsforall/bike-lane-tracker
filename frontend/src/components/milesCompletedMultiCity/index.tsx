@@ -24,8 +24,8 @@ function MilesCompletedMultiCity({
 
   return (
     <section>
-      <div className="mb-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 sm:mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4">
           <span className="text-2xl font-bold">Lane Miles vs Peer Cities</span>
           <div className="inline-flex items-center rounded-lg border border-gray-light bg-white p-1">
             <button

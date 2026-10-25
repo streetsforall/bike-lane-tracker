@@ -137,6 +137,10 @@ function MilesCompletedMultiBarChart({
     responsive: true,
     maintainAspectRatio: false,
     events: [], // disable interactions
+    layout: {
+      // room above the tallest bars for their rotated labels
+      padding: { top: 20 },
+    },
     scales: {
       x: {
         grid: {
@@ -189,10 +193,7 @@ function MilesCompletedMultiBarChart({
             weight: 'bold',
           };
         },
-        rotation: () => {
-          // rendering options based on window size (only fires when chart renders / resizes)
-          return window.innerWidth < BREAKPOINTS.SM ? 315 : 0;
-        },
+        rotation: 315,
       },
       legend: {
         display: false,
@@ -209,7 +210,10 @@ function MilesCompletedMultiBarChart({
   return (
     <div>
       {/* custom legend to match specs. Chart.js has limited padding options for legendItems */}
-      <div className="flex items-center gap-4 mb-6" aria-hidden>
+      <div
+        className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-6"
+        aria-hidden
+      >
         {Object.entries(cityColorMap).map(([city, color]) => (
           <div key={city} className="flex items-center gap-2">
             <div

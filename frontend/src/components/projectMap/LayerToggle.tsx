@@ -29,14 +29,15 @@ function ToggleRow<Key extends string>({
   onSelect: (key: Key) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-white/80 px-2 py-1 shadow backdrop-blur-sm">
-      <span className="w-20 shrink-0 whitespace-nowrap text-center text-xs text-gray">
+    // small screens: title stacks above full-width, equal-width buttons
+    <div className="flex flex-col gap-1 rounded-lg bg-white/80 px-2 py-1 shadow backdrop-blur-sm md:flex-row md:items-center md:gap-2">
+      <span className="shrink-0 whitespace-nowrap text-xs text-gray md:w-20 md:text-center">
         {title}
       </span>
       <div
         role="group"
         aria-label={title}
-        className="flex overflow-hidden rounded-lg border border-gray-light bg-white text-sm"
+        className="flex w-full overflow-hidden rounded-lg border border-gray-light bg-white text-xs sm:text-sm md:w-auto"
       >
         {options.map(({ key, label }) => (
           <button
@@ -44,7 +45,7 @@ function ToggleRow<Key extends string>({
             type="button"
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
-            className={`w-24 shrink-0 cursor-pointer whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-light ${
+            className={`flex-1 cursor-pointer px-1 py-2 leading-tight not-first:border-l not-first:border-gray-light md:w-24 md:flex-none md:shrink-0 md:whitespace-nowrap md:px-2 ${
               isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
             }`}
           >
@@ -74,7 +75,7 @@ function LayerToggle({
     : NETWORK_LAYERS.filter((layer) => layer.key !== 'gap');
 
   return (
-    <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-2">
+    <div className="flex flex-col gap-2 md:absolute md:left-4 md:top-4 md:z-10 md:items-start">
       <ToggleRow
         title="Network"
         options={networkLayerOptions}

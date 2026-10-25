@@ -8,7 +8,7 @@ import Footer from './components/Footer';
 
 function App() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/la" element={<CityPage city="Los Angeles" />} />
@@ -16,7 +16,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
-    </>
+    </div>
   );
 }
 
