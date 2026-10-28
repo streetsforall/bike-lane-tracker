@@ -24,10 +24,13 @@ function Home() {
       </p>
 
       <div className="flex flex-wrap justify-center gap-6">
-        <ButtonPrimary url={CITY_MAP['Los Angeles'].route}>
+        <ButtonPrimary url={CITY_MAP['Los Angeles'].route} className="min-w-42">
           Los Angeles
         </ButtonPrimary>
-        <ButtonPrimary url={CITY_MAP['San Francisco'].route}>
+        <ButtonPrimary
+          url={CITY_MAP['San Francisco'].route}
+          className="min-w-42"
+        >
           San Francisco
         </ButtonPrimary>
       </div>
