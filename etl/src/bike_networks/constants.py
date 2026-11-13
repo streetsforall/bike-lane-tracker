@@ -1,4 +1,5 @@
 import enum
+import os
 
 COLUMNS_NETWORK = [
     "source_id",
@@ -16,11 +17,27 @@ COLUMNS_NETWORK = [
     "geometry",
     "city",
     "source",
-    "source_updated_at",
+    "row_updated_at",
 ]
 
 # Segments sharing these values are merged into a single project feature.
 MERGE_KEY_COLUMNS = ["street_name", "completion_year", "status"]
+
+# Source URLs
+LA_BIKEWAYS_LAYER_URL = (
+    "https://services1.arcgis.com/tp9wqSVX1AitKgjd/arcgis/rest/services/"
+    "LA_City_Bikeways/FeatureServer/0"
+)
+SF_OPEN_DATA_URL = "https://data.sfgov.org"
+SF_BIKEWAYS_VIEW_ID = "ygmz-vaxd"
+SF_SLOW_STREETS_VIEW_ID = "hkz3-itiu"
+
+# Environment variables, read once at import
+BASEROW_LA_TABLE_ID = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID")
+BASEROW_SF_TABLE_ID = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID")
+
+# SF Open Data timestamps without a timezone (e.g. data_as_of) are in Pacific time.
+SF_OPEN_DATA_TIMEZONE = "America/Los_Angeles"
 
 
 class Source(enum.Enum):

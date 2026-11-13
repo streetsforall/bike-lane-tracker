@@ -26,9 +26,10 @@ def merge_segments_into_projects(segments: gpd.GeoDataFrame) -> gpd.GeoDataFrame
     """Merges network segments that share MERGE_KEY_COLUMNS into one feature per project.
 
     Each merged feature takes its properties from the group's first segment, with lane_miles
-    summed and geometries combined. Groups keep the order of their first segment, and null
-    completion years group together. Gap rows are passed through unmerged: distinct gap projects
-    without a street name all normalize to "UNLABELED" and would otherwise collapse into one.
+    summed, geometries combined, and row_updated_at set to the latest of its segments. Groups
+    keep the order of their first segment, and null completion years group together. Gap rows
+    are passed through unmerged: distinct gap projects without a street name all normalize to
+    "UNLABELED" and would otherwise collapse into one.
     """
     is_gap = segments["status"] == Status.GAP.value
     segments_to_merge = segments[~is_gap]
@@ -42,6 +43,8 @@ def merge_segments_into_projects(segments: gpd.GeoDataFrame) -> gpd.GeoDataFrame
     projects = groups.head(1).copy()  # chooses group's first row as-is (nulls included)
     projects["lane_miles"] = groups["lane_miles"].sum(min_count=1).round(5).to_numpy()
     projects["geometry"] = groups["geometry"].agg(combine_line_geometries).to_numpy()
+    # UTC ISO strings in one format, so the latest is the string max (nulls skipped).
+    projects["row_updated_at"] = groups["row_updated_at"].max().to_numpy()
 
     return gpd.GeoDataFrame(
         pd.concat([projects, gap_segments]),

@@ -88,6 +88,7 @@ function CityPage({ city }: { city: City }) {
         <DataSources selectedCity={city} />
 
         <ContentSection
+          className="mb-4"
           title="Feedback"
           description={
             <>

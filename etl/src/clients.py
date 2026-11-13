@@ -1,9 +1,9 @@
-import os
-
 import geopandas as gpd
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+from src.config import BASEROW_TOKEN, SOCRATA_APP_TOKEN
 
 REQUEST_TIMEOUT_SECONDS = 60
 
@@ -79,8 +79,7 @@ def fetch_socrata(
     url: str,
     query_params: dict[str, str] | None = None,
 ) -> gpd.GeoDataFrame:
-    app_token = os.getenv("SOCRATA_APP_TOKEN")
-    headers = {"X-App-Token": app_token} if app_token else {}
+    headers = {"X-App-Token": SOCRATA_APP_TOKEN} if SOCRATA_APP_TOKEN else {}
     options = query_params or {"query": "SELECT *"}
 
     print(f"[fetch][socrata] Starting request to {url}...")
@@ -100,8 +99,7 @@ def fetch_baserow(
     url: str,
     query_params: dict[str, str] | None = None,
 ) -> list[dict]:
-    token = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN")
-    headers = {"Authorization": f"Token {token}"}
+    headers = {"Authorization": f"Token {BASEROW_TOKEN}"}
 
     print(f"[fetch][baserow] Starting request to {url}...")
     response = SESSION.get(

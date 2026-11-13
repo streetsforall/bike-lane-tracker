@@ -44,27 +44,38 @@ Entrypoint: `etl/src/main.py`
 | Manual protected bike lane totals by city/year | Baserow      | Baserow REST API       | `protected_totals`                  |
 | 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`                  |
 
+Source URLs are constants: `etl/src/bike_networks/constants.py` (ArcGIS, Socrata), `etl/src/network_coverage/constants.py` (Census), and `etl/src/config.py` (Baserow, shared across pipelines).
+
+Each bike network row's `row_updated_at` comes from:
+
+| Source                  | Row last updated (`row_updated_at`)                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| SF Open Data (Socrata)  | `data_as_of`, the row's update time in SFMTA's source system (Pacific time without an offset, converted to UTC) |
+| LA ArcGIS               | `null`: the layer has no per-feature edit time (`Update_Date` is when the facility was upgraded)                |
+| Baserow manual projects | The row's `updated_at` (a Baserow last-modified field)                                                          |
+
 ### Output Schemas
 
 #### Bike Network (`protectedBikeways{City}.json`)
 
 Each row is a project: segments sharing `street_name`, `completion_year`, and `status` are merged
 into one feature (`etl/src/bike_networks/merge.py`). `lane_miles` is summed, geometries are
-combined into a `MultiLineString`, and all other fields come from the group's first segment in the
-ETL's deterministic sort order. `gap` rows are never merged.
+combined into a `MultiLineString`, `row_updated_at` is the latest of the group's segments, and all
+other fields come from the group's first segment in the ETL's deterministic sort order. `gap` rows
+are never merged.
 
-| Column                                         | Description                                                                  |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `source_id`                                    | Source record identifier (first segment's, for merged rows)                  |
-| `street_name`, `street_from`, `street_to`      | Segment street labeling                                                      |
-| `project_name`, `project_url`, `project_notes` | Project metadata when available                                              |
-| `bikeway_class`                                | Normalized bikeway class                                                     |
-| `completion_year`, `completion_month`          | Completion date fields                                                       |
-| `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`) |
-| `lane_miles`                                   | Length in miles, summed across merged segments                               |
-| `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                        |
-| `city`, `source`                               | City and source labels                                                       |
-| `source_updated_at`                            | Source update timestamp                                                      |
+| Column                                         | Description                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `source_id`                                    | Source record identifier (first segment's, for merged rows)                                                   |
+| `street_name`, `street_from`, `street_to`      | Segment street labeling                                                                                       |
+| `project_name`, `project_url`, `project_notes` | Project metadata when available                                                                               |
+| `bikeway_class`                                | Normalized bikeway class                                                                                      |
+| `completion_year`, `completion_month`          | Completion date fields                                                                                        |
+| `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`)                                  |
+| `lane_miles`                                   | Length in miles, summed across merged segments                                                                |
+| `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                                                         |
+| `city`, `source`                               | City and source labels                                                                                        |
+| `row_updated_at`                               | When the row last changed in its source (UTC ISO 8601 with `Z`; `null` for LA ArcGIS rows; see Sources above) |
 
 **Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`
 filled in — unlike other statuses, they're not filtered out for lacking one. `gap` rows
@@ -144,7 +155,7 @@ You can always run commands directly with `poetry run ...`.
 
 ### Environment Variables
 
-Set these before running in your `.env` file:
+Set these before running in your `.env` file. `etl/src/__init__.py` loads `.env`, and each variable is read once into a constant: the Baserow and Socrata tokens (shared by the API clients) in `etl/src/config.py`, and the rest in the `constants.py` of the pipeline that uses them:
 
 - `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
 - `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))

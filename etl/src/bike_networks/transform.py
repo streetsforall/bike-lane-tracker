@@ -6,7 +6,26 @@ from shapely.geometry import shape
 
 from src.config import CRS, City
 
-from .constants import COLUMNS_NETWORK, STREET_SUFFIX_MAP, BikewayClass, Source, Status
+from .constants import (
+    COLUMNS_NETWORK,
+    SF_OPEN_DATA_TIMEZONE,
+    STREET_SUFFIX_MAP,
+    BikewayClass,
+    Source,
+    Status,
+)
+
+
+def sf_open_data_timestamps_to_utc(timestamps: pd.Series) -> pd.Series:
+    """Convert SF Open Data timestamps without a timezone (Pacific time) to UTC ISO strings,
+    e.g. "2026-10-19T11:57:27.000" -> "2026-10-19T18:57:27Z". Times that don't exist or are
+    ambiguous across a daylight saving change become null rather than failing the run."""
+    return (
+        pd.to_datetime(timestamps, errors="coerce", format="ISO8601")
+        .dt.tz_localize(SF_OPEN_DATA_TIMEZONE, ambiguous="NaT", nonexistent="NaT")
+        .dt.tz_convert("UTC")
+        .dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -65,12 +84,10 @@ def normalize_types(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     )
     gdf["lane_miles"] = pd.to_numeric(gdf["lane_miles"], errors="coerce").astype("float").round(5)
 
-    # Normalize timestamps to JSON-safe ISO-like strings across all sources/cities.
-    gdf["source_updated_at"] = (
-        pd.to_datetime(gdf["source_updated_at"], utc=True, errors="coerce")
-        .dt.tz_localize(None)
-        .dt.strftime("%Y-%m-%dT%H:%M:%S")
-    )
+    # Normalize timestamps to UTC ISO strings across all sources/cities.
+    gdf["row_updated_at"] = pd.to_datetime(
+        gdf["row_updated_at"], utc=True, errors="coerce", format="ISO8601"
+    ).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     return gdf
 
@@ -230,7 +247,9 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
     gdf_network_sf_proc["source"] = Source.BIKE_NETWORK.value
     gdf_network_sf_proc["status"] = Status.COMPLETE.value
     gdf_network_sf_proc["city"] = City.SAN_FRANCISCO.value
-    gdf_network_sf_proc["source_updated_at"] = gdf_network_sf_proc["data_loaded_at"]
+    gdf_network_sf_proc["row_updated_at"] = sf_open_data_timestamps_to_utc(
+        gdf_network_sf_proc["data_as_of"]
+    )
 
     # rename columns for union
     gdf_network_sf_stage = gdf_network_sf_proc.rename(
@@ -291,7 +310,9 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
         map_status_slow_streets, axis=1
     )
     gdf_slow_streets_sf_proc["city"] = City.SAN_FRANCISCO.value
-    gdf_slow_streets_sf_proc["source_updated_at"] = gdf_slow_streets_sf_proc["data_loaded_at"]
+    gdf_slow_streets_sf_proc["row_updated_at"] = sf_open_data_timestamps_to_utc(
+        gdf_slow_streets_sf_proc["data_as_of"]
+    )
 
     # rename columns for union
     gdf_slow_streets_sf_stage = gdf_slow_streets_sf_proc.rename(
@@ -379,7 +400,7 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                     "geometry": geom,
                     "city": city,
                     "source": Source.BASEROW.value,
-                    "source_updated_at": rec.get("updated_at"),
+                    "row_updated_at": rec.get("updated_at"),
                 }
             )
         except Exception as exc:
@@ -410,13 +431,6 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
     # Build GeoDataFrame in EPSG:4326 (source coordinates are lon/lat)
     gdf_baserow_manual_stage = gpd.GeoDataFrame(
         df_baserow_manual_raw, geometry="geometry", crs=CRS.OUTPUT.value
-    )
-
-    # Coerce timestamps and store as ISO-like strings for downstream JSON output.
-    gdf_baserow_manual_stage["source_updated_at"] = (
-        pd.to_datetime(gdf_baserow_manual_stage["source_updated_at"], utc=True, errors="coerce")
-        .dt.tz_localize(None)
-        .dt.strftime("%Y-%m-%dT%H:%M:%S")
     )
 
     return gdf_baserow_manual_stage
@@ -458,8 +472,8 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
     gdf_network_la_stage["status"] = Status.COMPLETE.value
     gdf_network_la_stage["city"] = City.LOS_ANGELES.value
 
-    # hardcode updated at to an ISO-like string value
-    gdf_network_la_stage["source_updated_at"] = "2026-02-19T00:00:00"
+    # The source layer has no per-feature edit datetime
+    gdf_network_la_stage["row_updated_at"] = None
 
     # rename columns for union
     gdf_network_la_stage = gdf_network_la_stage.rename(

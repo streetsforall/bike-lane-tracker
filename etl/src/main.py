@@ -1,5 +1,3 @@
-from dotenv import load_dotenv
-
 from src.bike_networks.pipeline import (
     fetch_and_transform_network_segments,
     merge_and_write_network_projects,
@@ -10,8 +8,6 @@ from src.protected_totals.pipeline import run_protected_totals_pipeline
 
 
 def run() -> None:
-    load_dotenv()
-
     run_protected_totals_pipeline()
 
     for city in [City.LOS_ANGELES.value, City.SAN_FRANCISCO.value]:

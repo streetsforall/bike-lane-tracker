@@ -1,9 +1,18 @@
-import os
 from typing import TypedDict
 
 import geopandas as gpd
 
 from src.clients import fetch_arcgis, fetch_baserow, fetch_socrata
+from src.config import BASEROW_ROWS_URL
+
+from .constants import (
+    BASEROW_LA_TABLE_ID,
+    BASEROW_SF_TABLE_ID,
+    LA_BIKEWAYS_LAYER_URL,
+    SF_BIKEWAYS_VIEW_ID,
+    SF_OPEN_DATA_URL,
+    SF_SLOW_STREETS_VIEW_ID,
+)
 
 
 class LosAngelesNetworkSources(TypedDict):
@@ -18,19 +27,14 @@ class SanFranciscoNetworkSources(TypedDict):
 
 
 def fetch_arcgis_bikeways_la() -> gpd.GeoDataFrame:
-    url = (
-        "https://services1.arcgis.com/tp9wqSVX1AitKgjd/arcgis/rest/services/"
-        "LA_City_Bikeways/FeatureServer/0/query"
-    )
     return fetch_arcgis(
-        url=url,
+        url=f"{LA_BIKEWAYS_LAYER_URL}/query",
         query_params={},
     )
 
 
 def fetch_baserow_manual_projects_la() -> list[dict]:
-    la_table_id = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID")
-    url = f"https://api.baserow.io/api/database/rows/table/{la_table_id}/"
+    url = f"{BASEROW_ROWS_URL}/{BASEROW_LA_TABLE_ID}/"
     return fetch_baserow(url=url, query_params={"user_field_names": "true"})
 
 
@@ -46,18 +50,17 @@ def fetch_networks_los_angeles() -> LosAngelesNetworkSources:
 
 
 def fetch_socrata_bikeways_sf() -> gpd.GeoDataFrame:
-    url = "https://data.sfgov.org/api/v3/views/ygmz-vaxd/query.geojson"
+    url = f"{SF_OPEN_DATA_URL}/api/v3/views/{SF_BIKEWAYS_VIEW_ID}/query.geojson"
     return fetch_socrata(url=url, query_params={"query": "SELECT *"})
 
 
 def fetch_socrata_slow_streets_sf() -> gpd.GeoDataFrame:
-    url = "https://data.sfgov.org/api/v3/views/hkz3-itiu/query.geojson"
+    url = f"{SF_OPEN_DATA_URL}/api/v3/views/{SF_SLOW_STREETS_VIEW_ID}/query.geojson"
     return fetch_socrata(url=url, query_params={"query": "SELECT *"})
 
 
 def fetch_baserow_manual_projects_sf() -> list[dict]:
-    ptt_id = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID")
-    url = f"https://api.baserow.io/api/database/rows/table/{ptt_id}/"
+    url = f"{BASEROW_ROWS_URL}/{BASEROW_SF_TABLE_ID}/"
     return fetch_baserow(url=url, query_params={"user_field_names": "true"})
 
 

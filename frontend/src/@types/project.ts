@@ -32,7 +32,7 @@ interface ProjectProperties {
   laneMiles: number;
   city: string;
   source: string;
-  sourceUpdatedAt: string;
+  rowUpdatedAt: string | null;
 }
 
 interface PopupInfo {
