@@ -22,16 +22,18 @@ Run frontend commands from `frontend/`:
 
 ## ETL (Python Modules)
 
-The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend.
+The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend. `pipeline_metadata` records when the run finished and when each source last changed, for the frontend's Data Sources section.
 
 ### Current Pipeline Flow
 
 Entrypoint: `etl/src/main.py`
 
-1. Run protected totals pipeline.
-2. For each city (`Los Angeles`, `San Francisco`):
+1. Fetch when each source was last updated (`pipeline_metadata`). This happens before any data is fetched, so a source date never claims an update the written data doesn't include.
+2. Run protected totals pipeline.
+3. For each city (`Los Angeles`, `San Francisco`):
    - Run bike network pipeline (merges segments into one feature per project).
    - Run network coverage pipeline on the unmerged segments (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
+4. Write `pipelineMetadata.json`. This is written last, so a failed run never records a processed date.
 
 ### Sources
 
@@ -44,15 +46,7 @@ Entrypoint: `etl/src/main.py`
 | Manual protected bike lane totals by city/year | Baserow      | Baserow REST API       | `protected_totals`                  |
 | 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`                  |
 
-Source URLs are constants: `etl/src/bike_networks/constants.py` (ArcGIS, Socrata), `etl/src/network_coverage/constants.py` (Census), and `etl/src/config.py` (Baserow, shared across pipelines).
-
-Each bike network row's `row_updated_at` comes from:
-
-| Source                  | Row last updated (`row_updated_at`)                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| SF Open Data (Socrata)  | `data_as_of`, the row's update time in SFMTA's source system (Pacific time without an offset, converted to UTC) |
-| LA ArcGIS               | `null`: the layer has no per-feature edit time (`Update_Date` is when the facility was upgraded)                |
-| Baserow manual projects | The row's `updated_at` (a Baserow last-modified field)                                                          |
+Source URLs are constants: `etl/src/bike_networks/constants.py` (ArcGIS, Socrata), `etl/src/network_coverage/constants.py` (Census), and `etl/src/config.py` (Baserow, shared across pipelines). |
 
 ### Output Schemas
 
@@ -64,18 +58,18 @@ combined into a `MultiLineString`, `row_updated_at` is the latest of the group's
 other fields come from the group's first segment in the ETL's deterministic sort order. `gap` rows
 are never merged.
 
-| Column                                         | Description                                                                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `source_id`                                    | Source record identifier (first segment's, for merged rows)                                                   |
-| `street_name`, `street_from`, `street_to`      | Segment street labeling                                                                                       |
-| `project_name`, `project_url`, `project_notes` | Project metadata when available                                                                               |
-| `bikeway_class`                                | Normalized bikeway class                                                                                      |
-| `completion_year`, `completion_month`          | Completion date fields                                                                                        |
-| `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`)                                  |
-| `lane_miles`                                   | Length in miles, summed across merged segments                                                                |
-| `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                                                         |
-| `city`, `source`                               | City and source labels                                                                                        |
-| `row_updated_at`                               | When the row last changed in its source (UTC ISO 8601 with `Z`; `null` for LA ArcGIS rows; see Sources above) |
+| Column                                         | Description                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| `source_id`                                    | Source record identifier (first segment's, for merged rows)                  |
+| `street_name`, `street_from`, `street_to`      | Segment street labeling                                                      |
+| `project_name`, `project_url`, `project_notes` | Project metadata when available                                              |
+| `bikeway_class`                                | Normalized bikeway class                                                     |
+| `completion_year`, `completion_month`          | Completion date fields                                                       |
+| `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`) |
+| `lane_miles`                                   | Length in miles, summed across merged segments                               |
+| `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                        |
+| `city`, `source`                               | City and source labels                                                       |
+| `row_updated_at`                               | When the row last changed in its source (no mappable field for LA ArcGIS)    |
 
 **Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`
 filled in — unlike other statuses, they're not filtered out for lacking one. `gap` rows
@@ -92,6 +86,23 @@ frontend pipeline/in-progress aggregates.
 | `lane_miles_per_100k_population` | Normalized mileage per 100k population **Note:** Each year is normalized by city's latest census value |
 | `updated_at`                     | Baserow row update timestamp                                                                           |
 
+#### Pipeline Metadata (`pipelineMetadata.json`)
+
+All timestamps are UTC ISO 8601 with a `Z` suffix. The frontend displays them as Pacific dates.
+
+| Field                             | Description                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `processedAt`                     | When the ETL run finished                                                                          |
+| `sourceUpdatedAt.{city}.{source}` | When that source last changed, keyed by city and source name (e.g. `Los Angeles` → `Bike Network`) |
+
+Each source's last-updated time comes from:
+
+| Source                  | Last updated from                                                           |
+| ----------------------- | --------------------------------------------------------------------------- |
+| SF Open Data (Socrata)  | Dataset metadata `dataUpdatedAt` (`/api/views/metadata/v1/{view_id}`)       |
+| LA ArcGIS               | Layer metadata `editingInfo.dataLastEditDate` (`{layer_url}?f=json`)        |
+| Baserow manual projects | The most recently edited row's `updated_at` (`order_by=-updated_at&size=1`) |
+
 #### Coverage Gaps (`coverageGaps*.json`)
 
 | Column        | Description                                                                                                                                      |
@@ -107,6 +118,7 @@ frontend pipeline/in-progress aggregates.
 - `etl/src/main.py`: orchestration entrypoint
 - `etl/src/clients.py`: API clients for ArcGIS, Socrata, and Baserow. All source requests (including census downloads) share one session with retries and timeouts.
 - `etl/src/writers.py`: deterministic JSON and GeoJSON writers
+- `etl/src/pipeline_metadata/`: fetch each source's last-updated time and write it, with the run's processed time, to `pipelineMetadata.json`
 - `etl/src/bike_networks/`: fetch + transform + merge + output for SF/LA network segments
 - `etl/src/protected_totals/`: transform and export protected totals by year
 - `etl/src/network_coverage/`: compute status-tagged coverage gaps
@@ -121,6 +133,7 @@ ETL writes generated data to `etl/data/final/`:
 - `protectedBikewaysTotals.json`
 - `coverageGapsLosAngeles.json`
 - `coverageGapsSanFrancisco.json`
+- `pipelineMetadata.json`
 
 These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml).
 
@@ -184,7 +197,7 @@ Scheduled workflow: `.github/workflows/refresh-data.yml`
 
 - Runs monthly at `09:00 UTC` on day `1` and supports manual trigger.
 - Runs ETL and syncs JSON outputs into `frontend/src/data/`.
-- Builds frontend and opens a PR only when tracked generated files changed.
+- Builds frontend and opens a PR only when tracked generated files changed. Pipeline and source metadata are tracked by `pipelineMetadata.json`, so each run will open a PR.
 
 Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 

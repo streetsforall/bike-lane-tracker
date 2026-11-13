@@ -74,6 +74,7 @@ jobs:
             frontend/src/data/protectedBikewaysTotals.json
             frontend/src/data/coverageGapsLosAngeles.json
             frontend/src/data/coverageGapsSanFrancisco.json
+            frontend/src/data/pipelineMetadata.json
           )
           git add "${DATA_FILES[@]}"
           if git diff --cached --quiet -- "${DATA_FILES[@]}"; then

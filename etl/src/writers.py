@@ -15,50 +15,50 @@ def _to_camel_case(name: str) -> str:
     return underscore_target_regex.sub(lambda m: m.group(1).upper(), name)
 
 
-def write_geoframe_to_json(
-    frame: gpd.GeoDataFrame, filename: str, output_dir: Path = DATA_DIR_FINAL
-) -> None:
-
+def _write_text(text: str, filename: str, output_dir: Path) -> None:
+    """Write text to output_dir/filename, creating the directory if needed."""
     os.makedirs(output_dir, exist_ok=True)
     json_path = os.path.join(output_dir, filename)
 
+    with open(json_path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+    print(f"Exported JSON ({filename}): {json_path}")
+
+
+def write_geoframe_to_json(
+    frame: gpd.GeoDataFrame, filename: str, output_dir: Path = DATA_DIR_FINAL
+) -> None:
     frame = frame.rename(columns={col: _to_camel_case(col) for col in frame.columns})
-    export_frame = gpd.GeoDataFrame(frame.copy(), geometry="geometry", crs=CRS.OUTPUT.value)
+    export_frame = gpd.GeoDataFrame(frame, geometry="geometry", crs=CRS.OUTPUT.value)
 
     # Keep each feature object on one line for cleaner diffs in refresh workflow.
     export_json = json.loads(export_frame.to_json())
-    with open(json_path, "w", encoding="utf-8") as f:
-        features = export_json.pop("features", [])
-        f.write("{\n")
-
-        for key in sorted(export_json.keys()):
-            value_json = json.dumps(export_json[key], sort_keys=True, ensure_ascii=False)
-            f.write(f'  "{key}": {value_json},\n')
-
-        f.write('  "features": [\n')
-        for i, feature in enumerate(features):
-            if i > 0:
-                f.write(",\n")
-            f.write("    ")
-            f.write(json.dumps(feature, sort_keys=True, ensure_ascii=False))
-        f.write("\n  ]\n}\n")
-
-    print(f"Exported JSON ({filename}): {json_path}")
+    features = export_json.pop("features", [])
+    header_lines = "".join(
+        f'  "{key}": {json.dumps(export_json[key], sort_keys=True, ensure_ascii=False)},\n'
+        for key in sorted(export_json.keys())
+    )
+    feature_lines = ",\n".join(
+        f"    {json.dumps(feature, sort_keys=True, ensure_ascii=False)}" for feature in features
+    )
+    text = f'{{\n{header_lines}  "features": [\n{feature_lines}\n  ]\n}}\n'
+    _write_text(text, filename, output_dir)
 
 
 def write_records_to_json(
     records: list[dict], filename: str, output_dir: Path = DATA_DIR_FINAL
 ) -> None:
-    os.makedirs(output_dir, exist_ok=True)
-    json_path = os.path.join(output_dir, filename)
-
     records = [{_to_camel_case(k): v for k, v in record.items()} for record in records]
+    text = json.dumps(records, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    _write_text(text, filename, output_dir)
 
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(records, f, indent=2, sort_keys=True, ensure_ascii=False)
-        f.write("\n")
 
-    print(f"Exported JSON ({filename}): {json_path}")
+def write_dict_to_json(data: dict, filename: str, output_dir: Path = DATA_DIR_FINAL) -> None:
+    # Only top-level keys are field names; nested keys may be data (e.g. city names).
+    data = {_to_camel_case(k): v for k, v in data.items()}
+    text = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    _write_text(text, filename, output_dir)
 
 
 def write_city_census_blocks(
