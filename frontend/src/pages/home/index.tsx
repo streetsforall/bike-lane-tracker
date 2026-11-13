@@ -24,15 +24,11 @@ function Home() {
       </p>
 
       <div className="flex flex-wrap justify-center gap-6">
-        <ButtonPrimary url={CITY_MAP['Los Angeles'].route} className="min-w-42">
-          Los Angeles
-        </ButtonPrimary>
-        <ButtonPrimary
-          url={CITY_MAP['San Francisco'].route}
-          className="min-w-42"
-        >
-          San Francisco
-        </ButtonPrimary>
+        {Object.values(CITY_MAP).map(({ id, name, route }) => (
+          <ButtonPrimary key={id} url={route} className="min-w-42">
+            {name}
+          </ButtonPrimary>
+        ))}
       </div>
 
       {/* NOTE: Hidden as of 10/2026 - hide until data process for other cities is improved  */}

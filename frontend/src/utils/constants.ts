@@ -25,17 +25,6 @@ const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar c
 const PIPELINE_STATUSES: Status[] = ['construction', 'planning', 'stalled'];
 
 const CITY_MAP = {
-  'San Francisco': {
-    id: 'san-francisco',
-    name: 'San Francisco',
-    route: '/sf',
-    clickThroughUrl: 'https://www.streetsforallsf.org',
-    bikewayData: sanFranciscoBikewayData as Projects,
-    coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
-    boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
-    highInjuryNetworkData:
-      sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
-  },
   'Los Angeles': {
     id: 'los-angeles',
     name: 'Los Angeles',
@@ -46,6 +35,17 @@ const CITY_MAP = {
     boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
     highInjuryNetworkData:
       losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,
+  },
+  'San Francisco': {
+    id: 'san-francisco',
+    name: 'San Francisco',
+    route: '/sf',
+    clickThroughUrl: 'https://www.streetsforallsf.org',
+    bikewayData: sanFranciscoBikewayData as Projects,
+    coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
+    boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
+    highInjuryNetworkData:
+      sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
 };
 
