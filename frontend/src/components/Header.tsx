@@ -20,7 +20,7 @@ function Header({ selectedCity }: { selectedCity: City }) {
       </a>
       <h1 className="min-w-0 flex-1 text-xl font-bold sm:text-2xl">
         <Link to="/" className="no-underline!">
-          Bike and Roll Network Tracker
+          All Ages Bike Network Tracker
         </Link>
       </h1>
       <nav className="flex w-full gap-2 md:w-auto md:shrink-0">

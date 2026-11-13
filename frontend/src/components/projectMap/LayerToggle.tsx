@@ -1,8 +1,4 @@
-import type {
-  CoverageChoice,
-  CoverageSelection,
-  NetworkLayerKey,
-} from '../../@types/map';
+import type { CoverageLayerKey, NetworkLayerKey } from '../../@types/map';
 
 const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
@@ -11,10 +7,10 @@ const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
   { key: 'highInjuryNetwork', label: 'High Injury' },
 ];
 
-const COVERAGE_LAYERS: { key: CoverageChoice; label: string }[] = [
+const COVERAGE_LAYERS: { key: CoverageLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
   { key: 'pipeline', label: 'Pipeline' },
-  { key: 'popDensity', label: 'Density' },
+  { key: 'density', label: 'Density' },
 ];
 
 function ToggleRow<Key extends string>({
@@ -46,7 +42,7 @@ function ToggleRow<Key extends string>({
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
             className={`flex-1 cursor-pointer px-1 py-2 leading-tight not-first:border-l not-first:border-gray-light md:w-24 md:flex-none md:shrink-0 md:whitespace-nowrap md:px-2 ${
-              isActive(key) ? 'bg-orange-light text-gray-dark' : 'text-gray'
+              isActive(key) ? 'bg-gray-blue-light text-gray-dark' : 'text-gray'
             }`}
           >
             {label}
@@ -61,14 +57,14 @@ function LayerToggle({
   networkLayers,
   onToggleNetworkLayer,
   hasGapData,
-  coverageChoice,
-  onCoverageChoiceChange,
+  coverageLayers,
+  onToggleCoverageLayer,
 }: {
   networkLayers: Record<NetworkLayerKey, boolean>;
   onToggleNetworkLayer: (key: NetworkLayerKey) => void;
   hasGapData: boolean;
-  coverageChoice: CoverageSelection;
-  onCoverageChoiceChange: (choice: CoverageSelection) => void;
+  coverageLayers: Record<CoverageLayerKey, boolean>;
+  onToggleCoverageLayer: (key: CoverageLayerKey) => void;
 }) {
   const networkLayerOptions = hasGapData
     ? NETWORK_LAYERS
@@ -85,10 +81,8 @@ function LayerToggle({
       <ToggleRow
         title="Coverage"
         options={COVERAGE_LAYERS}
-        isActive={(key) => coverageChoice === key}
-        onSelect={(key) =>
-          onCoverageChoiceChange(coverageChoice === key ? null : key)
-        }
+        isActive={(key) => coverageLayers[key]}
+        onSelect={onToggleCoverageLayer}
       />
     </div>
   );

@@ -1,19 +1,20 @@
 import SummaryStat from './SummaryStat';
-import bikerIcon from '../../assets/biker-icon.png';
-import networkIcon from '../../assets/network-icon.png';
 import type { CoverageGaps } from '../../@types/coverageGap';
 import type { Projects } from '../../@types/project';
 import {
+  sumCompletedLaneMiles,
   summarizeCompletedLaneMilesByYear,
   summarizePopulationCoverage,
 } from '../../utils/calculations';
 import { formatNumber } from '../../utils/formatting';
-import { DEFAULT_YEAR } from '../../utils/constants';
+import { CITY_MAP, DEFAULT_YEAR, type City } from '../../utils/constants';
 
 function SummaryStats({
+  city,
   projects,
   coverageGapsData,
 }: {
+  city: City;
   projects: Projects;
   coverageGapsData: CoverageGaps;
 }) {
@@ -21,14 +22,23 @@ function SummaryStats({
     (data) => data.completionYear === DEFAULT_YEAR,
   );
 
-  const { uncoveredPopulation } = summarizePopulationCoverage(coverageGapsData);
+  const { uncoveredPopulation, totalPopulation } =
+    summarizePopulationCoverage(coverageGapsData);
+
+  const allAgesLaneMiles = sumCompletedLaneMiles(projects);
+  const { totalLaneMiles } = CITY_MAP[city];
+  const allAgesPercent = (allAgesLaneMiles / totalLaneMiles) * 100;
 
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-6 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-0">
+    <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
       <SummaryStat
-        icon={bikerIcon}
-        title="New Protected Bike Lanes"
-        subtitle={`Protected bike lanes completed in ${DEFAULT_YEAR} (in lane miles)`}
+        title="2026 bike network growth"
+        percent={
+          displayYearData
+            ? `+${((displayYearData.laneMiles / allAgesLaneMiles) * 100).toFixed(1)}%`
+            : 'N/A'
+        }
+        subtitle={`All ages bike mileage completed in ${DEFAULT_YEAR} (in lane miles)`}
       >
         <span className="leading-tight font-bold text-3xl sm:text-4xl">
           {displayYearData
@@ -38,12 +48,26 @@ function SummaryStats({
       </SummaryStat>
 
       <SummaryStat
-        icon={networkIcon}
-        title="Residents Not Covered by Network"
-        subtitle="City residents not within 1/4 mile of a protected bike lane"
+        title="Residents not covered by network"
+        percent={
+          totalPopulation
+            ? `${((uncoveredPopulation / totalPopulation) * 100).toFixed(1)}%`
+            : 'N/A'
+        }
+        subtitle="City residents not within 1/4 mile of an all ages bike lane"
       >
         <span className="leading-tight font-bold text-3xl sm:text-4xl">
           {`${formatNumber(Math.round(uncoveredPopulation))} people`}
+        </span>
+      </SummaryStat>
+
+      <SummaryStat
+        title="Streets safe to bike on"
+        percent={`${formatNumber(Math.round(allAgesLaneMiles))} of ${formatNumber(totalLaneMiles)} miles`}
+        subtitle={`Percent of city lane miles that include an all ages bikeway`}
+      >
+        <span className="leading-tight font-bold text-3xl sm:text-4xl">
+          {allAgesPercent.toFixed(1)}%
         </span>
       </SummaryStat>
     </div>

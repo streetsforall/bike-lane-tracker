@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DataDrivenPropertyValueSpecification } from 'maplibre-gl';
+import type {
+  DataDrivenPropertyValueSpecification,
+  FilterSpecification,
+} from 'maplibre-gl';
 import Map, {
   Layer,
   NavigationControl,
@@ -19,7 +22,11 @@ import {
   MAP_CONFIG,
   type City,
 } from '../../utils/constants';
-import type { CoverageSelection, NetworkLayerKey } from '../../@types/map';
+import type {
+  CoverageLayerKey,
+  LegendItem,
+  NetworkLayerKey,
+} from '../../@types/map';
 import type { CoverageGaps } from '../../@types/coverageGap';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import MapLegend from '../shared/MapLegend';
@@ -66,6 +73,21 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
   0.8,
 ];
 
+const withGlow = (
+  line: LineLayerSpecification,
+  paint: LineLayerSpecification['paint'] = {},
+): LineLayerSpecification => ({
+  ...line,
+  id: `${line.id}-glow`,
+  paint: {
+    'line-color': '#ffffff',
+    'line-width': 7,
+    'line-blur': 3,
+    'line-opacity': 0.7,
+    ...paint,
+  },
+});
+
 // Static, zero-argument layer configs: computed once at module load rather
 // than on every ProjectMap render.
 const {
@@ -94,15 +116,14 @@ const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
 /**
  * A pre-styled map with independently toggle-able layers: a Completed
  * project line layer, a Pipeline project line layer, a Critical Gap line
- * layer, and a Coverage fill layer (itself switchable between a Completed
- * and a Pipeline view).
+ * layer, and independently toggle-able 1/4 mi Coverage fill layers
  *
  * @param {City} selectedCity The currently selected city, used for the map viewport
  * @param {Record<NetworkLayerKey, boolean>} networkLayers Which of the Completed/Pipeline/Critical Gap/High Injury Network line layers are visible
  * @param {(key: NetworkLayerKey) => void} onToggleNetworkLayer Called when the user toggles a Network layer
  * @param {boolean} hasGapData Whether the selected city has any Critical Gap projects, gating the Gap toggle/legend
- * @param {CoverageSelection} coverageChoice Which coverage view (Completed or Pipeline) is shown, or null if the Coverage layer is off
- * @param {(choice: CoverageSelection) => void} onCoverageChoiceChange Called when the user changes the Coverage sub-choice
+ * @param {Record<CoverageLayerKey, boolean>} coverageLayers Which of the Completed/Pipeline/Density coverage fill layers are visible
+ * @param {(key: CoverageLayerKey) => void} onToggleCoverageLayer Called when the user toggles a Coverage layer
  * @param {GeoJSON.FeatureCollection} completedProjectsGeoJson The completed-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} gapProjectsGeoJson The Critical Gap project GeoJSON feature collection
@@ -113,8 +134,8 @@ function ProjectMap({
   networkLayers,
   onToggleNetworkLayer,
   hasGapData,
-  coverageChoice,
-  onCoverageChoiceChange,
+  coverageLayers,
+  onToggleCoverageLayer,
   completedProjectsGeoJson,
   pipelineProjectsGeoJson,
   gapProjectsGeoJson,
@@ -124,8 +145,8 @@ function ProjectMap({
   networkLayers: Record<NetworkLayerKey, boolean>;
   onToggleNetworkLayer: (key: NetworkLayerKey) => void;
   hasGapData: boolean;
-  coverageChoice: CoverageSelection;
-  onCoverageChoiceChange: (choice: CoverageSelection) => void;
+  coverageLayers: Record<CoverageLayerKey, boolean>;
+  onToggleCoverageLayer: (key: CoverageLayerKey) => void;
   completedProjectsGeoJson: GeoJSON.FeatureCollection;
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
   gapProjectsGeoJson: GeoJSON.FeatureCollection;
@@ -137,7 +158,11 @@ function ProjectMap({
     gap: gapOn,
     highInjuryNetwork: highInjuryNetworkOn,
   } = networkLayers;
-  const coverageOn = coverageChoice !== null;
+  const {
+    completed: completedCoverageOn,
+    pipeline: pipelineCoverageOn,
+    density: densityOn,
+  } = coverageLayers;
 
   // configuration for the city map
   const cityMapConfig = MAP_CONFIG[selectedCity];
@@ -170,6 +195,10 @@ function ProjectMap({
   const [isPinned, setIsPinned] = useState(false);
   const [cursor, setCursor] = useState<string>();
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Pipeline statuses the user has hidden via the Project Status legend
+  const [hiddenPipelineStatuses, setHiddenPipelineStatuses] = useState<
+    string[]
+  >([]);
 
   // popDensity breakpoints differ per city, so it's memoized on the selected
   // city rather than rebuilt on every unrelated re-render (e.g. hover state).
@@ -179,15 +208,6 @@ function ProjectMap({
     () => getPopDensityCoverageLayerConfig(selectedCity),
     [selectedCity],
   );
-  const coverageLayerConfig =
-    coverageChoice === 'completed'
-      ? completedCoverageLayerConfig
-      : coverageChoice === 'pipeline'
-        ? pipelineCoverageLayerConfig
-        : coverageChoice === 'popDensity'
-          ? popDensityCoverageLayerConfig
-          : undefined;
-
   // boundary layer styles
   const boundaryFillStyle: FillLayerSpecification = {
     id: 'city-boundary-fill',
@@ -208,17 +228,45 @@ function ProjectMap({
     },
   };
 
-  // coverage layer styles
-  const coverageFillStyle: FillLayerSpecification = {
-    id: 'coverage-gaps-fill',
+  // population density layer style; rendered beneath the coverage layer
+  const densityFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-density-fill',
     type: 'fill',
     source: 'coverage-gaps',
     layout: {
-      visibility: coverageOn ? 'visible' : 'none',
+      visibility: densityOn ? 'visible' : 'none',
     },
     paint: {
-      'fill-color':
-        coverageLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
+      'fill-color': popDensityCoverageLayerConfig.fillColorSpecification,
+      'fill-opacity': COVERAGE_FILL_OPACITY,
+    },
+  };
+
+  // completed / pipeline coverage layer styles; each only paints its own
+  // cells, so they can be shown together
+  const completedCoverageFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-completed-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    filter: completedCoverageLayerConfig.filter,
+    layout: {
+      visibility: completedCoverageOn ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color': completedCoverageLayerConfig.fillColorSpecification,
+      'fill-opacity': COVERAGE_FILL_OPACITY,
+    },
+  };
+  const pipelineCoverageFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-pipeline-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    filter: pipelineCoverageLayerConfig.filter,
+    layout: {
+      visibility: pipelineCoverageOn ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color': pipelineCoverageLayerConfig.fillColorSpecification,
       'fill-opacity': COVERAGE_FILL_OPACITY,
     },
   };
@@ -270,11 +318,18 @@ function ProjectMap({
     },
   };
 
+  // hides pipeline features whose status was toggled off in the legend
+  const pipelineStatusFilter: FilterSpecification = [
+    '!',
+    ['in', ['get', 'status'], ['literal', hiddenPipelineStatuses]],
+  ];
+
   // pipeline projects line layer style
   const pipelineLineStyle: LineLayerSpecification = {
     id: 'pipeline-projects-line',
     type: 'line',
     source: 'pipeline-projects',
+    filter: pipelineStatusFilter,
     layout: {
       'line-cap': 'round',
       visibility: pipelineOn ? 'visible' : 'none',
@@ -291,6 +346,7 @@ function ProjectMap({
     id: 'pipeline-projects-line-invisible',
     type: 'line',
     source: 'pipeline-projects',
+    filter: pipelineStatusFilter,
     layout: {
       'line-cap': 'round',
       visibility: pipelineOn ? 'visible' : 'none',
@@ -488,9 +544,37 @@ function ProjectMap({
   /** END OF TOOLTIP LOGIC */
 
   const projectStatusItems = [
-    ...(completedOn ? completedProjectsLegend.items : []),
-    ...(pipelineOn ? pipelineProjectsLegend.items : []),
+    ...completedProjectsLegend.items,
+    ...pipelineProjectsLegend.items,
   ];
+
+  const isProjectStatusActive = ({ key }: LegendItem) =>
+    key === 'completed'
+      ? completedOn
+      : pipelineOn && !hiddenPipelineStatuses.includes(key!);
+
+  const toggleProjectStatus = ({ key }: LegendItem) => {
+    if (!key) return;
+    if (key === 'completed') {
+      onToggleNetworkLayer('completed');
+      return;
+    }
+    if (!pipelineOn) {
+      // turning a status on while Pipeline is off shows just that status
+      onToggleNetworkLayer('pipeline');
+      setHiddenPipelineStatuses(
+        pipelineProjectsLegend.items
+          .map((item) => item.key!)
+          .filter((status) => status !== key),
+      );
+      return;
+    }
+    setHiddenPipelineStatuses((prev) =>
+      prev.includes(key)
+        ? prev.filter((status) => status !== key)
+        : [...prev, key],
+    );
+  };
 
   return (
     // small screens: toggles sit above the map and legends below it;
@@ -500,13 +584,13 @@ function ProjectMap({
         networkLayers={networkLayers}
         onToggleNetworkLayer={onToggleNetworkLayer}
         hasGapData={hasGapData}
-        coverageChoice={coverageChoice}
-        onCoverageChoiceChange={onCoverageChoiceChange}
+        coverageLayers={coverageLayers}
+        onToggleCoverageLayer={onToggleCoverageLayer}
       />
 
       <div
         ref={measureMapContainer}
-        className="aspect-square max-h-[640px] w-full overflow-hidden rounded-lg"
+        className="aspect-square max-h-[65rem] w-full overflow-hidden rounded-lg"
       >
         {mapSize !== null && (
           <Map
@@ -546,7 +630,10 @@ function ProjectMap({
               data={coverageGapsData}
               buffer={200}
             >
-              <Layer {...coverageFillStyle} />
+              {/* order matters: density draws first, under coverage */}
+              <Layer {...densityFillStyle} />
+              <Layer {...completedCoverageFillStyle} />
+              <Layer {...pipelineCoverageFillStyle} />
             </Source>
 
             <Source
@@ -566,6 +653,7 @@ function ProjectMap({
               buffer={200}
               generateId={true}
             >
+              <Layer {...withGlow(completedLineStyle)} />
               <Layer {...completedLineStyle} />
               <Layer {...completedLineInvisibleStyle} />
             </Source>
@@ -577,6 +665,7 @@ function ProjectMap({
               buffer={200}
               generateId={true}
             >
+              <Layer {...withGlow(pipelineLineStyle)} />
               <Layer {...pipelineLineStyle} />
               <Layer {...pipelineLineInvisibleStyle} />
             </Source>
@@ -588,6 +677,14 @@ function ProjectMap({
               buffer={200}
               generateId={true}
             >
+              <Layer
+                {...withGlow(gapLineStyle, {
+                  'line-color': gapLineColor,
+                  'line-width': 12,
+                  'line-blur': 8,
+                  'line-opacity': 0.4,
+                })}
+              />
               <Layer {...gapLineStyle} />
               <Layer {...gapLineInvisibleStyle} />
             </Source>
@@ -676,7 +773,12 @@ function ProjectMap({
 
       <div className="flex flex-wrap gap-2 md:absolute md:bottom-4 md:left-4 md:z-10 md:flex-col md:flex-nowrap">
         {projectStatusItems.length > 0 && (
-          <MapLegend title="Project Status" items={projectStatusItems} />
+          <MapLegend
+            title="Project Status"
+            items={projectStatusItems}
+            isActive={isProjectStatusActive}
+            onToggle={toggleProjectStatus}
+          />
         )}
 
         {gapOn && (
@@ -693,11 +795,11 @@ function ProjectMap({
           />
         )}
 
-        {coverageLayerConfig && (
+        {densityOn && (
           <MapLegend
-            title={coverageLayerConfig.legend.title}
-            items={coverageLayerConfig.legend.items}
-            footerText={coverageLayerConfig.legend.footerText}
+            title={popDensityCoverageLayerConfig.legend.title}
+            items={popDensityCoverageLayerConfig.legend.items}
+            footerText={popDensityCoverageLayerConfig.legend.footerText}
           />
         )}
       </div>

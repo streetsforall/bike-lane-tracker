@@ -7,20 +7,16 @@ interface Legend {
 }
 
 interface LegendItem {
+  /** Identifies the item when the legend is interactive (e.g. a layer key or status) */
+  key?: string;
   symbol: ReactNode;
   label: string;
 }
 
-type CoverageChoice = 'completed' | 'pipeline' | 'popDensity';
-
-type CoverageSelection = CoverageChoice | null;
+// Independently toggle-able coverage fill layers. Density draws beneath the
+// Completed/Pipeline layers, which each only paint their own cells.
+type CoverageLayerKey = 'completed' | 'pipeline' | 'density';
 
 type NetworkLayerKey = 'completed' | 'pipeline' | 'gap' | 'highInjuryNetwork';
 
-export type {
-  Legend,
-  LegendItem,
-  CoverageChoice,
-  CoverageSelection,
-  NetworkLayerKey,
-};
+export type { Legend, LegendItem, CoverageLayerKey, NetworkLayerKey };

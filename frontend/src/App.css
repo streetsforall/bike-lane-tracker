@@ -2,22 +2,22 @@
 
 @theme {
   --color-*: initial;
-  --color-black: #000000;
-  --color-blue: #32ade6;
+  --color-black: #1c1c1d;
   --color-gray: #757575;
   --color-gray-9: #999999;
   --color-gray-dark: #1e1e1e;
   --color-gray-light: #d9d9d9;
-  --color-gray-blue-light: #f2f2f7;
+  --color-blue: #1a95ce;
+  --color-gray-blue-light: #bed6e2;
   --color-green: #14ae5c;
   --color-green-light: #7ed2a5;
   --color-green-dark: #0b6033;
-  --color-orange: #f97a43;
-  --color-orange-light: #fef1eb;
-  --color-purple-dark: #9c56b8;
-  --color-purple-light: #d5b7e1;
+  --color-orange: #ef3b2b;
+  --color-orange-light: #f78f85;
+  --color-purple-dark: #7c61ce;
+  --color-purple-light: #ae9aea;
   --color-red: #ff1c1c;
-  --color-white: #ffffff;
+  --color-white: #f4eeeb;
 
   --font-sans: 'Inter Variable', sans-serif;
 }

@@ -4,6 +4,7 @@ import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity'
 import Methodology from '../../components/Methodology';
 import DataSources from '../../components/DataSources';
 import SummaryStats from '../../components/summaryStats';
+import AllAgesFacilities from '../../components/AllAgesFacilities';
 import ButtonPrimary from '../../components/shared/ButtonPrimary';
 import ContentSection from '../../components/shared/ContentSection';
 import { CITY_MAP, type City } from '../../utils/constants';
@@ -17,7 +18,7 @@ function CityPage({ city }: { city: City }) {
       <Header selectedCity={city} />
 
       <div className="container mx-auto flex flex-col gap-8 px-4 sm:px-8">
-        <section>
+        {/* <section>
           {city === 'San Francisco' ? (
             <>
               <p className="text-lg">
@@ -51,12 +52,15 @@ function CityPage({ city }: { city: City }) {
               provides.{' '}
             </p>
           )}
-        </section>
+        </section> */}
 
         <SummaryStats
+          city={city}
           projects={bikewaySegmentData}
           coverageGapsData={coverageGapsData}
         />
+
+        <MilesCompletedSingleCity projects={bikewaySegmentData} />
 
         <ProtectedProjects
           key={CITY_MAP[city].id} // forces remount and state reset on city change
@@ -65,7 +69,7 @@ function CityPage({ city }: { city: City }) {
           selectedCity={city}
         />
 
-        <MilesCompletedSingleCity projects={bikewaySegmentData} />
+        <AllAgesFacilities />
 
         {city === 'San Francisco' && (
           <ContentSection title="Call to Action">

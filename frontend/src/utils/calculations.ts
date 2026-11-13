@@ -103,8 +103,23 @@ function summarizeCompletedLaneMilesByYear(
   })).sort((a, b) => a.completionYear - b.completionYear);
 }
 
+/**
+ * Sums lane miles of all completed projects, regardless of completion year.
+ *
+ * @param projects {Projects} The projects to summarize
+ * @returns {number} Total completed lane miles
+ */
+function sumCompletedLaneMiles(projects: Projects): number {
+  return projects.features.reduce(
+    (total, { properties }) =>
+      properties.status === 'complete' ? total + properties.laneMiles : total,
+    0,
+  );
+}
+
 export {
   isFullyCovered,
+  sumCompletedLaneMiles,
   summarizePopulationCoverage,
   summarizeCompletedLaneMilesByYear,
 };
