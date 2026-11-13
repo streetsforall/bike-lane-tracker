@@ -54,9 +54,15 @@ Source URLs are constants: `etl/src/bike_networks/constants.py` (ArcGIS, Socrata
 
 Each row is a project: segments sharing `street_name`, `completion_year`, and `status` are merged
 into one feature (`etl/src/bike_networks/merge.py`). `lane_miles` is summed, geometries are
-combined into a `MultiLineString`, `row_updated_at` is the latest of the group's segments, and all
-other fields come from the group's first segment in the ETL's deterministic sort order. `gap` rows
-are never merged.
+combined into a `MultiLineString`, `completion_month` and `row_updated_at` are the latest of the
+group's segments (a group shares `completion_year`; segments without a month are skipped), and all
+other fields come from the group's first segment. Segments are sorted by `street_name`, then
+`source`, then numeric `source_id`, so a group's first segment is its lowest `source_id` (from the
+alphabetically first source, if a group mixes sources). `gap` rows are never merged.
+
+Each feature's GeoJSON `id` is `{source}-{source_id}` (e.g. `bike-network-1596`, `baserow-140`),
+using the first segment's for merged rows. Ids don't shift when other upstream rows are added or
+removed, and new segments (which get higher source ids) don't change an existing project's id.
 
 | Column                                         | Description                                                                  |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -68,7 +74,7 @@ are never merged.
 | `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`) |
 | `lane_miles`                                   | Length in miles, summed across merged segments                               |
 | `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                        |
-| `city`, `source`                               | City and source labels                                                       |
+| `source`                                       | Source label (`Bike Network`, `Slow Streets`, or `Baserow`)                  |
 | `row_updated_at`                               | When the row last changed in its source (no mappable field for LA ArcGIS)    |
 
 **Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`

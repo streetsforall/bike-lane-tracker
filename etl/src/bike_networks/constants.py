@@ -15,7 +15,6 @@ COLUMNS_NETWORK = [
     "status",
     "lane_miles",
     "geometry",
-    "city",
     "source",
     "row_updated_at",
 ]

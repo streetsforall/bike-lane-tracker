@@ -103,18 +103,19 @@ def normalize_bike_network(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Sorts segments by street, then source, then source_id. A merged project takes its
+    properties and id from its first segment in this order, so it keeps them when new segments
+    (which get higher source ids) are added or geometries are edited."""
     gdf_sorted = gdf.copy()
-    gdf_sorted["_geometry_sort_key"] = gdf_sorted.geometry.to_wkt()
+    gdf_sorted["_source_id_sort_key"] = pd.to_numeric(gdf_sorted["source_id"], errors="coerce")
 
     gdf_sorted = gdf_sorted.sort_values(
-        by=["street_name", "_geometry_sort_key"],
+        by=["street_name", "source", "_source_id_sort_key", "source_id"],
         kind="mergesort",
         na_position="last",
     )
 
-    # TODO: formal id column
-
-    return gdf_sorted.drop(columns="_geometry_sort_key")
+    return gdf_sorted.drop(columns="_source_id_sort_key")
 
 
 def filter_protected(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -246,7 +247,6 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
 
     gdf_network_sf_proc["source"] = Source.BIKE_NETWORK.value
     gdf_network_sf_proc["status"] = Status.COMPLETE.value
-    gdf_network_sf_proc["city"] = City.SAN_FRANCISCO.value
     gdf_network_sf_proc["row_updated_at"] = sf_open_data_timestamps_to_utc(
         gdf_network_sf_proc["data_as_of"]
     )
@@ -309,7 +309,6 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
     gdf_slow_streets_sf_proc["status"] = gdf_slow_streets_sf_proc.apply(
         map_status_slow_streets, axis=1
     )
-    gdf_slow_streets_sf_proc["city"] = City.SAN_FRANCISCO.value
     gdf_slow_streets_sf_proc["row_updated_at"] = sf_open_data_timestamps_to_utc(
         gdf_slow_streets_sf_proc["data_as_of"]
     )
@@ -398,7 +397,6 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                     "status": (rec.get("status") or {}).get("value"),
                     "lane_miles": lane_miles,
                     "geometry": geom,
-                    "city": city,
                     "source": Source.BASEROW.value,
                     "row_updated_at": rec.get("updated_at"),
                 }
@@ -470,7 +468,6 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
     # constants
     gdf_network_la_stage["source"] = Source.BIKE_NETWORK.value
     gdf_network_la_stage["status"] = Status.COMPLETE.value
-    gdf_network_la_stage["city"] = City.LOS_ANGELES.value
 
     # The source layer has no per-feature edit datetime
     gdf_network_la_stage["row_updated_at"] = None

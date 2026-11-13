@@ -30,7 +30,6 @@ interface ProjectProperties {
   completionMonth: number | null;
   status: Status;
   laneMiles: number;
-  city: string;
   source: string;
   rowUpdatedAt: string | null;
 }
