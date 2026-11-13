@@ -1,37 +1,53 @@
 import ContentSection from './shared/ContentSection';
-import type { DataSource, DataSourceEntry } from '../@types/dataSource';
+import pipelineMetadataData from '../data/pipelineMetadata.json';
+import type {
+  DataSource,
+  DataSourceEntry,
+  PipelineMetadata,
+  SourceName,
+} from '../@types/dataSource';
 import type { City } from '../utils/constants';
 import { formatDate } from '../utils/formatting';
 
-// The ETL pipeline (etl/src/main.py) does not yet write a processing
-// timestamp anywhere, so this is updated by hand whenever the pipeline is
-// re-run. TODO: replace with a real value written by the ETL pipeline.
-const DATA_LAST_PROCESSED_DATE = '2026-09-01';
+// Written by the ETL pipeline (etl/src/pipeline_metadata/) on every run
+const pipelineMetadata = pipelineMetadataData as PipelineMetadata;
+
+// Formats when the ETL last saw a source change, or 'Unknown' if it has no date for it
+function getSourceUpdatedAt(city: City, source: SourceName) {
+  const updatedAt = pipelineMetadata.sourceUpdatedAt[city]?.[source];
+  return updatedAt ? formatDate(new Date(updatedAt)) : 'Unknown';
+}
 
 const COMPLETED_BIKE_LANE_SOURCES_LA: DataSource[] = [
   {
     label: 'LA GeoHub — LA City Bikeways',
     url: 'https://geohub.lacity.org/datasets/ladot::city-of-los-angeles-bikeways-1/about',
-    updatedAt: '#TODO: PULL FROM SOURCE',
+    updatedAt: getSourceUpdatedAt('Los Angeles', 'Bike Network'),
   },
 ];
 const COMPLETED_BIKE_LANE_SOURCES_SF: DataSource[] = [
   {
     label: 'SFMTA Open Data — Bikeway Network',
     url: 'https://data.sf.gov/Transportation/MTA-Bike-Network-Linear-Features/ygmz-vaxd/about_data',
-    updatedAt: '#TODO: PULL FROM SOURCE',
+    updatedAt: getSourceUpdatedAt('San Francisco', 'Bike Network'),
   },
   {
     label: 'SFMTA Open Data — Slow Streets',
     url: 'https://data.sf.gov/Transportation/Slow-Streets/hkz3-itiu/about_data',
-    updatedAt: '#TODO: PULL FROM SOURCE',
+    updatedAt: getSourceUpdatedAt('San Francisco', 'Slow Streets'),
   },
 ];
 
-const PIPELINE_BIKE_LANE_SOURCES: DataSource[] = [
+const PIPELINE_BIKE_LANE_SOURCES_LA: DataSource[] = [
   {
     label: 'Pipeline Projects - Tracked Manually',
-    updatedAt: '#TODO: PULL FROM SOURCE',
+    updatedAt: getSourceUpdatedAt('Los Angeles', 'Baserow'),
+  },
+];
+const PIPELINE_BIKE_LANE_SOURCES_SF: DataSource[] = [
+  {
+    label: 'Pipeline Projects - Tracked Manually',
+    updatedAt: getSourceUpdatedAt('San Francisco', 'Baserow'),
   },
 ];
 
@@ -39,14 +55,14 @@ const HIGH_INJURY_NETWORK_SOURCES_LA: DataSource[] = [
   {
     label: 'Los Angeles Vision Zero High Injury Network',
     url: 'https://geohub.lacity.org/datasets/ladot::high-injury-network-2024/about?layer=10',
-    updatedAt: 'Jan 7, 2026',
+    updatedAt: 'Jan 7, 2026', // TODO: Automate on ETL pipeline like other sources
   },
 ];
 const HIGH_INJURY_NETWORK_SOURCES_SF: DataSource[] = [
   {
     label: 'San Francisco Vision Zero High Injury Network',
     url: 'https://data.sf.gov/Health-and-Social-Services/Map-of-2024-High-Injury-Network/je98-scwe',
-    updatedAt: 'Apr 13, 2026',
+    updatedAt: 'Apr 13, 2026', // TODO: Automate on ETL pipeline like other sources
   },
 ];
 
@@ -55,6 +71,10 @@ function getDataSources(city: City): DataSourceEntry[] {
     city === 'Los Angeles'
       ? COMPLETED_BIKE_LANE_SOURCES_LA
       : COMPLETED_BIKE_LANE_SOURCES_SF;
+  const pipelineBikeLaneSources =
+    city === 'Los Angeles'
+      ? PIPELINE_BIKE_LANE_SOURCES_LA
+      : PIPELINE_BIKE_LANE_SOURCES_SF;
   const highInjuryNetworkSources =
     city === 'Los Angeles'
       ? HIGH_INJURY_NETWORK_SOURCES_LA
@@ -69,7 +89,7 @@ function getDataSources(city: City): DataSourceEntry[] {
     {
       id: 'protected-bike-lanes-pipeline',
       title: 'Protected Bike Lanes - Pipeline',
-      sources: PIPELINE_BIKE_LANE_SOURCES,
+      sources: pipelineBikeLaneSources,
     },
     {
       id: 'high-injury-network',
@@ -97,7 +117,7 @@ function DataSources({ selectedCity }: { selectedCity: City }) {
   return (
     <ContentSection
       title="Data Sources"
-      description={`Last processed: ${formatDate(DATA_LAST_PROCESSED_DATE)}`}
+      description={`Last processed: ${formatDate(new Date(pipelineMetadata.processedAt))}`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {dataSources.map((dataSource) => (
