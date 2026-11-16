@@ -1,0 +1,220 @@
+"""
+Network connectivity analysis.
+
+What share of short trips between where people live can be made on the all-ages network?
+
+1. Generate trip points in proportion to census population (fixed seed, so the
+   output only changes when the network or census data does)
+2. Pair up every two trip points 0.5-5 miles apart (straight line)
+3. A trip succeeds when both ends are within 1/4 mile of the network (the same distance the
+   coverage analysis uses) and the network connects them
+
+This analysis uses ideas from low-stress connectivity (Mekuria, Furth & Nixon, 2012) and
+the PeopleForBikes Bicycle Network Analysis, simplified to avoid modelling the full street grid.
+
+Facilities connect where they cross or touch, and riders may hop up to 1/8 mile from the dead
+end of a facility to another facility (e.g. riding a short stretch of street between two lanes).
+
+Facilities are also grouped into "islands": pieces of network within 1/8 mile of each other.
+"""
+
+from collections import Counter
+from typing import Any
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import shapely
+
+from src.bike_networks.constants import Status
+from src.config import CRS
+from src.network_coverage.fetch_census import build_and_cache_census_data
+from src.writers import write_records_to_json  # write_geoframe_to_json for islands export
+
+METERS_PER_MILE = 1609.344
+
+SNAP_DISTANCE_MILES = 0.125
+TRIP_POINT_COUNT = 2500
+TRIP_POINT_SEED = 42
+ACCESS_DISTANCE_MILES = 0.25
+MIN_TRIP_MILES = 0.5
+MAX_TRIP_MILES = 5.0
+GRAPH_NODE_SPACING_MILES = 0.05  # max spacing between graph nodes along a facility
+
+SNAP_M = SNAP_DISTANCE_MILES * METERS_PER_MILE
+
+FUTURE_STATUSES = [
+    Status.COMPLETE.value,
+    Status.CONSTRUCTION.value,
+    Status.PLANNING.value,
+    Status.STALLED.value,
+]
+SCENARIOS: dict[str, list[str]] = {
+    "built": [Status.COMPLETE.value],
+    "future": FUTURE_STATUSES,
+    "future_with_gaps_closed": [*FUTURE_STATUSES, Status.GAP.value],
+}
+
+
+def to_lines(network_features: gpd.GeoDataFrame) -> np.ndarray:
+    """Dissolve features into single-part lines, noded at crossings, in ``CRS.PROJECTED``."""
+    geoms = network_features.geometry.to_crs(CRS.PROJECTED.value).dropna()
+    return shapely.get_parts(shapely.line_merge(geoms.union_all()))
+
+
+def find_islands(lines: np.ndarray) -> gpd.GeoDataFrame:
+    """Group lines into islands of facilities within the snap distance, largest first."""
+    # Buffering by half the snap distance makes nearby lines overlap; each disjoint polygon of
+    # the union is one island. A line only ever touches its own island's polygon.
+    blobs = shapely.get_parts(shapely.union_all(shapely.buffer(lines, SNAP_M / 2)))
+    tree = shapely.STRtree(lines)
+    members = [lines[tree.query(blob, "intersects")] for blob in blobs]
+    geoms = [shapely.line_merge(shapely.union_all(m)) for m in members]
+
+    islands = gpd.GeoDataFrame(
+        {"network_miles": shapely.length(geoms) / METERS_PER_MILE},
+        geometry=geoms,
+        crs=CRS.PROJECTED.value,
+    )
+    islands = islands.sort_values("network_miles", ascending=False, ignore_index=True)
+    islands["island_rank"] = islands.index + 1
+    total_miles = islands["network_miles"].sum()
+    islands["share_of_network"] = (islands["network_miles"] / total_miles).round(4)
+    return islands
+
+
+def network_nodes(lines: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Break *lines* into graph nodes and label each node with the connected piece it belongs to.
+
+    Returns ``(xy, piece)``: node coordinates, and a label per node shared by every node a rider
+    can reach from it.
+    """
+    lines = shapely.segmentize(lines, GRAPH_NODE_SPACING_MILES * METERS_PER_MILE)
+    node_ids: dict[tuple[int, int], int] = {}
+    line_of_node: dict[int, int] = {}
+    edges: set[tuple[int, int]] = set()
+    for line_idx, line in enumerate(lines):
+        # Vertices within ~1 m share a node, which joins lines where they cross or touch.
+        ids = [node_ids.setdefault((round(x), round(y)), len(node_ids)) for x, y in line.coords]
+        for n in ids:
+            line_of_node.setdefault(n, line_idx)
+        edges.update(
+            (min(a, b), max(a, b)) for a, b in zip(ids[:-1], ids[1:], strict=True) if a != b
+        )
+    xy = np.array(list(node_ids), dtype=float)
+
+    # Union-find: merge the nodes at each end of every edge into one piece.
+    parent = list(range(len(xy)))
+
+    def find(n: int) -> int:
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+
+    def union(a: int, b: int) -> None:
+        parent[find(a)] = find(b)
+
+    for a, b in edges:
+        union(a, b)
+
+    # Each dead end also connects to other facilities within the snap distance.
+    tree = shapely.STRtree(shapely.points(xy))
+    degree = Counter(n for edge in edges for n in edge)
+    for n in (n for n in range(len(xy)) if degree[n] == 1):
+        for j in tree.query(shapely.Point(xy[n]), "dwithin", distance=SNAP_M):
+            if line_of_node[int(j)] != line_of_node[n]:
+                union(n, int(j))
+
+    return xy, np.array([find(n) for n in range(len(xy))])
+
+
+def sample_trip_points(census: gpd.GeoDataFrame) -> gpd.GeoSeries:
+    """Sample ``TRIP_POINT_COUNT`` points in proportion to ``prorated_population``."""
+    census = census[census["prorated_population"] > 0].to_crs(CRS.PROJECTED.value)
+    weights = (census["prorated_population"] / census["prorated_population"].sum()).to_numpy()
+    counts = np.random.default_rng(TRIP_POINT_SEED).multinomial(TRIP_POINT_COUNT, weights)
+    points = census.geometry.sample_points(size=counts, rng=TRIP_POINT_SEED)
+    points = points.explode(index_parts=False)
+    return points[~points.is_empty].reset_index(drop=True)
+
+
+def compute_trip_connectivity(trip_points: gpd.GeoSeries, lines: np.ndarray) -> dict[str, Any]:
+    """Score trips between every pair of *trip_points* on *lines* (see module doc)."""
+    trip_xy = shapely.get_coordinates(trip_points.values)
+
+    # All trips (i < j) within the trip-length band.
+    i, j = np.triu_indices(len(trip_xy), k=1)
+    straight = np.hypot(*(trip_xy[i] - trip_xy[j]).T)
+    in_band = (straight >= MIN_TRIP_MILES * METERS_PER_MILE) & (
+        straight <= MAX_TRIP_MILES * METERS_PER_MILE
+    )
+    i, j = i[in_band], j[in_band]
+
+    # Network piece each trip point can get on to (-1 if no facility within access distance).
+    xy, piece = network_nodes(lines)
+    point_idx, node_idx = shapely.STRtree(shapely.points(xy)).query_nearest(
+        trip_points.values, max_distance=ACCESS_DISTANCE_MILES * METERS_PER_MILE
+    )
+    point_piece = np.full(len(trip_xy), -1)
+    point_piece[point_idx] = piece[node_idx]
+    has_access = point_piece >= 0
+
+    both_access = has_access[i] & has_access[j]
+    connected = both_access & (point_piece[i] == point_piece[j])
+
+    return {
+        "trip_count": len(i),
+        "trip_points_with_access_share": round(float(has_access.mean()), 4),
+        "trips_both_ends_access_share": round(float(both_access.mean()), 4),
+        # Headline: share of all trips that can be made on the network.
+        "trip_connectivity": round(float(connected.mean()), 4),
+    }
+
+
+def compute_network_connectivity(
+    network_features: gpd.GeoDataFrame, census: gpd.GeoDataFrame
+) -> tuple[list[dict[str, Any]], gpd.GeoDataFrame]:
+    """
+    Run trip connectivity and island analysis for each scenario in ``SCENARIOS``.
+
+    Returns one stats record per scenario, and every scenario's islands (in ``CRS.OUTPUT``).
+    """
+    trip_points = sample_trip_points(census)
+    stats, island_frames = [], []
+    for scenario, statuses in SCENARIOS.items():
+        lines = to_lines(network_features[network_features["status"].isin(statuses)])
+        islands = find_islands(lines)
+        stats.append(
+            {
+                "scenario": scenario,
+                "statuses": statuses,
+                **compute_trip_connectivity(trip_points, lines),
+                "network_miles": round(islands["network_miles"].sum(), 2),
+                "island_count": len(islands),
+                "largest_island_miles": round(islands["network_miles"].iloc[0], 2),
+                "largest_island_share": islands["share_of_network"].iloc[0],
+                "trip_point_count": len(trip_points),
+                "min_trip_miles": MIN_TRIP_MILES,
+                "max_trip_miles": MAX_TRIP_MILES,
+                "access_distance_miles": ACCESS_DISTANCE_MILES,
+                "snap_distance_miles": SNAP_DISTANCE_MILES,
+            }
+        )
+        island_frames.append(islands.assign(scenario=scenario))
+
+    islands = pd.concat(island_frames, ignore_index=True)
+    islands["network_miles"] = islands["network_miles"].round(3)
+    islands = islands[["scenario", "island_rank", "network_miles", "share_of_network", "geometry"]]
+    return stats, gpd.GeoDataFrame(islands, crs=CRS.PROJECTED.value).to_crs(CRS.OUTPUT.value)
+
+
+def run_network_connectivity_pipeline(city: str, network_segments: gpd.GeoDataFrame) -> None:
+    """Compute connectivity stats and islands for *city*'s unmerged network segments."""
+    city_camel = city.replace(" ", "")
+    census = gpd.read_file(build_and_cache_census_data(city))
+    stats, islands = compute_network_connectivity(network_segments, census)
+    write_records_to_json(stats, f"networkConnectivity{city_camel}.json")
+    # Islands map export disabled until the frontend has a map layer for it.
+    # write_geoframe_to_json(islands, f"networkIslands{city_camel}.json")

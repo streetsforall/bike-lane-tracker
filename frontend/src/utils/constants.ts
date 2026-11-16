@@ -9,8 +9,11 @@ import losAngelesBoundaryData from '../data/boundaryLosAngeles.json';
 import sanFranciscoBoundaryData from '../data/boundarySanFrancisco.json';
 import losAngelesHighInjuryNetworkData from '../data/highInjuryNetworkLosAngeles.json';
 import sanFranciscoHighInjuryNetworkData from '../data/highInjuryNetworkSanFrancisco.json';
+import losAngelesConnectivityData from '../data/networkConnectivityLosAngeles.json';
+import sanFranciscoConnectivityData from '../data/networkConnectivitySanFrancisco.json';
 import type { Projects, Status } from '../@types/project';
 import type { CoverageGaps } from '../@types/coverageGap';
+import type { NetworkConnectivityStats } from '../@types/networkConnectivity';
 
 /* App Config */
 
@@ -32,6 +35,8 @@ const CITY_MAP = {
     clickThroughUrl: 'https://www.streetsforallsf.org',
     bikewayData: sanFranciscoBikewayData as Projects,
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
+    connectivityData:
+      sanFranciscoConnectivityData as NetworkConnectivityStats[],
     boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
     highInjuryNetworkData:
       sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
@@ -43,6 +48,7 @@ const CITY_MAP = {
     clickThroughUrl: 'https://www.streetsforall.org',
     bikewayData: losAngelesBikewayData as Projects,
     coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
+    connectivityData: losAngelesConnectivityData as NetworkConnectivityStats[],
     boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
     highInjuryNetworkData:
       losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,

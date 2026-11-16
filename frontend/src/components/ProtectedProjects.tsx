@@ -3,11 +3,12 @@ import ProjectMap from './projectMap';
 import PipelineProjectsTable from './PipelineProjectsTable';
 import CriticalNetworkGaps from './CriticalNetworkGaps';
 import CoverageStatRow from './coverageStatRow';
+import NetworkConnectivityRow from './networkConnectivityRow';
 import ContentSection from './shared/ContentSection';
 import { type Projects } from '../@types/project';
 import { type CoverageGaps } from '../@types/coverageGap';
 import { type CoverageSelection, type NetworkLayerKey } from '../@types/map';
-import { PIPELINE_STATUSES, type City } from '../utils/constants';
+import { CITY_MAP, PIPELINE_STATUSES, type City } from '../utils/constants';
 
 function ProtectedProjects({
   projects,
@@ -74,6 +75,11 @@ function ProtectedProjects({
         />
 
         <CoverageStatRow coverageGapsData={coverageGapsData} />
+
+        <NetworkConnectivityRow
+          connectivityData={CITY_MAP[selectedCity].connectivityData}
+          hasGapData={hasGapData}
+        />
 
         <PipelineProjectsTable projects={pipelineProjects} />
 

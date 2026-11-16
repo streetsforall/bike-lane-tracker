@@ -74,7 +74,8 @@ jobs:
             frontend/src/data/protectedBikewaysTotals.json
             frontend/src/data/coverageGapsLosAngeles.json
             frontend/src/data/coverageGapsSanFrancisco.json
-          )
+            frontend/src/data/networkConnectivityLosAngeles.json
+            frontend/src/data/networkConnectivitySanFrancisco.json          )
           git add "${DATA_FILES[@]}"
           if git diff --cached --quiet -- "${DATA_FILES[@]}"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"

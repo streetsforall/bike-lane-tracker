@@ -1,0 +1,66 @@
+[
+  {
+    "accessDistanceMiles": 0.25,
+    "islandCount": 35,
+    "largestIslandMiles": 44.38,
+    "largestIslandShare": 0.4623,
+    "maxTripMiles": 5.0,
+    "minTripMiles": 0.5,
+    "networkMiles": 95.99,
+    "scenario": "built",
+    "snapDistanceMiles": 0.125,
+    "statuses": [
+      "complete"
+    ],
+    "tripConnectivity": 0.1024,
+    "tripCount": 2583279,
+    "tripPointCount": 2500,
+    "tripPointsWithAccessShare": 0.6176,
+    "tripsBothEndsAccessShare": 0.3997
+  },
+  {
+    "accessDistanceMiles": 0.25,
+    "islandCount": 32,
+    "largestIslandMiles": 75.32,
+    "largestIslandShare": 0.6723,
+    "maxTripMiles": 5.0,
+    "minTripMiles": 0.5,
+    "networkMiles": 112.04,
+    "scenario": "future",
+    "snapDistanceMiles": 0.125,
+    "statuses": [
+      "complete",
+      "construction",
+      "planning",
+      "stalled"
+    ],
+    "tripConnectivity": 0.1899,
+    "tripCount": 2583279,
+    "tripPointCount": 2500,
+    "tripPointsWithAccessShare": 0.6568,
+    "tripsBothEndsAccessShare": 0.4506
+  },
+  {
+    "accessDistanceMiles": 0.25,
+    "islandCount": 27,
+    "largestIslandMiles": 83.59,
+    "largestIslandShare": 0.7162,
+    "maxTripMiles": 5.0,
+    "minTripMiles": 0.5,
+    "networkMiles": 116.72,
+    "scenario": "future_with_gaps_closed",
+    "snapDistanceMiles": 0.125,
+    "statuses": [
+      "complete",
+      "construction",
+      "planning",
+      "stalled",
+      "gap"
+    ],
+    "tripConnectivity": 0.2158,
+    "tripCount": 2583279,
+    "tripPointCount": 2500,
+    "tripPointsWithAccessShare": 0.6596,
+    "tripsBothEndsAccessShare": 0.455
+  }
+]
