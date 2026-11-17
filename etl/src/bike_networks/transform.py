@@ -120,12 +120,13 @@ def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def filter_protected(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Filters open-data rows for protected bike lanes (class I, IV, and safe street). Baserow
-    rows are hand-picked projects (gap projects included), so they're kept whatever their
-    bikeway_class."""
+    """Filters open-data rows for complete, protected bike lanes (class I, IV, and safe street),
+    making Baserow the only source of in-progress projects. Baserow rows are hand-picked projects
+    (type `gap` included), so they're kept regardless of their status and bikeway_class."""
     is_protected_class = gdf_combined["bikeway_class"].isin(PROTECTED_BIKEWAY_CLASSES)
+    is_complete = gdf_combined["status"] == Status.COMPLETE.value
     is_baserow = gdf_combined["source"] == Source.BASEROW.value
-    return gdf_combined[is_protected_class | is_baserow]
+    return gdf_combined[(is_protected_class & is_complete) | is_baserow]
 
 
 def clean_geometry_input(geom_raw):

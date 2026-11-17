@@ -77,6 +77,7 @@ removed, and new segments (which get higher source ids) don't change an existing
 | `source`                                       | Source label (`Bike Network`, `Slow Streets`, or `Baserow`)                  |
 | `row_updated_at`                               | When the row last changed in its source (no mappable field for LA ArcGIS)    |
 
+**Note:** Rows from open-data sources (`Bike Network`, `Slow Streets`) are kept only when they're `complete` and a protected class (I, IV, or Slow Street). Baserow is the only source of in-progress projects.
 **Note:** Baserow rows may have no `bikeway_class` filled in — unlike rows from other sources, they are kept whatever their class. Additionally, `gap` status (network gap-closure projects) rows are excluded from `network_coverage`'s coverage-gap analysis and from frontend pipeline/in-progress aggregates.
 
 #### Protected Totals (`protectedBikewaysTotals.json`)
