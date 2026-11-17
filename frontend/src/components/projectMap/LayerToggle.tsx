@@ -17,6 +17,12 @@ const COVERAGE_LAYERS: { key: CoverageChoice; label: string }[] = [
   { key: 'popDensity', label: 'Density' },
 ];
 
+const CONNECTIVITY_LAYERS: { key: CoverageChoice; label: string }[] = [
+  { key: 'builtConnectivity', label: 'Built' },
+  { key: 'plannedConnectivity', label: 'Pipeline' },
+  { key: 'gapsClosedConnectivity', label: 'Gaps Closed' },
+];
+
 function ToggleRow<Key extends string>({
   title,
   options,
@@ -73,6 +79,11 @@ function LayerToggle({
   const networkLayerOptions = hasGapData
     ? NETWORK_LAYERS
     : NETWORK_LAYERS.filter((layer) => layer.key !== 'gap');
+  const connectivityLayerOptions = hasGapData
+    ? CONNECTIVITY_LAYERS
+    : CONNECTIVITY_LAYERS.filter(
+        (layer) => layer.key !== 'gapsClosedConnectivity',
+      );
 
   return (
     <div className="flex flex-col gap-2 md:absolute md:left-4 md:top-4 md:z-10 md:items-start">
@@ -85,6 +96,14 @@ function LayerToggle({
       <ToggleRow
         title="Coverage"
         options={COVERAGE_LAYERS}
+        isActive={(key) => coverageChoice === key}
+        onSelect={(key) =>
+          onCoverageChoiceChange(coverageChoice === key ? null : key)
+        }
+      />
+      <ToggleRow
+        title="Connectivity"
+        options={connectivityLayerOptions}
         isActive={(key) => coverageChoice === key}
         onSelect={(key) =>
           onCoverageChoiceChange(coverageChoice === key ? null : key)

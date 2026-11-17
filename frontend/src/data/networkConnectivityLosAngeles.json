@@ -1,55 +1,55 @@
 [
   {
     "accessDistanceMiles": 0.25,
-    "islandCount": 69,
+    "islandCount": 60,
     "largestIslandMiles": 26.36,
     "largestIslandShare": 0.1944,
     "maxTripMiles": 5.0,
     "minTripMiles": 0.5,
     "networkMiles": 135.58,
     "scenario": "built",
-    "snapDistanceMiles": 0.125,
+    "snapDistanceMiles": 0.25,
     "statuses": [
       "complete"
     ],
-    "tripConnectivity": 0.006,
-    "tripCount": 505925,
-    "tripPointCount": 2500,
-    "tripPointsWithAccessShare": 0.1692,
-    "tripsBothEndsAccessShare": 0.0296
+    "tripConnectivity": 0.0086,
+    "tripCount": 8240584,
+    "tripPointCount": 10145,
+    "tripPointsWithAccessShare": 0.1649,
+    "tripsBothEndsAccessShare": 0.0288
   },
   {
     "accessDistanceMiles": 0.25,
-    "islandCount": 66,
-    "largestIslandMiles": 42.34,
-    "largestIslandShare": 0.2299,
+    "islandCount": 52,
+    "largestIslandMiles": 53.71,
+    "largestIslandShare": 0.2835,
     "maxTripMiles": 5.0,
     "minTripMiles": 0.5,
-    "networkMiles": 184.18,
+    "networkMiles": 189.43,
     "scenario": "future",
-    "snapDistanceMiles": 0.125,
+    "snapDistanceMiles": 0.25,
     "statuses": [
       "complete",
       "construction",
       "planning",
       "stalled"
     ],
-    "tripConnectivity": 0.0235,
-    "tripCount": 505925,
-    "tripPointCount": 2500,
-    "tripPointsWithAccessShare": 0.238,
-    "tripsBothEndsAccessShare": 0.0735
+    "tripConnectivity": 0.0368,
+    "tripCount": 8240584,
+    "tripPointCount": 10145,
+    "tripPointsWithAccessShare": 0.2385,
+    "tripsBothEndsAccessShare": 0.0703
   },
   {
     "accessDistanceMiles": 0.25,
-    "islandCount": 66,
-    "largestIslandMiles": 42.34,
-    "largestIslandShare": 0.2299,
+    "islandCount": 49,
+    "largestIslandMiles": 93.82,
+    "largestIslandShare": 0.4779,
     "maxTripMiles": 5.0,
     "minTripMiles": 0.5,
-    "networkMiles": 184.18,
+    "networkMiles": 196.3,
     "scenario": "future_with_gaps_closed",
-    "snapDistanceMiles": 0.125,
+    "snapDistanceMiles": 0.25,
     "statuses": [
       "complete",
       "construction",
@@ -57,10 +57,10 @@
       "stalled",
       "gap"
     ],
-    "tripConnectivity": 0.0235,
-    "tripCount": 505925,
-    "tripPointCount": 2500,
-    "tripPointsWithAccessShare": 0.238,
-    "tripsBothEndsAccessShare": 0.0735
+    "tripConnectivity": 0.0511,
+    "tripCount": 8240584,
+    "tripPointCount": 10145,
+    "tripPointsWithAccessShare": 0.2462,
+    "tripsBothEndsAccessShare": 0.0767
   }
 ]

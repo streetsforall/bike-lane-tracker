@@ -18,4 +18,12 @@ interface NetworkConnectivityStats {
   snapDistanceMiles: number;
 }
 
-export type { NetworkConnectivityStats };
+interface NetworkConnectivityTract {
+  geoid: string;
+  tripPointCount: number;
+  built: number | null;
+  future: number | null;
+  futureWithGapsClosed: number | null;
+}
+
+export type { NetworkConnectivityStats, NetworkConnectivityTract };

@@ -11,9 +11,14 @@ import losAngelesHighInjuryNetworkData from '../data/highInjuryNetworkLosAngeles
 import sanFranciscoHighInjuryNetworkData from '../data/highInjuryNetworkSanFrancisco.json';
 import losAngelesConnectivityData from '../data/networkConnectivityLosAngeles.json';
 import sanFranciscoConnectivityData from '../data/networkConnectivitySanFrancisco.json';
+import losAngelesConnectivityTractsData from '../data/networkConnectivityTractsLosAngeles.json';
+import sanFranciscoConnectivityTractsData from '../data/networkConnectivityTractsSanFrancisco.json';
 import type { Projects, Status } from '../@types/project';
 import type { CoverageGaps } from '../@types/coverageGap';
-import type { NetworkConnectivityStats } from '../@types/networkConnectivity';
+import type {
+  NetworkConnectivityStats,
+  NetworkConnectivityTract,
+} from '../@types/networkConnectivity';
 
 /* App Config */
 
@@ -37,6 +42,8 @@ const CITY_MAP = {
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
     connectivityData:
       sanFranciscoConnectivityData as NetworkConnectivityStats[],
+    connectivityTractsData:
+      sanFranciscoConnectivityTractsData as NetworkConnectivityTract[],
     boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
     highInjuryNetworkData:
       sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
@@ -49,6 +56,8 @@ const CITY_MAP = {
     bikewayData: losAngelesBikewayData as Projects,
     coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
     connectivityData: losAngelesConnectivityData as NetworkConnectivityStats[],
+    connectivityTractsData:
+      losAngelesConnectivityTractsData as NetworkConnectivityTract[],
     boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
     highInjuryNetworkData:
       losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,

@@ -19,7 +19,12 @@ import {
   MAP_CONFIG,
   type City,
 } from '../../utils/constants';
-import type { CoverageSelection, NetworkLayerKey } from '../../@types/map';
+import type {
+  CoverageChoice,
+  CoverageLayerConfig,
+  CoverageSelection,
+  NetworkLayerKey,
+} from '../../@types/map';
 import type { CoverageGaps } from '../../@types/coverageGap';
 import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
 import MapLegend from '../shared/MapLegend';
@@ -30,6 +35,7 @@ import { getGapProjectLayerConfig } from './layerConfigs/gapProjectLayerConfig';
 import { getCompletedCoverageLayerConfig } from './layerConfigs/completedCoverageLayerConfig';
 import { getPipelineCoverageLayerConfig } from './layerConfigs/pipelineCoverageLayerConfig';
 import { getPopDensityCoverageLayerConfig } from './layerConfigs/popDensityCoverageLayerConfig';
+import { getConnectivityCoverageLayerConfig } from './layerConfigs/connectivityCoverageLayerConfig';
 import { getHighInjuryNetworkLayerConfig } from './layerConfigs/highInjuryNetworkLayerConfig';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -90,6 +96,12 @@ const {
 } = getHighInjuryNetworkLayerConfig();
 const completedCoverageLayerConfig = getCompletedCoverageLayerConfig();
 const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
+const builtConnectivityCoverageLayerConfig =
+  getConnectivityCoverageLayerConfig('built');
+const plannedConnectivityCoverageLayerConfig =
+  getConnectivityCoverageLayerConfig('planned');
+const gapsClosedConnectivityCoverageLayerConfig =
+  getConnectivityCoverageLayerConfig('gapsClosed');
 
 /**
  * A pre-styled map with independently toggle-able layers: a Completed
@@ -143,6 +155,7 @@ function ProjectMap({
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
   const highInjuryNetworkData = CITY_MAP[selectedCity].highInjuryNetworkData;
+  const connectivityTractsData = CITY_MAP[selectedCity].connectivityTractsData;
   const mapRef = useRef<MapRef>(null);
 
   // The map's rendered size, measured before the map mounts. This code
@@ -171,22 +184,50 @@ function ProjectMap({
   const [cursor, setCursor] = useState<string>();
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // popDensity breakpoints differ per city, so it's memoized on the selected
-  // city rather than rebuilt on every unrelated re-render (e.g. hover state).
-  // The other coverage configs are static and zero-argument, so they're
-  // computed once at module load instead.
   const popDensityCoverageLayerConfig = useMemo(
     () => getPopDensityCoverageLayerConfig(selectedCity),
     [selectedCity],
   );
-  const coverageLayerConfig =
-    coverageChoice === 'completed'
-      ? completedCoverageLayerConfig
-      : coverageChoice === 'pipeline'
-        ? pipelineCoverageLayerConfig
-        : coverageChoice === 'popDensity'
-          ? popDensityCoverageLayerConfig
-          : undefined;
+
+  // Joins each tract's connectivity scores (built network, planned network,
+  // and planned network with critical gaps closed) onto its coverage gap
+  // pieces as connectivityBuilt / connectivityPlanned / connectivityGapsClosed
+  const coverageSourceData = useMemo(() => {
+    // A plain object rather than a Map, since `Map` is the map component here
+    const tractsByGeoid = Object.fromEntries(
+      connectivityTractsData.map((tract) => [tract.geoid, tract]),
+    );
+    return {
+      ...coverageGapsData,
+      features: coverageGapsData.features.map((feature) => {
+        const tract = tractsByGeoid[feature.properties.geoid];
+        if (!tract) return feature;
+        const scores = Object.fromEntries(
+          Object.entries({
+            connectivityBuilt: tract.built,
+            connectivityPlanned: tract.future,
+            connectivityGapsClosed: tract.futureWithGapsClosed,
+          }).filter(([, score]) => score != null),
+        );
+        return {
+          ...feature,
+          properties: { ...feature.properties, ...scores },
+        };
+      }),
+    };
+  }, [coverageGapsData, connectivityTractsData]);
+
+  const coverageLayerConfigs: Record<CoverageChoice, CoverageLayerConfig> = {
+    completed: completedCoverageLayerConfig,
+    pipeline: pipelineCoverageLayerConfig,
+    popDensity: popDensityCoverageLayerConfig,
+    builtConnectivity: builtConnectivityCoverageLayerConfig,
+    plannedConnectivity: plannedConnectivityCoverageLayerConfig,
+    gapsClosedConnectivity: gapsClosedConnectivityCoverageLayerConfig,
+  };
+  const coverageLayerConfig = coverageChoice
+    ? coverageLayerConfigs[coverageChoice]
+    : undefined;
 
   // boundary layer styles
   const boundaryFillStyle: FillLayerSpecification = {
@@ -219,7 +260,7 @@ function ProjectMap({
     paint: {
       'fill-color':
         coverageLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
-      'fill-opacity': COVERAGE_FILL_OPACITY,
+      'fill-opacity': coverageLayerConfig?.fillOpacity ?? COVERAGE_FILL_OPACITY,
     },
   };
 
@@ -543,7 +584,7 @@ function ProjectMap({
             <Source
               id="coverage-gaps"
               type="geojson"
-              data={coverageGapsData}
+              data={coverageSourceData}
               buffer={200}
             >
               <Layer {...coverageFillStyle} />

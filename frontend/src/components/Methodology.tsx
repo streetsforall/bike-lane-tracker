@@ -48,7 +48,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
       id: 'calculating-connectivity',
       title: 'Calculating Connectivity',
       description:
-        'We place 2,500 sample points across the city in proportion to 2020 census population, and consider every pair of points 0.5 to 5 miles apart as a potential trip. A trip is connected if both ends are within a quarter mile of an all ages bikeway and the bikeways link them, either directly or with a short hop of up to 1/8 mile from the end of one bikeway to another. Connectivity is the share of all trips that are connected. The approach is adapted from low-stress network connectivity research (Mekuria, Furth & Nixon, 2012) and the PeopleForBikes Bicycle Network Analysis.',
+        '"Connectivity" is our score of the share of trips that are safely connected. We use census tract population to seed points, then consider every pair of points 0.5 to 5 miles apart as a potential trip. A connection is valid if the points can be reached safely, and each census tract is scored as a percentage of total possible trips. The approach is adapted from low-stress network connectivity research (Mekuria, Furth & Nixon, 2012) and the PeopleForBikes Bicycle Network Analysis.',
     },
   ];
 

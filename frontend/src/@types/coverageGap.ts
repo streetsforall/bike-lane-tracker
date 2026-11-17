@@ -9,6 +9,8 @@ interface CoverageGap extends GeoJSON.Feature {
 }
 
 interface CoverageGapProperties {
+  // Census tract GEOID; a tract is split into several pieces by coverage status
+  geoid: string;
   covered: boolean;
   population: number;
   popDensity: number;

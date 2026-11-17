@@ -1,0 +1,1689 @@
+[
+  {
+    "built": 0.6047,
+    "future": 0.6652,
+    "futureWithGapsClosed": 0.836,
+    "geoid": "06075010101",
+    "tripPointCount": 2
+  },
+  {
+    "built": 0.0981,
+    "future": 0.4352,
+    "futureWithGapsClosed": 0.5566,
+    "geoid": "06075010102",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4245,
+    "future": 0.4713,
+    "futureWithGapsClosed": 0.8108,
+    "geoid": "06075010201",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.5787,
+    "future": 0.6394,
+    "futureWithGapsClosed": 0.8178,
+    "geoid": "06075010202",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0523,
+    "future": 0.0579,
+    "futureWithGapsClosed": 0.0742,
+    "geoid": "06075010300",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0761,
+    "geoid": "06075010401",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.5748,
+    "future": 0.6527,
+    "futureWithGapsClosed": 0.8476,
+    "geoid": "06075010402",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.5496,
+    "future": 0.6324,
+    "futureWithGapsClosed": 0.8453,
+    "geoid": "06075010500",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.278,
+    "future": 0.3184,
+    "futureWithGapsClosed": 0.4226,
+    "geoid": "06075010600",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7549,
+    "geoid": "06075010701",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.4175,
+    "geoid": "06075010702",
+    "tripPointCount": 2
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.8119,
+    "geoid": "06075010800",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.8015,
+    "geoid": "06075010901",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7927,
+    "geoid": "06075010902",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.1705,
+    "future": 0.1947,
+    "futureWithGapsClosed": 0.7792,
+    "geoid": "06075011001",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7896,
+    "geoid": "06075011002",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.3861,
+    "future": 0.5017,
+    "futureWithGapsClosed": 0.772,
+    "geoid": "06075011101",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4205,
+    "future": 0.5393,
+    "futureWithGapsClosed": 0.7629,
+    "geoid": "06075011102",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.0,
+    "future": 0.0482,
+    "futureWithGapsClosed": 0.7276,
+    "geoid": "06075011200",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.8169,
+    "geoid": "06075011300",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.4268,
+    "future": 0.5866,
+    "futureWithGapsClosed": 0.818,
+    "geoid": "06075011700",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.0,
+    "future": 0.1983,
+    "futureWithGapsClosed": 0.273,
+    "geoid": "06075011800",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0,
+    "future": 0.5563,
+    "futureWithGapsClosed": 0.7763,
+    "geoid": "06075011901",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0,
+    "future": 0.572,
+    "futureWithGapsClosed": 0.7937,
+    "geoid": "06075011902",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4511,
+    "future": 0.5169,
+    "futureWithGapsClosed": 0.7551,
+    "geoid": "06075012001",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.4429,
+    "future": 0.5098,
+    "futureWithGapsClosed": 0.7502,
+    "geoid": "06075012002",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0,
+    "future": 0.537,
+    "futureWithGapsClosed": 0.7717,
+    "geoid": "06075012100",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4272,
+    "future": 0.4942,
+    "futureWithGapsClosed": 0.7387,
+    "geoid": "06075012202",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.4217,
+    "future": 0.4876,
+    "futureWithGapsClosed": 0.739,
+    "geoid": "06075012203",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.3713,
+    "future": 0.4894,
+    "futureWithGapsClosed": 0.7416,
+    "geoid": "06075012204",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4368,
+    "future": 0.5001,
+    "futureWithGapsClosed": 0.7514,
+    "geoid": "06075012301",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.1496,
+    "future": 0.5167,
+    "futureWithGapsClosed": 0.7605,
+    "geoid": "06075012302",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4069,
+    "future": 0.4752,
+    "futureWithGapsClosed": 0.7276,
+    "geoid": "06075012403",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.4065,
+    "future": 0.4741,
+    "futureWithGapsClosed": 0.7281,
+    "geoid": "06075012404",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.3969,
+    "future": 0.4662,
+    "futureWithGapsClosed": 0.7142,
+    "geoid": "06075012405",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.4073,
+    "future": 0.4771,
+    "futureWithGapsClosed": 0.725,
+    "geoid": "06075012406",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4178,
+    "future": 0.483,
+    "futureWithGapsClosed": 0.7369,
+    "geoid": "06075012502",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4181,
+    "future": 0.4849,
+    "futureWithGapsClosed": 0.7382,
+    "geoid": "06075012503",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.3988,
+    "future": 0.4685,
+    "futureWithGapsClosed": 0.7225,
+    "geoid": "06075012504",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.4348,
+    "future": 0.4763,
+    "futureWithGapsClosed": 0.6233,
+    "geoid": "06075012601",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.5658,
+    "future": 0.62,
+    "futureWithGapsClosed": 0.7908,
+    "geoid": "06075012602",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4137,
+    "future": 0.4525,
+    "futureWithGapsClosed": 0.7782,
+    "geoid": "06075012700",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7743,
+    "geoid": "06075012801",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7754,
+    "geoid": "06075012802",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.33,
+    "future": 0.3656,
+    "futureWithGapsClosed": 0.7932,
+    "geoid": "06075012901",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.2696,
+    "future": 0.2974,
+    "futureWithGapsClosed": 0.7859,
+    "geoid": "06075012902",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7832,
+    "geoid": "06075013001",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7751,
+    "geoid": "06075013002",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0385,
+    "future": 0.0442,
+    "futureWithGapsClosed": 0.7729,
+    "geoid": "06075013101",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.1229,
+    "future": 0.1416,
+    "futureWithGapsClosed": 0.7697,
+    "geoid": "06075013102",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.1792,
+    "future": 0.2009,
+    "futureWithGapsClosed": 0.6963,
+    "geoid": "06075013200",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.4761,
+    "future": 0.5292,
+    "futureWithGapsClosed": 0.7645,
+    "geoid": "06075013300",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.4734,
+    "future": 0.5382,
+    "futureWithGapsClosed": 0.7645,
+    "geoid": "06075013401",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4711,
+    "future": 0.5316,
+    "futureWithGapsClosed": 0.7654,
+    "geoid": "06075013402",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.2415,
+    "future": 0.2752,
+    "futureWithGapsClosed": 0.7647,
+    "geoid": "06075013500",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.3211,
+    "future": 0.372,
+    "futureWithGapsClosed": 0.7509,
+    "geoid": "06075015100",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7591,
+    "geoid": "06075015201",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.1892,
+    "future": 0.2173,
+    "futureWithGapsClosed": 0.7601,
+    "geoid": "06075015202",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4614,
+    "future": 0.528,
+    "futureWithGapsClosed": 0.7611,
+    "geoid": "06075015300",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.2982,
+    "future": 0.5083,
+    "futureWithGapsClosed": 0.7476,
+    "geoid": "06075015401",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4587,
+    "future": 0.518,
+    "futureWithGapsClosed": 0.7568,
+    "geoid": "06075015402",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7505,
+    "geoid": "06075015500",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.2206,
+    "future": 0.4955,
+    "futureWithGapsClosed": 0.7319,
+    "geoid": "06075015600",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4031,
+    "future": 0.4621,
+    "futureWithGapsClosed": 0.683,
+    "geoid": "06075015701",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.4264,
+    "future": 0.4927,
+    "futureWithGapsClosed": 0.7259,
+    "geoid": "06075015702",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.1086,
+    "future": 0.1255,
+    "futureWithGapsClosed": 0.5471,
+    "geoid": "06075015801",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.2796,
+    "future": 0.3236,
+    "futureWithGapsClosed": 0.4758,
+    "geoid": "06075015802",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7396,
+    "geoid": "06075015900",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.4154,
+    "future": 0.484,
+    "futureWithGapsClosed": 0.7219,
+    "geoid": "06075016000",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075016101",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.2411,
+    "future": 0.2793,
+    "futureWithGapsClosed": 0.412,
+    "geoid": "06075016102",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.4055,
+    "future": 0.4721,
+    "futureWithGapsClosed": 0.7094,
+    "geoid": "06075016200",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.3659,
+    "future": 0.4249,
+    "futureWithGapsClosed": 0.6309,
+    "geoid": "06075016300",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4146,
+    "future": 0.4806,
+    "futureWithGapsClosed": 0.7104,
+    "geoid": "06075016400",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4134,
+    "future": 0.4792,
+    "futureWithGapsClosed": 0.7101,
+    "geoid": "06075016500",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.4159,
+    "future": 0.4818,
+    "futureWithGapsClosed": 0.7128,
+    "geoid": "06075016601",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4193,
+    "future": 0.485,
+    "futureWithGapsClosed": 0.7151,
+    "geoid": "06075016602",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.3495,
+    "future": 0.4053,
+    "futureWithGapsClosed": 0.6005,
+    "geoid": "06075016700",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.4083,
+    "future": 0.4743,
+    "futureWithGapsClosed": 0.7054,
+    "geoid": "06075016801",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.4057,
+    "future": 0.472,
+    "futureWithGapsClosed": 0.7049,
+    "geoid": "06075016802",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4132,
+    "future": 0.479,
+    "futureWithGapsClosed": 0.7088,
+    "geoid": "06075016900",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.1298,
+    "future": 0.15,
+    "futureWithGapsClosed": 0.2759,
+    "geoid": "06075017000",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.1395,
+    "future": 0.1614,
+    "futureWithGapsClosed": 0.2382,
+    "geoid": "06075017101",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.1923,
+    "future": 0.2221,
+    "futureWithGapsClosed": 0.3264,
+    "geoid": "06075017102",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.4263,
+    "future": 0.4978,
+    "futureWithGapsClosed": 0.7465,
+    "geoid": "06075017602",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.399,
+    "future": 0.4674,
+    "futureWithGapsClosed": 0.7132,
+    "geoid": "06075017603",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.4011,
+    "future": 0.4721,
+    "futureWithGapsClosed": 0.7244,
+    "geoid": "06075017604",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.408,
+    "future": 0.475,
+    "futureWithGapsClosed": 0.7135,
+    "geoid": "06075017700",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.4465,
+    "future": 0.5212,
+    "futureWithGapsClosed": 0.7643,
+    "geoid": "06075017801",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.4098,
+    "future": 0.4771,
+    "futureWithGapsClosed": 0.7197,
+    "geoid": "06075017803",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.4171,
+    "future": 0.4874,
+    "futureWithGapsClosed": 0.7356,
+    "geoid": "06075017804",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075017903",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4299,
+    "future": 0.5003,
+    "futureWithGapsClosed": 0.7444,
+    "geoid": "06075018000",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.404,
+    "future": 0.4705,
+    "futureWithGapsClosed": 0.7033,
+    "geoid": "06075020101",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4055,
+    "future": 0.4716,
+    "futureWithGapsClosed": 0.7032,
+    "geoid": "06075020102",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4075,
+    "future": 0.4734,
+    "futureWithGapsClosed": 0.7044,
+    "geoid": "06075020201",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.4052,
+    "future": 0.4713,
+    "futureWithGapsClosed": 0.703,
+    "geoid": "06075020202",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.4119,
+    "future": 0.477,
+    "futureWithGapsClosed": 0.7073,
+    "geoid": "06075020300",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0063,
+    "future": 0.0063,
+    "futureWithGapsClosed": 0.3278,
+    "geoid": "06075020401",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0093,
+    "future": 0.0093,
+    "futureWithGapsClosed": 0.5512,
+    "geoid": "06075020402",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075020500",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.4199,
+    "future": 0.4816,
+    "futureWithGapsClosed": 0.7109,
+    "geoid": "06075020601",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.0,
+    "future": 0.0798,
+    "futureWithGapsClosed": 0.1181,
+    "geoid": "06075020602",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4126,
+    "future": 0.4723,
+    "futureWithGapsClosed": 0.7045,
+    "geoid": "06075020701",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4099,
+    "future": 0.474,
+    "futureWithGapsClosed": 0.7056,
+    "geoid": "06075020702",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4049,
+    "future": 0.4697,
+    "futureWithGapsClosed": 0.7028,
+    "geoid": "06075020801",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.4051,
+    "future": 0.4712,
+    "futureWithGapsClosed": 0.7033,
+    "geoid": "06075020802",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.3739,
+    "future": 0.4309,
+    "futureWithGapsClosed": 0.7034,
+    "geoid": "06075020900",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.3438,
+    "future": 0.3897,
+    "futureWithGapsClosed": 0.7048,
+    "geoid": "06075021000",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0031,
+    "future": 0.4817,
+    "futureWithGapsClosed": 0.7114,
+    "geoid": "06075021100",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075021200",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075021300",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0017,
+    "future": 0.4836,
+    "futureWithGapsClosed": 0.7094,
+    "geoid": "06075021400",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.012,
+    "future": 0.23,
+    "futureWithGapsClosed": 0.7104,
+    "geoid": "06075021500",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.0073,
+    "future": 0.1388,
+    "futureWithGapsClosed": 0.5195,
+    "geoid": "06075021600",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0126,
+    "future": 0.014,
+    "futureWithGapsClosed": 0.4387,
+    "geoid": "06075021700",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0675,
+    "future": 0.1217,
+    "futureWithGapsClosed": 0.7111,
+    "geoid": "06075021800",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.3355,
+    "future": 0.3923,
+    "futureWithGapsClosed": 0.5946,
+    "geoid": "06075022600",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4192,
+    "future": 0.4888,
+    "futureWithGapsClosed": 0.7411,
+    "geoid": "06075022702",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.3445,
+    "future": 0.4016,
+    "futureWithGapsClosed": 0.6073,
+    "geoid": "06075022704",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.403,
+    "future": 0.4692,
+    "futureWithGapsClosed": 0.7055,
+    "geoid": "06075022801",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.2719,
+    "future": 0.4225,
+    "futureWithGapsClosed": 0.6371,
+    "geoid": "06075022802",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.3235,
+    "future": 0.4691,
+    "futureWithGapsClosed": 0.7062,
+    "geoid": "06075022803",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4074,
+    "future": 0.4721,
+    "futureWithGapsClosed": 0.7043,
+    "geoid": "06075022901",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.1371,
+    "future": 0.4727,
+    "futureWithGapsClosed": 0.7096,
+    "geoid": "06075022902",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.2352,
+    "future": 0.3418,
+    "futureWithGapsClosed": 0.5145,
+    "geoid": "06075022903",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.0463,
+    "future": 0.0583,
+    "futureWithGapsClosed": 0.4187,
+    "geoid": "06075023001",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.0178,
+    "future": 0.2543,
+    "futureWithGapsClosed": 0.5072,
+    "geoid": "06075023003",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0004,
+    "future": 0.2945,
+    "futureWithGapsClosed": 0.4641,
+    "geoid": "06075023102",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.0012,
+    "future": 0.3002,
+    "futureWithGapsClosed": 0.4671,
+    "geoid": "06075023103",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0,
+    "future": 0.3115,
+    "futureWithGapsClosed": 0.4887,
+    "geoid": "06075023200",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.0478,
+    "future": 0.2824,
+    "futureWithGapsClosed": 0.7276,
+    "geoid": "06075023300",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.0,
+    "future": 0.214,
+    "futureWithGapsClosed": 0.3218,
+    "geoid": "06075023400",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.1824,
+    "future": 0.217,
+    "futureWithGapsClosed": 0.715,
+    "geoid": "06075025100",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.1656,
+    "future": 0.1928,
+    "futureWithGapsClosed": 0.3819,
+    "geoid": "06075025200",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0167,
+    "future": 0.0207,
+    "futureWithGapsClosed": 0.5601,
+    "geoid": "06075025300",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.035,
+    "future": 0.0443,
+    "futureWithGapsClosed": 0.3583,
+    "geoid": "06075025401",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0741,
+    "future": 0.0936,
+    "futureWithGapsClosed": 0.7101,
+    "geoid": "06075025402",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0677,
+    "future": 0.0867,
+    "futureWithGapsClosed": 0.7081,
+    "geoid": "06075025403",
+    "tripPointCount": 15
+  },
+  {
+    "built": 0.0511,
+    "future": 0.07,
+    "futureWithGapsClosed": 0.517,
+    "geoid": "06075025501",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0729,
+    "future": 0.0905,
+    "futureWithGapsClosed": 0.7134,
+    "geoid": "06075025502",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.068,
+    "future": 0.0862,
+    "futureWithGapsClosed": 0.665,
+    "geoid": "06075025600",
+    "tripPointCount": 15
+  },
+  {
+    "built": 0.0735,
+    "future": 0.0935,
+    "futureWithGapsClosed": 0.7061,
+    "geoid": "06075025701",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0788,
+    "future": 0.0999,
+    "futureWithGapsClosed": 0.7162,
+    "geoid": "06075025702",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.075,
+    "future": 0.1227,
+    "futureWithGapsClosed": 0.7213,
+    "geoid": "06075025800",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.054,
+    "future": 0.0831,
+    "futureWithGapsClosed": 0.5154,
+    "geoid": "06075025900",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.0148,
+    "future": 0.0184,
+    "futureWithGapsClosed": 0.1236,
+    "geoid": "06075026001",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.033,
+    "future": 0.0414,
+    "futureWithGapsClosed": 0.3131,
+    "geoid": "06075026002",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.0008,
+    "future": 0.0008,
+    "futureWithGapsClosed": 0.0008,
+    "geoid": "06075026003",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.0273,
+    "future": 0.0344,
+    "futureWithGapsClosed": 0.2185,
+    "geoid": "06075026004",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0804,
+    "future": 0.0995,
+    "futureWithGapsClosed": 0.6468,
+    "geoid": "06075026100",
+    "tripPointCount": 21
+  },
+  {
+    "built": 0.012,
+    "future": 0.0148,
+    "futureWithGapsClosed": 0.0643,
+    "geoid": "06075026201",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.1032,
+    "future": 0.1287,
+    "futureWithGapsClosed": 0.6384,
+    "geoid": "06075026202",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075026301",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075026302",
+    "tripPointCount": 17
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075026303",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.0004,
+    "future": 0.0004,
+    "futureWithGapsClosed": 0.0004,
+    "geoid": "06075026401",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0,
+    "future": 0.0082,
+    "futureWithGapsClosed": 0.0428,
+    "geoid": "06075026402",
+    "tripPointCount": 17
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075026403",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075026404",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.3615,
+    "future": 0.4163,
+    "futureWithGapsClosed": 0.664,
+    "geoid": "06075030101",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0003,
+    "future": 0.0003,
+    "futureWithGapsClosed": 0.1323,
+    "geoid": "06075030102",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0003,
+    "future": 0.0003,
+    "futureWithGapsClosed": 0.0003,
+    "geoid": "06075030201",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.1011,
+    "future": 0.116,
+    "futureWithGapsClosed": 0.225,
+    "geoid": "06075030202",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0008,
+    "future": 0.0008,
+    "futureWithGapsClosed": 0.0988,
+    "geoid": "06075030301",
+    "tripPointCount": 15
+  },
+  {
+    "built": 0.0001,
+    "future": 0.0001,
+    "futureWithGapsClosed": 0.0005,
+    "geoid": "06075030302",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.0005,
+    "future": 0.0005,
+    "futureWithGapsClosed": 0.0016,
+    "geoid": "06075030400",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0085,
+    "future": 0.0085,
+    "futureWithGapsClosed": 0.4307,
+    "geoid": "06075030500",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.008,
+    "future": 0.008,
+    "futureWithGapsClosed": 0.5368,
+    "geoid": "06075030600",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0073,
+    "future": 0.015,
+    "futureWithGapsClosed": 0.4691,
+    "geoid": "06075030700",
+    "tripPointCount": 23
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.5393,
+    "geoid": "06075030800",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.0002,
+    "future": 0.0408,
+    "futureWithGapsClosed": 0.1384,
+    "geoid": "06075030900",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.004,
+    "future": 0.0559,
+    "futureWithGapsClosed": 0.4142,
+    "geoid": "06075031000",
+    "tripPointCount": 17
+  },
+  {
+    "built": 0.0233,
+    "future": 0.0963,
+    "futureWithGapsClosed": 0.7093,
+    "geoid": "06075031100",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.0055,
+    "future": 0.068,
+    "futureWithGapsClosed": 0.6731,
+    "geoid": "06075031201",
+    "tripPointCount": 15
+  },
+  {
+    "built": 0.0222,
+    "future": 0.0649,
+    "futureWithGapsClosed": 0.5332,
+    "geoid": "06075031202",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.5941,
+    "geoid": "06075031301",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.001,
+    "future": 0.001,
+    "futureWithGapsClosed": 0.001,
+    "geoid": "06075031302",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0005,
+    "future": 0.0005,
+    "futureWithGapsClosed": 0.0005,
+    "geoid": "06075031401",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0174,
+    "future": 0.0212,
+    "futureWithGapsClosed": 0.1081,
+    "geoid": "06075031402",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075032601",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075032602",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.0469,
+    "future": 0.0521,
+    "futureWithGapsClosed": 0.0777,
+    "geoid": "06075032700",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075032801",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075032802",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075032901",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075032902",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.0531,
+    "future": 0.0597,
+    "futureWithGapsClosed": 0.2416,
+    "geoid": "06075033001",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.0001,
+    "future": 0.0001,
+    "futureWithGapsClosed": 0.4591,
+    "geoid": "06075033002",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.1069,
+    "future": 0.1907,
+    "futureWithGapsClosed": 0.6553,
+    "geoid": "06075033100",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.001,
+    "future": 0.4228,
+    "futureWithGapsClosed": 0.6493,
+    "geoid": "06075033201",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0822,
+    "future": 0.0964,
+    "futureWithGapsClosed": 0.204,
+    "geoid": "06075033203",
+    "tripPointCount": 15
+  },
+  {
+    "built": 0.1007,
+    "future": 0.2059,
+    "futureWithGapsClosed": 0.3339,
+    "geoid": "06075033204",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.2833,
+    "future": 0.3123,
+    "futureWithGapsClosed": 0.4706,
+    "geoid": "06075035101",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075035102",
+    "tripPointCount": 12
+  },
+  {
+    "built": 0.296,
+    "future": 0.3338,
+    "futureWithGapsClosed": 0.5222,
+    "geoid": "06075035201",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.2768,
+    "future": 0.3087,
+    "futureWithGapsClosed": 0.479,
+    "geoid": "06075035202",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.0408,
+    "future": 0.046,
+    "futureWithGapsClosed": 0.0726,
+    "geoid": "06075035300",
+    "tripPointCount": 17
+  },
+  {
+    "built": 0.2442,
+    "future": 0.2781,
+    "futureWithGapsClosed": 0.4381,
+    "geoid": "06075035400",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.3305,
+    "future": 0.4414,
+    "futureWithGapsClosed": 0.6388,
+    "geoid": "06075040100",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.3322,
+    "future": 0.365,
+    "futureWithGapsClosed": 0.525,
+    "geoid": "06075040200",
+    "tripPointCount": 13
+  },
+  {
+    "built": 0.478,
+    "future": 0.53,
+    "futureWithGapsClosed": 0.7556,
+    "geoid": "06075042601",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.3593,
+    "future": 0.3966,
+    "futureWithGapsClosed": 0.5686,
+    "geoid": "06075042602",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.4327,
+    "future": 0.4829,
+    "futureWithGapsClosed": 0.6852,
+    "geoid": "06075042700",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.432,
+    "future": 0.4812,
+    "futureWithGapsClosed": 0.668,
+    "geoid": "06075042800",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.1612,
+    "future": 0.4637,
+    "futureWithGapsClosed": 0.6839,
+    "geoid": "06075045100",
+    "tripPointCount": 14
+  },
+  {
+    "built": 0.2557,
+    "future": 0.282,
+    "futureWithGapsClosed": 0.4137,
+    "geoid": "06075045201",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.3035,
+    "future": 0.3345,
+    "futureWithGapsClosed": 0.4928,
+    "geoid": "06075045202",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.2028,
+    "future": 0.2238,
+    "futureWithGapsClosed": 0.3273,
+    "geoid": "06075047600",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.4091,
+    "future": 0.4543,
+    "futureWithGapsClosed": 0.6661,
+    "geoid": "06075047701",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4484,
+    "future": 0.4977,
+    "futureWithGapsClosed": 0.7328,
+    "geoid": "06075047702",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.3662,
+    "future": 0.4104,
+    "futureWithGapsClosed": 0.6057,
+    "geoid": "06075047801",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.2273,
+    "future": 0.2534,
+    "futureWithGapsClosed": 0.3732,
+    "geoid": "06075047802",
+    "tripPointCount": 10
+  },
+  {
+    "built": 0.1351,
+    "future": 0.1498,
+    "futureWithGapsClosed": 0.2086,
+    "geoid": "06075047902",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4539,
+    "future": 0.5036,
+    "futureWithGapsClosed": 0.7262,
+    "geoid": "06075047903",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.4257,
+    "future": 0.4681,
+    "futureWithGapsClosed": 0.657,
+    "geoid": "06075047904",
+    "tripPointCount": 2
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.7737,
+    "geoid": "06075060100",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.1614,
+    "future": 0.1855,
+    "futureWithGapsClosed": 0.3069,
+    "geoid": "06075060400",
+    "tripPointCount": 4
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075060502",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4463,
+    "future": 0.5209,
+    "futureWithGapsClosed": 0.7679,
+    "geoid": "06075060701",
+    "tripPointCount": 18
+  },
+  {
+    "built": 0.4209,
+    "future": 0.4894,
+    "futureWithGapsClosed": 0.7376,
+    "geoid": "06075060702",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.4452,
+    "future": 0.5185,
+    "futureWithGapsClosed": 0.7622,
+    "geoid": "06075060703",
+    "tripPointCount": 11
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075061000",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.535,
+    "future": 0.6157,
+    "futureWithGapsClosed": 0.8345,
+    "geoid": "06075061101",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.2725,
+    "geoid": "06075061102",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.0,
+    "future": 0.4751,
+    "futureWithGapsClosed": 0.7413,
+    "geoid": "06075061200",
+    "tripPointCount": 8
+  },
+  {
+    "built": 0.1822,
+    "future": 0.213,
+    "futureWithGapsClosed": 0.3236,
+    "geoid": "06075061401",
+    "tripPointCount": 9
+  },
+  {
+    "built": 0.2075,
+    "future": 0.2425,
+    "futureWithGapsClosed": 0.369,
+    "geoid": "06075061402",
+    "tripPointCount": 2
+  },
+  {
+    "built": 0.4873,
+    "future": 0.5676,
+    "futureWithGapsClosed": 0.8074,
+    "geoid": "06075061501",
+    "tripPointCount": 5
+  },
+  {
+    "built": 0.463,
+    "future": 0.5429,
+    "futureWithGapsClosed": 0.7881,
+    "geoid": "06075061502",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.474,
+    "future": 0.5546,
+    "futureWithGapsClosed": 0.7974,
+    "geoid": "06075061503",
+    "tripPointCount": 15
+  },
+  {
+    "built": 0.4787,
+    "future": 0.5618,
+    "futureWithGapsClosed": 0.8052,
+    "geoid": "06075061504",
+    "tripPointCount": 7
+  },
+  {
+    "built": 0.4993,
+    "future": 0.5857,
+    "futureWithGapsClosed": 0.8256,
+    "geoid": "06075061505",
+    "tripPointCount": 2
+  },
+  {
+    "built": 0.4937,
+    "future": 0.5793,
+    "futureWithGapsClosed": 0.8198,
+    "geoid": "06075061506",
+    "tripPointCount": 16
+  },
+  {
+    "built": 0.5024,
+    "future": 0.5888,
+    "futureWithGapsClosed": 0.8268,
+    "geoid": "06075061507",
+    "tripPointCount": 3
+  },
+  {
+    "built": 0.4887,
+    "future": 0.5741,
+    "futureWithGapsClosed": 0.8161,
+    "geoid": "06075061508",
+    "tripPointCount": 6
+  },
+  {
+    "built": 0.4841,
+    "future": 0.5422,
+    "futureWithGapsClosed": 0.7517,
+    "geoid": "06075980200",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.4237,
+    "future": 0.4882,
+    "futureWithGapsClosed": 0.7177,
+    "geoid": "06075980300",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.0026,
+    "future": 0.0026,
+    "futureWithGapsClosed": 0.0026,
+    "geoid": "06075980501",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.0,
+    "future": 0.0,
+    "futureWithGapsClosed": 0.0,
+    "geoid": "06075980600",
+    "tripPointCount": 1
+  },
+  {
+    "built": 0.0022,
+    "future": 0.3318,
+    "futureWithGapsClosed": 0.5137,
+    "geoid": "06075980900",
+    "tripPointCount": 3
+  }
+]
