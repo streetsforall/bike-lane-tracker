@@ -31,7 +31,7 @@ Entrypoint: `etl/src/main.py`
 1. Fetch when each source was last updated (`pipeline_metadata`). This happens before any data is fetched, so a source date never claims an update the written data doesn't include.
 2. Run protected totals pipeline.
 3. For each city (`Los Angeles`, `San Francisco`):
-   - Run bike network pipeline (merges segments into one feature per project).
+   - Run bike network pipeline (merges segments into one feature per project, and logs Baserow rows it drops or can't fully use; see [Data Quality](#data-quality)).
    - Run network coverage pipeline on the unmerged segments (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
 4. Write `pipelineMetadata.json`. This is written last, so a failed run never records a processed date.
 
@@ -77,10 +77,7 @@ removed, and new segments (which get higher source ids) don't change an existing
 | `source`                                       | Source label (`Bike Network`, `Slow Streets`, or `Baserow`)                  |
 | `row_updated_at`                               | When the row last changed in its source (no mappable field for LA ArcGIS)    |
 
-**Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`
-filled in — unlike other statuses, they're not filtered out for lacking one. `gap` rows
-are excluded from `network_coverage`'s coverage-gap analysis and from
-frontend pipeline/in-progress aggregates.
+**Note:** Baserow rows may have no `bikeway_class` filled in — unlike rows from other sources, they are kept whatever their class. Additionally, `gap` status (network gap-closure projects) rows are excluded from `network_coverage`'s coverage-gap analysis and from frontend pipeline/in-progress aggregates.
 
 #### Protected Totals (`protectedBikewaysTotals.json`)
 
@@ -204,6 +201,7 @@ Scheduled workflow: `.github/workflows/refresh-data.yml`
 - Runs monthly at `09:00 UTC` on day `1` and supports manual trigger.
 - Runs ETL and syncs JSON outputs into `frontend/src/data/`.
 - Builds frontend and opens a PR only when tracked generated files changed. Pipeline and source metadata are tracked by `pipelineMetadata.json`, so each run will open a PR.
+- Lists any Baserow rows needing attention in the PR description.
 
 Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 
@@ -227,4 +225,14 @@ Data is stored on a manually maintained table on [Baserow.io](https://baserow.io
 2. Select table to edit.
 3. Add, Edit, or Remove row.
    - **Note:** When inputing data into a `geometry` field, draw geometry on https://geojson.io and copy and paste the entire `geometry` object value. Example: `{ "coordinates": [[...][...]], "type": "LineString" }`.
-4. Wait for next data pipeline run and verify changes on frontend.
+4. Wait for next data pipeline run and verify changes on frontend. If a row has a problem, the refresh PR lists it under "Baserow rows needing attention".
+
+#### Data Quality
+
+The bike network pipeline logs Los Angeles and San Francisco project rows that it drops or can't fully use, then keeps running, so someone can fix them in Baserow. Each problem is one line tagged `[baserow-issue]`, e.g. `[baserow-issue] San Francisco row 364 (Arguello): no geometry - not on map`:
+
+- `geometry` can't be parsed - dropped
+- no `geometry` - not on map
+- no `status`
+
+The refresh workflow finds these lines by their tag and lists them in its PR description, so keep the tag if the messages change.

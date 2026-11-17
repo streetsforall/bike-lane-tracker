@@ -25,7 +25,7 @@ interface ProjectProperties {
   projectName: string | null;
   projectUrl: string | null;
   projectNotes: string | null;
-  bikewayClass: string;
+  bikewayClass: string | null;
   completionYear: number | null;
   completionMonth: number | null;
   status: Status;

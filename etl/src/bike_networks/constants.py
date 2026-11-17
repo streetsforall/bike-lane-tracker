@@ -62,6 +62,14 @@ class BikewayClass(enum.Enum):
     SLOW_STREET = "SLOW STREET"
 
 
+# Classes counted as protected bike lanes; other classes are filtered out (gap projects aside).
+PROTECTED_BIKEWAY_CLASSES = [
+    BikewayClass.CLASS_I.value,
+    BikewayClass.CLASS_IV.value,
+    BikewayClass.SLOW_STREET.value,
+]
+
+
 # Maps street suffix variants to a single form. (e.g. "VENICE BL" / "VENICE BLVD")
 STREET_SUFFIX_MAP = {
     "BL": "BLVD",

@@ -8,6 +8,7 @@ from src.config import CRS, City
 
 from .constants import (
     COLUMNS_NETWORK,
+    PROTECTED_BIKEWAY_CLASSES,
     SF_OPEN_DATA_TIMEZONE,
     STREET_SUFFIX_MAP,
     BikewayClass,
@@ -119,18 +120,12 @@ def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def filter_protected(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Filters for protected bike lanes (class I, IV, and safe street), plus gap
-    projects, which are allowed through regardless of bikeway_class since their
-    Baserow rows may not have one filled in."""
-    is_protected_class = gdf_combined["bikeway_class"].isin(
-        [
-            BikewayClass.CLASS_I.value,
-            BikewayClass.CLASS_IV.value,
-            BikewayClass.SLOW_STREET.value,
-        ]
-    )
-    is_gap = gdf_combined["status"] == Status.GAP.value
-    return gdf_combined[is_protected_class | is_gap]
+    """Filters open-data rows for protected bike lanes (class I, IV, and safe street). Baserow
+    rows are hand-picked projects (gap projects included), so they're kept whatever their
+    bikeway_class."""
+    is_protected_class = gdf_combined["bikeway_class"].isin(PROTECTED_BIKEWAY_CLASSES)
+    is_baserow = gdf_combined["source"] == Source.BASEROW.value
+    return gdf_combined[is_protected_class | is_baserow]
 
 
 def clean_geometry_input(geom_raw):
@@ -359,15 +354,27 @@ def transform_bike_network_sf(
     return gdf_normalized_sf
 
 
+def log_baserow_issue(city: str, row_id, project_name, street_name, issue: str) -> None:
+    """Prints a Baserow row that's dropped or incomplete, so it can be fixed in Baserow. The
+    refresh workflow finds these lines by their [baserow-issue] tag and lists them in its pull
+    request description."""
+    name = next((n for n in (project_name, street_name) if pd.notna(n) and n), "UNLABELED")
+    print(f"[baserow-issue] {city} row {row_id} ({name}): {issue}")
+
+
 def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) -> gpd.GeoDataFrame:
     """
     Transforms raw Baserow manual project data for a specific city into a
-    standardized GeoDataFrame format, described by COLUMNS_NETWORK.
+    standardized GeoDataFrame format, described by COLUMNS_NETWORK. Rows
+    missing geometry, missing status, or having geometry that can't
+    be parsed are logged.
     """
     flat_records = []
-    row_errors = []
 
     for rec in rows_data:
+        row_id = rec.get("id")
+        project_name = rec.get("project_name")
+        street_name = rec.get("street_name")
         try:
             geom_raw = rec.get("geometry")
             geom = clean_geometry_input(geom_raw)
@@ -381,20 +388,27 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                 lane_miles = round(base_miles * multiplier, 5)
             else:
                 lane_miles = pd.NA
+                log_baserow_issue(
+                    city, row_id, project_name, street_name, "no geometry - not on map"
+                )
+
+            status = (rec.get("status") or {}).get("value")
+            if not status:
+                log_baserow_issue(city, row_id, project_name, street_name, "no status")
 
             flat_records.append(
                 {
-                    "source_id": rec.get("id"),
-                    "street_name": rec.get("street_name"),
+                    "source_id": row_id,
+                    "street_name": street_name,
                     "street_from": rec.get("street_from"),
                     "street_to": rec.get("street_to"),
-                    "project_name": rec.get("project_name"),
+                    "project_name": project_name,
                     "project_url": rec.get("project_url"),
                     "project_notes": rec.get("project_notes"),
                     "bikeway_class": (rec.get("bikeway_class") or {}).get("value"),
                     "completion_year": pd.NA,
                     "completion_month": pd.NA,
-                    "status": (rec.get("status") or {}).get("value"),
+                    "status": status,
                     "lane_miles": lane_miles,
                     "geometry": geom,
                     "source": Source.BASEROW.value,
@@ -402,11 +416,12 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                 }
             )
         except Exception as exc:
-            row_errors.append(
-                {
-                    "source_id": rec.get("id"),
-                    "error": str(exc),
-                }
+            log_baserow_issue(
+                city,
+                row_id,
+                project_name,
+                street_name,
+                f"geometry can't be parsed ({exc}) - dropped",
             )
 
     # Build intermediate table with predictable columns even when empty
@@ -414,17 +429,6 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
         columns=COLUMNS_NETWORK,
         fill_value=pd.NA,  # pyright: ignore[reportArgumentType]
     )
-    if row_errors:
-        print(
-            f"[transform][baserow][{city}] Encountered {len(row_errors)} row error(s).",
-        )
-        for row_error in row_errors:
-            print(
-                (
-                    f"[transform][baserow][{city}] source_id={row_error.get('source_id')} "
-                    f"error={row_error.get('error')}"
-                ),
-            )
 
     # Build GeoDataFrame in EPSG:4326 (source coordinates are lon/lat)
     gdf_baserow_manual_stage = gpd.GeoDataFrame(
