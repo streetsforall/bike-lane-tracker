@@ -13,7 +13,9 @@ export function getHighInjuryNetworkLayerConfig(): {
     title: 'High Injury Network',
     items: [
       {
-        symbol: <div className="border-2 border-gray rounded-full h-0 w-6" />,
+        // mirrors how the map line reads: overlapping 25%-opacity red segments
+        // render closer to 60% red, at ~1.5px wide
+        symbol: <div className="border border-red/60 rounded-full h-0 w-6" />,
         label: 'Street',
       },
     ],

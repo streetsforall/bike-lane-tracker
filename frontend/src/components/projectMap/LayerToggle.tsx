@@ -33,7 +33,7 @@ function ToggleRow<Key extends string>({
       <div
         role="group"
         aria-label={title}
-        className="flex w-full overflow-hidden rounded-lg border border-gray-light bg-white text-xs sm:text-sm md:w-auto"
+        className="flex w-full overflow-hidden rounded-lg border border-gray-9 bg-white text-xs sm:text-sm md:w-auto"
       >
         {options.map(({ key, label }) => (
           <button
@@ -41,8 +41,8 @@ function ToggleRow<Key extends string>({
             type="button"
             aria-pressed={isActive(key)}
             onClick={() => onSelect(key)}
-            className={`flex-1 cursor-pointer px-1 py-2 leading-tight not-first:border-l not-first:border-gray-light md:w-24 md:flex-none md:shrink-0 md:whitespace-nowrap md:px-2 ${
-              isActive(key) ? 'bg-gray-blue-light text-gray-dark' : 'text-gray'
+            className={`flex-1 cursor-pointer px-1 py-2 leading-tight not-first:border-l not-first:border-gray-9 md:w-24 md:flex-none md:shrink-0 md:whitespace-nowrap md:px-2 ${
+              isActive(key) ? 'bg-gray-light text-gray-dark' : 'text-gray'
             }`}
           >
             {label}

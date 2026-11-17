@@ -18,6 +18,10 @@ function CityPage({ city }: { city: City }) {
       <Header selectedCity={city} />
 
       <div className="container mx-auto flex flex-col gap-8 px-4 sm:px-8">
+        <h1 className="text-4xl mt-20 font-bold sm:text-5xl">
+          {CITY_MAP[city].name}
+        </h1>
+
         {/* <section>
           {city === 'San Francisco' ? (
             <>

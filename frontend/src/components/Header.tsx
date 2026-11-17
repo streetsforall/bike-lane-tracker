@@ -30,7 +30,7 @@ function Header({ selectedCity }: { selectedCity: City }) {
             to={CITY_MAP[city as City].route}
             className={`flex-1 cursor-pointer whitespace-nowrap rounded-lg border px-4 py-2 text-center text-sm font-semibold no-underline! transition-colors md:flex-none ${
               selectedCity === city
-                ? 'border-orange bg-orange-light text-black'
+                ? 'border-green bg-green-light text-black'
                 : 'border-gray-light bg-white text-gray hover:border-gray'
             }`}
           >

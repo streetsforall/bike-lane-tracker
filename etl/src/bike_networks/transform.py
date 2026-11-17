@@ -6,7 +6,14 @@ from shapely.geometry import shape
 
 from src.config import CRS, City
 
-from .constants import COLUMNS_NETWORK, STREET_SUFFIX_MAP, BikewayClass, Source, Status
+from .constants import (
+    COLUMNS_NETWORK,
+    STREET_SUFFIX_MAP,
+    BikewayClass,
+    CompletionType,
+    Source,
+    Status,
+)
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -29,6 +36,18 @@ def normalize_street_suffix(street_name):
         tokens[-1] = STREET_SUFFIX_MAP[last_token]
 
     return " ".join(tokens)
+
+
+def classify_completion(
+    install_year: pd.Series, update_year: pd.Series
+) -> tuple[pd.Series, pd.Series]:
+    """Returns (completion_type, is_upgrade). A segment is an upgrade only when both
+    years are known and the update came in a later year than the install."""
+    is_upgrade = install_year.notna() & update_year.notna() & (update_year > install_year)
+    completion_type = is_upgrade.map(
+        {True: CompletionType.UPGRADE.value, False: CompletionType.NEW.value}
+    )
+    return completion_type, is_upgrade
 
 
 def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -60,9 +79,14 @@ def normalize_types(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
     # Update Data Types - coerce errors
     gdf["completion_year"] = pd.to_numeric(gdf["completion_year"], errors="coerce").astype("Int64")
-    gdf["completion_month"] = pd.to_numeric(gdf["completion_month"], errors="coerce").astype(
-        "Int64"
-    )
+    for date_column in [
+        "completion_month",
+        "install_year",
+        "install_month",
+        "upgrade_year",
+        "upgrade_month",
+    ]:
+        gdf[date_column] = pd.to_numeric(gdf[date_column], errors="coerce").astype("Int64")
     gdf["lane_miles"] = pd.to_numeric(gdf["lane_miles"], errors="coerce").astype("float").round(5)
 
     # Normalize timestamps to JSON-safe ISO-like strings across all sources/cities.
@@ -227,6 +251,18 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
         axis=1,
     )
 
+    # SF uses 0 for an unknown year/month
+    install_yr = gdf_network_sf_proc["temp_float_install_yr"].where(lambda yr: yr > 0)
+    update_yr = gdf_network_sf_proc["temp_float_update_yr"].where(lambda yr: yr > 0)
+    install_mo = gdf_network_sf_proc["temp_float_install_mo"].where(lambda mo: mo > 0)
+    update_mo = gdf_network_sf_proc["temp_float_update_mo"].where(lambda mo: mo > 0)
+
+    gdf_network_sf_proc["completion_type"], is_upgrade = classify_completion(install_yr, update_yr)
+    gdf_network_sf_proc["install_year"] = install_yr
+    gdf_network_sf_proc["install_month"] = install_mo.where(install_yr.notna())
+    gdf_network_sf_proc["upgrade_year"] = update_yr.where(is_upgrade)
+    gdf_network_sf_proc["upgrade_month"] = update_mo.where(is_upgrade)
+
     gdf_network_sf_proc["source"] = Source.BIKE_NETWORK.value
     gdf_network_sf_proc["status"] = Status.COMPLETE.value
     gdf_network_sf_proc["city"] = City.SAN_FRANCISCO.value
@@ -286,6 +322,9 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
     gdf_slow_streets_sf_proc["completion_month"] = gdf_slow_streets_sf_proc[
         "install_date_type_temp"
     ].dt.month
+    gdf_slow_streets_sf_proc["completion_type"] = CompletionType.NEW.value
+    gdf_slow_streets_sf_proc["install_year"] = gdf_slow_streets_sf_proc["completion_year"]
+    gdf_slow_streets_sf_proc["install_month"] = gdf_slow_streets_sf_proc["completion_month"]
     gdf_slow_streets_sf_proc["source"] = Source.SLOW_STREETS.value
     gdf_slow_streets_sf_proc["status"] = gdf_slow_streets_sf_proc.apply(
         map_status_slow_streets, axis=1
@@ -374,6 +413,12 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                     "bikeway_class": (rec.get("bikeway_class") or {}).get("value"),
                     "completion_year": pd.NA,
                     "completion_month": pd.NA,
+                    # SF's table has an "Upgrade" checkbox; LA's doesn't yet
+                    "completion_type": (
+                        CompletionType.UPGRADE.value
+                        if rec.get("Upgrade")
+                        else CompletionType.NEW.value
+                    ),
                     "status": (rec.get("status") or {}).get("value"),
                     "lane_miles": lane_miles,
                     "geometry": geom,
@@ -452,6 +497,15 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
         lambda row: max(row["install_date_type_temp"], row["update_date_type_temp"]).month,
         axis=1,
     )
+    install_dates = gdf_network_la_stage["install_date_type_temp"]
+    update_dates = gdf_network_la_stage["update_date_type_temp"]
+    gdf_network_la_stage["completion_type"], is_upgrade = classify_completion(
+        install_dates.dt.year, update_dates.dt.year
+    )
+    gdf_network_la_stage["install_year"] = install_dates.dt.year
+    gdf_network_la_stage["install_month"] = install_dates.dt.month
+    gdf_network_la_stage["upgrade_year"] = update_dates.dt.year.where(is_upgrade)
+    gdf_network_la_stage["upgrade_month"] = update_dates.dt.month.where(is_upgrade)
 
     # constants
     gdf_network_la_stage["source"] = Source.BIKE_NETWORK.value

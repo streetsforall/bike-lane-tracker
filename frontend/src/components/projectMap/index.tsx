@@ -28,7 +28,12 @@ import type {
   NetworkLayerKey,
 } from '../../@types/map';
 import type { CoverageGaps } from '../../@types/coverageGap';
-import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
+import {
+  BIKEWAY_CLASS_LABELS,
+  STATUS_LABELS,
+  type PopupInfo,
+} from '../../@types/project';
+import { formatMonthYear } from '../../utils/formatting';
 import MapLegend from '../shared/MapLegend';
 import LayerToggle from './LayerToggle';
 import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectLayerConfig';
@@ -471,16 +476,19 @@ function ProjectMap({
 
     const isGap = source === 'gap-projects';
 
-    const completedYear = feature.properties?.completionYear;
-    const completedMonth = feature.properties?.completionMonth;
-    let completedLabel = '';
-    if (completedMonth && completedYear) {
-      completedLabel = `${completedMonth}/${completedYear}`;
-    } else if (completedYear) {
-      completedLabel = `${completedYear}`;
-    } else {
-      completedLabel = 'N/A';
-    }
+    const properties = feature.properties;
+    // fall back to the completion date when the source has no separate install date
+    const installedLabel =
+      formatMonthYear(properties?.installYear, properties?.installMonth) ??
+      formatMonthYear(
+        properties?.completionYear,
+        properties?.completionMonth,
+      ) ??
+      'N/A';
+    const upgradedLabel = formatMonthYear(
+      properties?.upgradeYear,
+      properties?.upgradeMonth,
+    );
 
     setPopupInfo({
       longitude: lngLat.lng,
@@ -493,7 +501,9 @@ function ProjectMap({
       projectNotes: feature.properties?.projectNotes,
       status: feature.properties?.status,
       miles: feature.properties?.laneMiles,
-      completedLabel,
+      bikewayClass: feature.properties?.bikewayClass ?? null,
+      installedLabel,
+      upgradedLabel,
       showStatus: source !== 'completed-projects',
       isGap,
     });
@@ -699,11 +709,11 @@ function ProjectMap({
                 onClose={clearActiveFeature}
               >
                 <div
-                  className="mx-auto flex w-full flex-col items-start px-1 py-1 text-left"
+                  className="mx-auto flex w-full flex-col items-start  text-left"
                   onMouseEnter={cancelHide}
                   onMouseLeave={scheduleHide}
                 >
-                  <span className="mb-4 block w-full text-center font-bold">
+                  <span className="mb-3 block w-full font-bold">
                     {popupInfo.name}
                   </span>
 
@@ -712,7 +722,7 @@ function ProjectMap({
                       {popupInfo.projectNotes}
                     </p>
                   ) : (
-                    <table className="w-auto border-separate border-spacing-y-2 text-sm">
+                    <table className="w-auto border-separate border-spacing-y-1 text-sm">
                       <tbody>
                         <tr>
                           <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
@@ -722,6 +732,17 @@ function ProjectMap({
                             {popupInfo.miles?.toFixed(2)} mi
                           </td>
                         </tr>
+                        {popupInfo.bikewayClass && (
+                          <tr>
+                            <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                              Type
+                            </th>
+                            <td className="text-wrap text-left align-top text-gray-dark">
+                              {BIKEWAY_CLASS_LABELS[popupInfo.bikewayClass] ??
+                                popupInfo.bikewayClass}
+                            </td>
+                          </tr>
+                        )}
                         {popupInfo.showStatus && (
                           <tr>
                             <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
@@ -749,18 +770,27 @@ function ProjectMap({
                             </td>
                           </tr>
                         )}
-                        {/* if status is complete */}
-                        {STATUS_LABELS[popupInfo.status] ===
-                          STATUS_LABELS.complete && (
+                        {popupInfo.status === 'complete' && (
                           <tr>
                             <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                              Completed
+                              Install Date
                             </th>
                             <td className="text-wrap text-left align-top text-gray-dark">
-                              {popupInfo.completedLabel}
+                              {popupInfo.installedLabel}
                             </td>
                           </tr>
                         )}
+                        {popupInfo.status === 'complete' &&
+                          popupInfo.upgradedLabel && (
+                            <tr>
+                              <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                                Upgrade Date
+                              </th>
+                              <td className="text-wrap text-left align-top text-gray-dark">
+                                {popupInfo.upgradedLabel}
+                              </td>
+                            </tr>
+                          )}
                       </tbody>
                     </table>
                   )}

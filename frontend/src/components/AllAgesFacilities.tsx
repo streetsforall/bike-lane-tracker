@@ -34,9 +34,9 @@ function AllAgesFacilities() {
       title="What Makes a Bike Route All Ages?"
       description="An all ages and abilities bike route is one that feels safe and comfortable for anyone, from an eight-year-old to an eighty-year-old. We count three kinds of facilities toward the network:"
     >
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-12 md:grid-cols-3">
         {FACILITY_TYPES.map(({ id, image, title, description }) => (
-          <div key={id} className="flex flex-col gap-2">
+          <div key={id} className="flex flex-col gap-4">
             <img
               src={imageUrl(image)}
               alt=""

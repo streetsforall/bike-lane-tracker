@@ -17,7 +17,7 @@ import type { CoverageGaps } from '../@types/coverageGap';
 const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
-const CHART_YEAR_RANGE_LONG = 10; // number of years to show in single bar chart
+const CHART_YEAR_RANGE_LONG = 11; // number of years to show in single bar chart
 
 const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar chart
 

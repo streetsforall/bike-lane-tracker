@@ -9,6 +9,26 @@ const STATUS_LABELS = {
 } as const;
 type Status = keyof typeof STATUS_LABELS;
 
+// Display labels for bikewayClass values from the ETL (see BikewayClass in etl constants)
+const BIKEWAY_CLASS_LABELS: Record<string, string> = {
+  I: 'Class I (Off-Street Path)',
+  II: 'Class II (Bike Lane)',
+  III: 'Class III (Bike Route)',
+  IV: 'Class IV (Separated Bikeway)',
+  'SLOW STREET': 'Slow Street',
+};
+
+// Shorter labels for tight spaces like table cells
+const BIKEWAY_CLASS_SHORT_LABELS: Record<string, string> = {
+  I: 'Class I',
+  II: 'Class II',
+  III: 'Class III',
+  IV: 'Class IV',
+  'SLOW STREET': 'Slow Street',
+};
+
+type CompletionType = 'new' | 'upgrade';
+
 interface Projects extends GeoJSON.FeatureCollection {
   features: Project[];
 }
@@ -28,6 +48,12 @@ interface ProjectProperties {
   bikewayClass: string;
   completionYear: number | null;
   completionMonth: number | null;
+  completionType: CompletionType | null;
+  installYear: number | null;
+  installMonth: number | null;
+  /** Only set when completionType is "upgrade" */
+  upgradeYear: number | null;
+  upgradeMonth: number | null;
   status: Status;
   laneMiles: number;
   city: string;
@@ -44,7 +70,9 @@ interface PopupInfo {
   projectNotes: string | null;
   status: Status;
   miles: number;
-  completedLabel: string;
+  bikewayClass: string | null;
+  installedLabel: string;
+  upgradedLabel: string | null;
   showStatus: boolean;
   isGap: boolean;
 }
@@ -56,12 +84,18 @@ interface ProjectTableColumn extends TableColumn {
 
 interface LaneMilesByYear {
   completionYear: number;
+  /** newLaneMiles + upgradeLaneMiles */
   laneMiles: number;
+  newLaneMiles: number;
+  upgradeLaneMiles: number;
 }
 
 export {
   STATUS_LABELS,
+  BIKEWAY_CLASS_LABELS,
+  BIKEWAY_CLASS_SHORT_LABELS,
   type Status,
+  type CompletionType,
   type Projects,
   type Project,
   type ProjectProperties,

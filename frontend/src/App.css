@@ -3,21 +3,21 @@
 @theme {
   --color-*: initial;
   --color-black: #1c1c1d;
-  --color-gray: #757575;
-  --color-gray-9: #999999;
+  --color-gray: #878383;
+  --color-gray-9: #a5a0a0;
   --color-gray-dark: #1e1e1e;
-  --color-gray-light: #d9d9d9;
-  --color-blue: #1a95ce;
-  --color-gray-blue-light: #bed6e2;
-  --color-green: #14ae5c;
+  --color-gray-light: #d8d3d3;
+  --color-blue: #64a2d7;
+  --color-blue-light: #d0e5f0;
+  --color-green: #56b67b;
   --color-green-light: #7ed2a5;
-  --color-green-dark: #0b6033;
-  --color-orange: #ef3b2b;
-  --color-orange-light: #f78f85;
+  /* --color-green-dark: #0b6033; */
+  --color-orange: #c94a3e;
+  --color-orange-light: #f6beb9;
   --color-purple-dark: #7c61ce;
-  --color-purple-light: #ae9aea;
-  --color-red: #ff1c1c;
-  --color-white: #f4eeeb;
+  --color-purple-light: #bdabf3;
+  --color-red: #e1402b;
+  --color-white: #f9f2ee;
 
   --font-sans: 'Inter Variable', sans-serif;
 }
