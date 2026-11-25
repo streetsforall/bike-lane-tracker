@@ -7,7 +7,7 @@ const BUTTON_PRIMARY_CLASSES =
 /**
  * A call-to-action link styled as a button
  * @param {string} url The in-app route or URL to link to
- * @param {boolean} isExternal Render a plain anchor instead of react-router's Link
+ * @param {boolean} isExternal Render a plain anchor that opens in a new tab instead of react-router's Link
  * @param {string} className Extra classes, e.g. for spacing
  */
 function ButtonPrimary({
@@ -27,7 +27,12 @@ function ButtonPrimary({
 
   if (isExternal) {
     return (
-      <a href={url} className={classes}>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={classes}
+      >
         {children}
       </a>
     );

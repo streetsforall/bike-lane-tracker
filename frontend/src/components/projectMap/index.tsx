@@ -600,7 +600,7 @@ function ProjectMap({
 
       <div
         ref={measureMapContainer}
-        className="aspect-square max-h-[65rem] w-full overflow-hidden rounded-lg"
+        className="aspect-square max-h-[50rem] w-full overflow-hidden rounded-lg"
       >
         {mapSize !== null && (
           <Map

@@ -130,7 +130,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
 
   return (
     <ContentSection
-      title="Pipeline Projects"
+      title="Planning Projects"
       description={
         <>
           Of the <strong>{projects.length}</strong> projects,{' '}

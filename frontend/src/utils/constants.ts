@@ -120,7 +120,11 @@ const MAP_CONFIG: Record<City, MapConfig> = {
   },
 };
 
+const SF_PETITION_URL =
+  'https://actionnetwork.org/petitions/c82673e06cdb46c09bc9fda6f5edc89615b254a4?hash=06177fd74d2c358d85bfa8186d2d22c1';
+
 export {
+  SF_PETITION_URL,
   type City,
   DEFAULT_YEAR,
   CITY_MAP,

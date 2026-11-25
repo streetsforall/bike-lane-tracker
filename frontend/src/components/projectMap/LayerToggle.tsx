@@ -2,14 +2,14 @@ import type { CoverageLayerKey, NetworkLayerKey } from '../../@types/map';
 
 const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
-  { key: 'pipeline', label: 'Pipeline' },
+  { key: 'pipeline', label: 'Planning' },
   { key: 'gap', label: 'Critical Gap' },
   { key: 'highInjuryNetwork', label: 'High Injury' },
 ];
 
 const COVERAGE_LAYERS: { key: CoverageLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
-  { key: 'pipeline', label: 'Pipeline' },
+  { key: 'pipeline', label: 'Planning' },
   { key: 'density', label: 'Density' },
 ];
 

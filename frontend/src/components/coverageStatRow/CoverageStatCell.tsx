@@ -28,7 +28,7 @@ function CoverageStatCell({
       >
         {formatNumber(Math.round(population))}
       </span>
-      <span className="text-lg leading-tight text-gray">
+      <span className="text leading-tight text-gray">
         {percent.toFixed(0)}% of total population
       </span>
     </div>

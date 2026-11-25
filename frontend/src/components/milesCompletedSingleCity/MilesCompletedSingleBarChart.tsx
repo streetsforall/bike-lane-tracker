@@ -125,7 +125,8 @@ function MilesCompletedSingleBarChart({
         borderRadius: (context) =>
           isStackTop(filteredMilesByYear[context.dataIndex]) ? TOP_RADIUS : 0,
         borderSkipped: false,
-        borderWidth: 0,
+        borderColor: COLORS.WHITE,
+        borderWidth: 1,
         // label the stack total once, above the topmost visible segment
         datalabels: { display: segmentIndex === visibleSegments.length - 1 },
       };

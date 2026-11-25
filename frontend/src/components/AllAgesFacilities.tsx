@@ -1,28 +1,33 @@
+import class1Image from '../assets/class_1.png';
+import class4Image from '../assets/class_4.png';
+import slowStreetImage from '../assets/slow_street.png';
 import ContentSection from './shared/ContentSection';
-
-// Images live in /public; prefix with the app's base path so they resolve
-// when the site is served from a subdirectory (VITE_BASE_PATH)
-const imageUrl = (fileName: string) => `${import.meta.env.BASE_URL}${fileName}`;
 
 const FACILITY_TYPES = [
   {
     id: 'greenway',
-    image: 'greenway.png',
+    image: slowStreetImage,
+    imageAlt:
+      'Illustration of a child on a bike and a parent riding a cargo bike with two kids past a planted traffic circle',
     title: 'Neighborhood Greenways',
     description:
-      'Quiet residential streets where bikes, scooters, and people on foot share the road with only light, slow local traffic. Traffic circles, diverters, and other calming features keep through-traffic out and speeds low, so the street feels safe for kids, families, and cargo bikes.',
+      'Quiet residential streets where people share the road with only light local traffic. Traffic circles, diverters, and other calming features prevent speeding or cut-through trips. NACTO recommends speeds under 20 mph and below 2,000 daily cars.',
   },
   {
     id: 'class-1',
-    image: 'class_1.png',
+    image: class1Image,
+    imageAlt:
+      'Illustration of two people biking and a roller skater sharing a car-free path',
     title: 'Class I: Off-Street Paths',
     description:
-      'Paved paths completely separate from the street, often running through parks or along waterfronts. With no cars at all, they offer the most comfortable ride for people of every age and ability.',
+      'Paved paths completely separate from the street, often running through parks or along rivers. With no cars at all, they offer the most comfortable ride for people of every age and ability.',
   },
   {
     id: 'class-4',
-    image: 'class_4.png',
-    title: 'Class IV: Separated Bikeways',
+    image: class4Image,
+    imageAlt:
+      'Illustration of a person biking with groceries and a person on a scooter in a bike lane separated from traffic by curbs',
+    title: 'Class IV: Protected Bikelanes',
     description:
       'On-street bike lanes physically separated from car traffic by posts, curbs, planters, or parked cars. They bring the comfort of a dedicated path to busy streets, giving people a direct and protected route to where they need to go.',
   },
@@ -30,18 +35,15 @@ const FACILITY_TYPES = [
 
 function AllAgesFacilities() {
   return (
-    <ContentSection
-      title="What Makes a Bike Route All Ages?"
-      description="An all ages and abilities bike route is one that feels safe and comfortable for anyone, from an eight-year-old to an eighty-year-old. We count three kinds of facilities toward the network:"
-    >
+    <ContentSection title="What Makes a Bike Route All Ages?">
       <div className="grid grid-cols-1 gap-12 md:grid-cols-3">
-        {FACILITY_TYPES.map(({ id, image, title, description }) => (
+        {FACILITY_TYPES.map(({ id, image, imageAlt, title, description }) => (
           <div key={id} className="flex flex-col gap-4">
             <img
-              src={imageUrl(image)}
-              alt=""
+              src={image}
+              alt={imageAlt}
               loading="lazy"
-              className="aspect-[3/2] w-full rounded-lg object-cover"
+              className="aspect-[3/2] w-full object-contain"
             />
             <h3 className="mt-2 font-bold text-xl leading-tight">{title}</h3>
             <p className="text-gray-dark">{description}</p>

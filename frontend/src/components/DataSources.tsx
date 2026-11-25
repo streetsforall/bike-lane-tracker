@@ -30,7 +30,7 @@ const COMPLETED_BIKE_LANE_SOURCES_SF: DataSource[] = [
 
 const PIPELINE_BIKE_LANE_SOURCES: DataSource[] = [
   {
-    label: 'Pipeline Projects - Tracked Manually',
+    label: 'Planning Projects - Tracked Manually',
     updatedAt: '#TODO: PULL FROM SOURCE',
   },
 ];
@@ -68,7 +68,7 @@ function getDataSources(city: City): DataSourceEntry[] {
     },
     {
       id: 'protected-bike-lanes-pipeline',
-      title: 'Protected Bike Lanes - Pipeline',
+      title: 'Protected Bike Lanes - Planning',
       sources: PIPELINE_BIKE_LANE_SOURCES,
     },
     {
@@ -79,7 +79,7 @@ function getDataSources(city: City): DataSourceEntry[] {
     },
     {
       id: 'network-coverage',
-      title: 'Network & Pipeline Coverage',
+      title: 'Network & Planning Coverage',
       sources: [
         {
           label: 'U.S. Census Bureau — 2020 Decennial Census',

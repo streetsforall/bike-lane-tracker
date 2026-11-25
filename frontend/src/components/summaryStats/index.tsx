@@ -30,7 +30,7 @@ function SummaryStats({
   const allAgesPercent = (allAgesLaneMiles / totalLaneMiles) * 100;
 
   return (
-    <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
+    <div className="grid grid-cols-1 divide-y divide-gray-light lg:grid-cols-3 lg:gap-x-8 lg:divide-y-0">
       <SummaryStat
         title="2026 bike network growth"
         percent={
