@@ -1,4 +1,3 @@
-// import { Icon } from '@iconify/react';
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
 import ContentSection from '../shared/ContentSection';
 import type { /* LaneMilesByYear, */ Projects } from '../../@types/project';
