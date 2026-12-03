@@ -22,16 +22,16 @@ Run frontend commands from `frontend/`:
 
 ## ETL (Python Modules)
 
-The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend. `pipeline_metadata` records when the run finished and when each source last changed, for the frontend's Data Sources section.
+The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend. `pipeline_metadata` records when the run finished and when each source last changed - for the frontend's Data Sources section.
 
 ### Current Pipeline Flow
 
 Entrypoint: `etl/src/main.py`
 
-1. Fetch when each source was last updated (`pipeline_metadata`). This happens before any data is fetched, so a source date never claims an update the written data doesn't include.
+1. Fetch when each source was last updated (`pipeline_metadata`).
 2. Run protected totals pipeline.
 3. For each city (`Los Angeles`, `San Francisco`):
-   - Run bike network pipeline (merges segments into one feature per project, and logs Baserow rows it drops or can't fully use; see [Data Quality](#data-quality)).
+   - Run bike network pipeline (merges segments into one feature per project and logs Baserow rows it drops or can't fully use; see [Data Quality](#data-quality)).
    - Run network coverage pipeline on the unmerged segments (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
 4. Write `pipelineMetadata.json`. This is written last, so a failed run never records a processed date.
 
@@ -172,7 +172,7 @@ You can always run commands directly with `poetry run ...`.
 
 ### Environment Variables
 
-Set these before running in your `.env` file. `etl/src/__init__.py` loads `.env`, and each variable is read once into a constant: the Baserow and Socrata tokens (shared by the API clients) in `etl/src/config.py`, and the rest in the `constants.py` of the pipeline that uses them:
+Set these in your `.env` file before running. `etl/src/__init__.py` loads `.env`, and each variable is read once into a constant: the Baserow and Socrata tokens (shared by the API clients) in `etl/src/config.py`, and the rest in the `constants.py` of the pipeline that uses them:
 
 - `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
 - `BASEROW_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
@@ -208,7 +208,9 @@ Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 
 ### Data Notes
 
-Bike segments are merged into projects by `street_name`, `status`, and `completion_year` in the ETL. The frontend renders the merged features as-is.
+- Baserow projects are the source of truth for in-progress projects.
+- City data sources are the source of truth for completed projects.
+- Bike segments are merged into projects by `street_name`, `status`, and `completion_year` in the ETL. The frontend renders the merged features as-is.
 
 ## Baserow - Manually Maintained Data
 
@@ -236,4 +238,4 @@ The bike network pipeline logs Los Angeles and San Francisco project rows that i
 - no `geometry` - not on map
 - no `status`
 
-The refresh workflow finds these lines by their tag and lists them in its PR description, so keep the tag if the messages change.
+The `refresh-data` workflow finds these lines by their [baserow-issue] tag then lists them in the PR description it generates.
