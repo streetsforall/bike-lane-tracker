@@ -175,10 +175,10 @@ You can always run commands directly with `poetry run ...`.
 Set these before running in your `.env` file. `etl/src/__init__.py` loads `.env`, and each variable is read once into a constant: the Baserow and Socrata tokens (shared by the API clients) in `etl/src/config.py`, and the rest in the `constants.py` of the pipeline that uses them:
 
 - `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_PROTECTED_TOTALS_TABLE_ID` (required)
+- `BASEROW_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
+- `BASEROW_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_PROTECTED_TOTALS_TABLE_ID` (required)
 - `CENSUS_API_KEY` (required, key instructions [here](https://api.census.gov/data/key_signup.html))
 
 ### Run
