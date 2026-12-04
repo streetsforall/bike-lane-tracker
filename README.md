@@ -22,7 +22,7 @@ Run frontend commands from `frontend/`:
 
 ## ETL (Python Modules)
 
-The ETL app in `etl/` currently runs three pipelines (`bike_networks`, `network_coverage`, and `protected_totals`), each with their own outputs that get visualized on the frontend.
+The ETL app in `etl/` currently runs four pipelines (`bike_networks`, `network_coverage`, `network_connectivity`, and `protected_totals`), each with their own outputs that get visualized on the frontend.
 
 ### Current Pipeline Flow
 
@@ -32,17 +32,19 @@ Entrypoint: `etl/src/main.py`
 2. For each city (`Los Angeles`, `San Francisco`):
    - Run bike network pipeline (merges segments into one feature per project).
    - Run network coverage pipeline on the unmerged segments (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
+   - Run network connectivity pipeline on the unmerged segments (scores how many short trips can be made on the network).
 
 ### Sources
 
-| Dataset                                        | Source       | API/Method             | Used In                             |
-| ---------------------------------------------- | ------------ | ---------------------- | ----------------------------------- |
-| SF MTA Bike Network Linear Features            | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage` |
-| SF Slow Streets                                | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage` |
-| LA City Bikeways                               | LA ArcGIS    | ArcGIS Feature Service | `bike_networks`, `network_coverage` |
-| Manual in-progress projects (SF + LA)          | Baserow      | Baserow REST API       | `bike_networks`, `network_coverage` |
-| Manual protected bike lane totals by city/year | Baserow      | Baserow REST API       | `protected_totals`                  |
-| 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`                  |
+| Dataset                                        | Source       | API/Method             | Used In                                    |
+| ---------------------------------------------- | ------------ | ---------------------- | ------------------------------------------ |
+| SF MTA Bike Network Linear Features            | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage`        |
+| SF Slow Streets                                | SF Open Data | Socrata GeoJSON query  | `bike_networks`, `network_coverage`        |
+| LA City Bikeways                               | LA ArcGIS    | ArcGIS Feature Service | `bike_networks`, `network_coverage`        |
+| Manual in-progress projects (SF + LA)          | Baserow      | Baserow REST API       | `bike_networks`, `network_coverage`        |
+| Manual protected bike lane totals by city/year | Baserow      | Baserow REST API       | `protected_totals`                         |
+| 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`, `network_connectivity` |
+| LA lanes just outside the city boundary        | Hand-drawn   | Reference GeoJSON      | `network_connectivity`                     |
 
 ### Output Schemas
 
@@ -91,6 +93,44 @@ frontend pipeline/in-progress aggregates.
 | `population`  | Prorated population within this piece                                                                                                            |
 | `pop_density` | Population per square mile within this piece                                                                                                     |
 
+#### Network Connectivity (`networkConnectivity{City}.json`)
+
+Answers: what share of short trips between where people live can be made on the bike network?
+
+1. Place trip points across the city in proportion to population (fixed seed, so results only change when the data does).
+2. Every pair of points 0.5–5 miles apart is a possible trip.
+3. A trip is connected if both ends are within 1/4 mile of the network and the network links them. Lanes connect where they touch, and riders can hop up to 1/4 mile from a dead end to another lane.
+
+Each city gets one row per scenario:
+
+- `built`: complete lanes only
+- `future`: complete + construction + planning + stalled
+- `future_with_gaps_closed`: `future` + `gap` projects
+
+| Column                                                                             | Description                                                        |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `scenario`, `statuses`                                                             | Scenario name and the statuses it includes                         |
+| `trip_connectivity`                                                                | Headline score: share of all trips that are connected              |
+| `trip_count`, `trip_point_count`                                                   | Number of trips and trip points                                    |
+| `trip_points_with_access_share`                                                    | Share of trip points within 1/4 mile of the network                |
+| `trips_both_ends_access_share`                                                     | Share of trips with both ends within 1/4 mile of the network       |
+| `network_miles`                                                                    | Miles of network in the scenario                                   |
+| `island_count`                                                                     | Number of separate "islands" (groups of lanes within 1/4 mile)     |
+| `largest_island_miles`, `largest_island_share`                                     | Size of the biggest island, in miles and as a share of the network |
+| `min_trip_miles`, `max_trip_miles`, `access_distance_miles`, `snap_distance_miles` | Settings used for the run                                          |
+
+#### Tract Connectivity (`networkConnectivityTracts{City}.json`)
+
+One row per census tract. The frontend joins these onto the coverage gap pieces by `geoid` for the connectivity map layer.
+
+| Column                                       | Description                                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `geoid`                                      | Census tract ID                                                                            |
+| `trip_point_count`                           | Trip points placed in the tract                                                            |
+| `built`, `future`, `future_with_gaps_closed` | Share of the tract's trips that are connected in each scenario (`null` if it has no trips) |
+
+**Note:** Some cities have lanes just outside the city boundary that riders use to get between parts of the city (LA: `etl/data/reference/outside_city_lanes.geojson`). These count toward trip connectivity only — never toward network miles, islands, or the map.
+
 ### Current ETL Structure
 
 - `etl/src/main.py`: orchestration entrypoint
@@ -100,6 +140,7 @@ frontend pipeline/in-progress aggregates.
 - `etl/src/protected_totals/`: transform and export protected totals by year
 - `etl/src/network_coverage/`: compute status-tagged coverage gaps
   - `fetch_census.py`: download, process, and cache city census tract data
+- `etl/src/network_connectivity/`: compute trip connectivity and network islands
 
 ### Generated Files
 
@@ -110,6 +151,10 @@ ETL writes generated data to `etl/data/final/`:
 - `protectedBikewaysTotals.json`
 - `coverageGapsLosAngeles.json`
 - `coverageGapsSanFrancisco.json`
+- `networkConnectivityLosAngeles.json`
+- `networkConnectivitySanFrancisco.json`
+- `networkConnectivityTractsLosAngeles.json`
+- `networkConnectivityTractsSanFrancisco.json`
 
 These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml).
 

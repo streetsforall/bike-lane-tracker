@@ -48,7 +48,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
       id: 'calculating-connectivity',
       title: 'Calculating Connectivity',
       description:
-        '"Connectivity" is our score of the share of trips that are safely connected. We use census tract population to seed points, then consider every pair of points 0.5 to 5 miles apart as a potential trip. A connection is valid if the points can be reached safely, and each census tract is scored as a percentage of total possible trips. The approach is adapted from low-stress network connectivity research (Mekuria, Furth & Nixon, 2012) and the PeopleForBikes Bicycle Network Analysis.',
+        '"Connectivity" is our score of the share of trips that are safely connected. We use census tract population to seed points, then consider every pair of points 0.5 to 5 miles apart as a potential trip. A connection is valid only if points can be traveled between safely (we allow 1/4 mile jumps between segments), and each census tract is scored as a percentage of total possible trips. The approach is adapted from low-stress network connectivity research (Mekuria, Furth & Nixon, 2012) and the PeopleForBikes Bicycle Network Analysis.',
     },
   ];
 
