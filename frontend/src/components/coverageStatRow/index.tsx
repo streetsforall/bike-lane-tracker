@@ -36,7 +36,7 @@ function CoverageStatRow({
         />
         <CoverageStatCell
           color="purple"
-          label="Population coverage in planning"
+          label="Population coverage in progress"
           population={pipelinePopulation}
           percent={pipelinePercent}
         />

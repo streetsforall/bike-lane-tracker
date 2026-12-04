@@ -223,7 +223,7 @@ function MilesCompletedSingleBarChart({
       <div
         role="group"
         aria-label="Show miles by type"
-        className="flex gap-2 text-xs sm:text-sm"
+        className="flex w-max overflow-hidden rounded-lg border border-gray-9 bg-white text-xs sm:text-sm"
       >
         {SEGMENTS.map((segment) => {
           const isActive = visibleTypes.has(segment.type);
@@ -233,8 +233,9 @@ function MilesCompletedSingleBarChart({
               type="button"
               aria-pressed={isActive}
               onClick={() => toggleType(segment.type)}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg border border-gray-light px-3 py-1.5 ${
-                isActive ? 'bg-gray-blue-light text-gray-dark' : 'text-gray'
+              // matches the map's LayerToggle buttons, plus a color swatch
+              className={`flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-9 ${
+                isActive ? 'bg-gray-light text-gray-dark' : 'text-gray'
               }`}
             >
               <span

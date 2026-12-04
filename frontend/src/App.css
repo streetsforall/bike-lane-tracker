@@ -3,10 +3,10 @@
 @theme {
   --color-*: initial;
   --color-black: #1c1c1d;
-  --color-gray: #878383;
-  --color-gray-9: #a5a0a0;
-  --color-gray-dark: #1e1e1e;
-  --color-gray-light: #d8d3d3;
+  --color-gray: #635e5e;
+  --color-gray-9: #b3aeae;
+  --color-gray-dark: #111010;
+  --color-gray-light: #e3dddd;
   --color-blue: #64a2d7;
   --color-blue-light: #d0e5f0;
   --color-green: #56b67b;

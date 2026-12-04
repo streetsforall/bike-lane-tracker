@@ -84,6 +84,7 @@ def normalize_types(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         "install_year",
         "install_month",
         "upgrade_year",
+        "completion_year",
         "upgrade_month",
     ]:
         gdf[date_column] = pd.to_numeric(gdf[date_column], errors="coerce").astype("Int64")
@@ -416,7 +417,7 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                     # SF's table has an "Upgrade" checkbox; LA's doesn't yet
                     "completion_type": (
                         CompletionType.UPGRADE.value
-                        if rec.get("Upgrade")
+                        if rec.get("upgrade")
                         else CompletionType.NEW.value
                     ),
                     "status": (rec.get("status") or {}).get("value"),
@@ -489,23 +490,34 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
     gdf_network_la_stage["update_date_type_temp"] = pd.to_datetime(
         gdf_network_la_stage["update_date"], errors="coerce", unit="ms"
     )
-    gdf_network_la_stage["completion_year"] = gdf_network_la_stage.apply(
-        lambda row: max(row["install_date_type_temp"], row["update_date_type_temp"]).year,
-        axis=1,
-    )
-    gdf_network_la_stage["completion_month"] = gdf_network_la_stage.apply(
-        lambda row: max(row["install_date_type_temp"], row["update_date_type_temp"]).month,
-        axis=1,
-    )
     install_dates = gdf_network_la_stage["install_date_type_temp"]
     update_dates = gdf_network_la_stage["update_date_type_temp"]
-    gdf_network_la_stage["completion_type"], is_upgrade = classify_completion(
-        install_dates.dt.year, update_dates.dt.year
+
+    # LA's project_type is the source of truth for new vs. upgrade when present
+    project_type = gdf_network_la_stage["project_type"].str.strip().str.upper()
+    is_typed_upgrade = project_type == "UPGRADE"
+    is_typed_new = project_type.isin(["NEW", "NEW/UPGRADE"])
+    is_typed = is_typed_upgrade | is_typed_new
+
+    fallback_completion_dates = pd.concat([install_dates, update_dates], axis=1).max(axis=1)
+    completion_dates = install_dates.where(is_typed, fallback_completion_dates)
+    gdf_network_la_stage["completion_year"] = completion_dates.dt.year
+    gdf_network_la_stage["completion_month"] = completion_dates.dt.month
+
+    _, is_fallback_upgrade = classify_completion(install_dates.dt.year, update_dates.dt.year)
+    is_fallback_upgrade = is_fallback_upgrade & ~is_typed
+    is_upgrade = is_typed_upgrade | is_fallback_upgrade
+    gdf_network_la_stage["completion_type"] = is_upgrade.map(
+        {True: CompletionType.UPGRADE.value, False: CompletionType.NEW.value}
     )
-    gdf_network_la_stage["install_year"] = install_dates.dt.year
-    gdf_network_la_stage["install_month"] = install_dates.dt.month
-    gdf_network_la_stage["upgrade_year"] = update_dates.dt.year.where(is_upgrade)
-    gdf_network_la_stage["upgrade_month"] = update_dates.dt.month.where(is_upgrade)
+
+    # For typed upgrades install_da is the upgrade date; the original install date
+    # is not in the source.
+    gdf_network_la_stage["install_year"] = install_dates.dt.year.where(~is_typed_upgrade)
+    gdf_network_la_stage["install_month"] = install_dates.dt.month.where(~is_typed_upgrade)
+    upgrade_dates = install_dates.where(is_typed_upgrade, update_dates).where(is_upgrade)
+    gdf_network_la_stage["upgrade_year"] = upgrade_dates.dt.year
+    gdf_network_la_stage["upgrade_month"] = upgrade_dates.dt.month
 
     # constants
     gdf_network_la_stage["source"] = Source.BIKE_NETWORK.value

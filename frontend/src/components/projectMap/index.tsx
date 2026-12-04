@@ -477,18 +477,21 @@ function ProjectMap({
     const isGap = source === 'gap-projects';
 
     const properties = feature.properties;
-    // fall back to the completion date when the source has no separate install date
-    const installedLabel =
-      formatMonthYear(properties?.installYear, properties?.installMonth) ??
-      formatMonthYear(
-        properties?.completionYear,
-        properties?.completionMonth,
-      ) ??
-      'N/A';
     const upgradedLabel = formatMonthYear(
       properties?.upgradeYear,
       properties?.upgradeMonth,
     );
+    // fall back to the completion date when the source has no separate install
+    // date, except for upgrades, where the completion date is the upgrade date
+    const installedLabel =
+      formatMonthYear(properties?.installYear, properties?.installMonth) ??
+      (upgradedLabel
+        ? null
+        : formatMonthYear(
+            properties?.completionYear,
+            properties?.completionMonth,
+          )) ??
+      'N/A';
 
     setPopupInfo({
       longitude: lngLat.lng,
@@ -577,6 +580,19 @@ function ProjectMap({
           .map((item) => item.key!)
           .filter((status) => status !== key),
       );
+      return;
+    }
+    const pipelineStatusKeys = pipelineProjectsLegend.items.map(
+      (item) => item.key!,
+    );
+    const isLastVisibleStatus = pipelineStatusKeys.every(
+      (status) => status === key || hiddenPipelineStatuses.includes(status),
+    );
+    if (isLastVisibleStatus) {
+      // hiding the last status turns Pipeline off instead, so the menu toggle
+      // stays in sync and turning it back on shows every status again
+      onToggleNetworkLayer('pipeline');
+      setHiddenPipelineStatuses([]);
       return;
     }
     setHiddenPipelineStatuses((prev) =>

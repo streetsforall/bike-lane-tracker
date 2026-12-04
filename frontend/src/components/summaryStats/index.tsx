@@ -32,10 +32,10 @@ function SummaryStats({
   return (
     <div className="grid grid-cols-1 divide-y divide-gray-light lg:grid-cols-3 lg:gap-x-8 lg:divide-y-0">
       <SummaryStat
-        title="2026 bike network growth"
+        title={`${DEFAULT_YEAR} bike network growth`}
         percent={
           displayYearData
-            ? `+${((displayYearData.laneMiles / allAgesLaneMiles) * 100).toFixed(1)}%`
+            ? `+${((displayYearData.laneMiles / (allAgesLaneMiles - displayYearData.laneMiles)) * 100).toFixed(1)}%`
             : 'N/A'
         }
         subtitle={`All ages bike mileage completed in ${DEFAULT_YEAR} (in lane miles)`}

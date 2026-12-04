@@ -16,7 +16,7 @@ function AllAgesIntro({
       <img
         src={bikeRiders}
         alt="Illustration of people of all ages biking together, including a child on a small bike and a parent carrying two kids in a cargo bike"
-        className="w-full sm:w-1/2"
+        className="m-10 w-3/4 sm:w-1/2"
       />
       <div className="flex flex-col gap-4 sm:w-1/2 sm:text-left">
         {city && (
