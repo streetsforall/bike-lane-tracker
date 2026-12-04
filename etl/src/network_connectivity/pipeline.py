@@ -17,6 +17,11 @@ Facilities connect where they cross or touch, and riders may hop up to 1/4 mile 
 end of a facility to another facility (e.g. riding a short stretch of street between two lanes).
 
 Facilities are also grouped into "islands": pieces of network within 1/4 mile of each other.
+
+Some cities also have all-ages facilities just outside the city boundary that riders can use to
+connect between parts of the city (``OUTSIDE_CITY_LANES``). These count toward trip connectivity
+only: they never count toward the city's network miles or islands, and are never written to any
+output, so they are never drawn on the frontend as the city's bike lanes.
 """
 
 from collections import Counter
@@ -28,7 +33,7 @@ import pandas as pd
 import shapely
 
 from src.bike_networks.constants import Status
-from src.config import CRS
+from src.config import CRS, DATA_DIR_REFERENCE, City
 from src.network_coverage.fetch_census import build_and_cache_census_data
 from src.writers import write_records_to_json  # write_geoframe_to_json for islands export
 
@@ -56,6 +61,32 @@ SCENARIOS: dict[str, list[str]] = {
     "future": FUTURE_STATUSES,
     "future_with_gaps_closed": [*FUTURE_STATUSES, Status.GAP.value],
 }
+
+# Facilities outside the city boundary that still connect parts of the city (see module doc).
+# Hand-drawn reference layers; each feature's ``layer`` is "Existing" or "Planned".
+OUTSIDE_CITY_LANES = {
+    City.LOS_ANGELES.value: DATA_DIR_REFERENCE / "outside_city_lanes.geojson",
+}
+OUTSIDE_CITY_LAYER_STATUS = {
+    "Existing": Status.COMPLETE.value,
+    "Planned": Status.PLANNING.value,
+}
+
+
+def load_outside_city_lanes(city: str) -> gpd.GeoDataFrame | None:
+    """Load *city*'s outside-city facilities as ``status`` + 2D line geometry, if it has any."""
+    path = OUTSIDE_CITY_LANES.get(city)
+    if path is None:
+        return None
+    lanes = gpd.read_file(path)
+    unknown = set(lanes["layer"]) - set(OUTSIDE_CITY_LAYER_STATUS)
+    if unknown:
+        raise ValueError(f"Unknown layer(s) in {path.name}: {sorted(unknown)}")
+    return gpd.GeoDataFrame(
+        {"status": lanes["layer"].map(OUTSIDE_CITY_LAYER_STATUS)},
+        geometry=shapely.force_2d(lanes.geometry.values),
+        crs=lanes.crs,
+    )
 
 
 def to_lines(network_features: gpd.GeoDataFrame) -> np.ndarray:
@@ -200,10 +231,15 @@ def compute_trip_connectivity(
 
 
 def compute_network_connectivity(
-    network_features: gpd.GeoDataFrame, census: gpd.GeoDataFrame
+    network_features: gpd.GeoDataFrame,
+    census: gpd.GeoDataFrame,
+    outside_city_lanes: gpd.GeoDataFrame | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], gpd.GeoDataFrame]:
     """
     Run trip connectivity and island analysis for each scenario in ``SCENARIOS``.
+
+    *outside_city_lanes* (``status`` + geometry) join the network for trip connectivity only;
+    islands and network miles cover *network_features* alone.
 
     Returns one stats record per scenario, one record per tract with trip points (its point
     count and connectivity under each scenario), and every scenario's islands (in
@@ -215,7 +251,15 @@ def compute_network_connectivity(
     for scenario, statuses in SCENARIOS.items():
         lines = to_lines(network_features[network_features["status"].isin(statuses)])
         islands = find_islands(lines)
-        trip_stats, tract_connectivity = compute_trip_connectivity(trip_points, lines)
+        trip_lines = lines
+        if outside_city_lanes is not None:
+            outside = outside_city_lanes[outside_city_lanes["status"].isin(statuses)]
+            if not outside.empty:
+                city = network_features[network_features["status"].isin(statuses)]
+                trip_lines = to_lines(
+                    pd.concat([city[["geometry"]], outside.to_crs(city.crs)[["geometry"]]])
+                )
+        trip_stats, tract_connectivity = compute_trip_connectivity(trip_points, trip_lines)
         tracts[scenario] = tract_connectivity.round(4)
         stats.append(
             {
@@ -251,7 +295,9 @@ def run_network_connectivity_pipeline(city: str, network_segments: gpd.GeoDataFr
     """Compute connectivity stats and islands for *city*'s unmerged network segments."""
     city_camel = city.replace(" ", "")
     census = gpd.read_file(build_and_cache_census_data(city))
-    stats, tracts, islands = compute_network_connectivity(network_segments, census)
+    stats, tracts, islands = compute_network_connectivity(
+        network_segments, census, load_outside_city_lanes(city)
+    )
     write_records_to_json(stats, f"networkConnectivity{city_camel}.json")
     # Keyed by tract GEOID; the frontend joins these onto the coverage gap tract pieces.
     write_records_to_json(tracts, f"networkConnectivityTracts{city_camel}.json")

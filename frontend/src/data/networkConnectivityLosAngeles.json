@@ -12,20 +12,20 @@
     "statuses": [
       "complete"
     ],
-    "tripConnectivity": 0.0086,
-    "tripCount": 8240584,
-    "tripPointCount": 10145,
-    "tripPointsWithAccessShare": 0.1649,
-    "tripsBothEndsAccessShare": 0.0288
+    "tripConnectivity": 0.0106,
+    "tripCount": 11102303,
+    "tripPointCount": 11783,
+    "tripPointsWithAccessShare": 0.1708,
+    "tripsBothEndsAccessShare": 0.0308
   },
   {
     "accessDistanceMiles": 0.25,
-    "islandCount": 52,
-    "largestIslandMiles": 53.71,
-    "largestIslandShare": 0.2835,
+    "islandCount": 50,
+    "largestIslandMiles": 69.83,
+    "largestIslandShare": 0.3413,
     "maxTripMiles": 5.0,
     "minTripMiles": 0.5,
-    "networkMiles": 189.43,
+    "networkMiles": 204.57,
     "scenario": "future",
     "snapDistanceMiles": 0.25,
     "statuses": [
@@ -34,20 +34,20 @@
       "planning",
       "stalled"
     ],
-    "tripConnectivity": 0.0368,
-    "tripCount": 8240584,
-    "tripPointCount": 10145,
-    "tripPointsWithAccessShare": 0.2385,
-    "tripsBothEndsAccessShare": 0.0703
+    "tripConnectivity": 0.0482,
+    "tripCount": 11102303,
+    "tripPointCount": 11783,
+    "tripPointsWithAccessShare": 0.2622,
+    "tripsBothEndsAccessShare": 0.0825
   },
   {
     "accessDistanceMiles": 0.25,
-    "islandCount": 49,
-    "largestIslandMiles": 93.82,
-    "largestIslandShare": 0.4779,
+    "islandCount": 45,
+    "largestIslandMiles": 105.77,
+    "largestIslandShare": 0.4931,
     "maxTripMiles": 5.0,
     "minTripMiles": 0.5,
-    "networkMiles": 196.3,
+    "networkMiles": 214.48,
     "scenario": "future_with_gaps_closed",
     "snapDistanceMiles": 0.25,
     "statuses": [
@@ -57,10 +57,10 @@
       "stalled",
       "gap"
     ],
-    "tripConnectivity": 0.0511,
-    "tripCount": 8240584,
-    "tripPointCount": 10145,
-    "tripPointsWithAccessShare": 0.2462,
-    "tripsBothEndsAccessShare": 0.0767
+    "tripConnectivity": 0.0702,
+    "tripCount": 11102303,
+    "tripPointCount": 11783,
+    "tripPointsWithAccessShare": 0.2785,
+    "tripsBothEndsAccessShare": 0.0986
   }
 ]
