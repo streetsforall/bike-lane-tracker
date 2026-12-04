@@ -14,7 +14,9 @@ export function getGapProjectLayerConfig(): {
     title: 'Critical Gap',
     items: [
       {
-        symbol: <div className="border-2 border-red rounded-full h-0 w-6" />,
+        symbol: (
+          <div className="border-2 border-red rounded-full h-0 w-6 shadow-[0_0_6px_2px] shadow-red/60" />
+        ),
         label: 'Critical Gap',
       },
     ],

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -21,7 +22,7 @@ import {
 } from '../../utils/constants';
 import { getRoundedScaleMaxMiles } from '../../utils/styling';
 
-import type { LaneMilesByYear } from '../../@types/project';
+import type { CompletionType, LaneMilesByYear } from '../../@types/project';
 
 ChartJS.register(
   CategoryScale,
@@ -38,6 +39,24 @@ ChartJS.register(
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
+// Stack segments, bottom to top
+const SEGMENTS: {
+  type: CompletionType;
+  label: string;
+  milesKey: 'newLaneMiles' | 'upgradeLaneMiles';
+  color: string;
+}[] = [
+  { type: 'new', label: 'New', milesKey: 'newLaneMiles', color: COLORS.GREEN },
+  {
+    type: 'upgrade',
+    label: 'Upgraded',
+    milesKey: 'upgradeLaneMiles',
+    color: COLORS.BLUE,
+  },
+];
+
+const TOP_RADIUS = { topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0 };
+
 function isLastIndex(index: number, array: LaneMilesByYear[]) {
   return index === array.length - 1;
 }
@@ -47,6 +66,27 @@ function MilesCompletedSingleBarChart({
 }: {
   completedMilesByYear: LaneMilesByYear[];
 }) {
+  const [visibleTypes, setVisibleTypes] = useState<Set<CompletionType>>(
+    () => new Set(SEGMENTS.map((segment) => segment.type)),
+  );
+
+  function toggleType(type: CompletionType) {
+    setVisibleTypes((current) => {
+      const next = new Set(current);
+      if (next.has(type)) {
+        // keep at least one segment visible so the chart is never empty
+        if (next.size > 1) next.delete(type);
+      } else {
+        next.add(type);
+      }
+      return next;
+    });
+  }
+
+  const visibleSegments = SEGMENTS.filter((segment) =>
+    visibleTypes.has(segment.type),
+  );
+
   const maxYear = DEFAULT_YEAR;
   const windowStartYear = maxYear - CHART_YEAR_RANGE_LONG + 1;
 
@@ -58,27 +98,39 @@ function MilesCompletedSingleBarChart({
     )
     .sort((a, b) => a.completionYear - b.completionYear);
 
-  const maxMiles = Math.max(
-    ...filteredMilesByYear.map((data) => data.laneMiles),
-    0,
-  );
+  // total of the visible segments, used for the bar label and y-axis scale
+  function visibleMiles(entry: LaneMilesByYear) {
+    return visibleSegments.reduce(
+      (total, segment) => total + entry[segment.milesKey],
+      0,
+    );
+  }
+
+  const maxMiles = Math.max(...filteredMilesByYear.map(visibleMiles), 0);
   // leave headroom above the tallest bar so its annotation isn't cut off
   const scaleMaxMiles = getRoundedScaleMaxMiles(maxMiles, 5, maxMiles * 0.15);
 
-  const datasets: ChartDataset<'bar', LaneMilesByYear[]>[] = [
-    {
-      label: 'Miles',
-      data: filteredMilesByYear,
-      parsing: { xAxisKey: 'completionYear', yAxisKey: 'laneMiles' },
-      backgroundColor: function (context) {
-        return isLastIndex(context.dataIndex, filteredMilesByYear)
-          ? COLORS.GREEN
-          : COLORS.GREEN_LIGHT;
-      },
-      borderRadius: 8,
-      borderWidth: 0,
-    },
-  ];
+  const datasets: ChartDataset<'bar', LaneMilesByYear[]>[] =
+    visibleSegments.map((segment, segmentIndex) => {
+      const segmentsAbove = visibleSegments.slice(segmentIndex + 1);
+      // the top of the stack is this segment unless one above it has miles that year
+      const isStackTop = (entry: LaneMilesByYear | undefined) =>
+        !!entry && segmentsAbove.every((above) => entry[above.milesKey] <= 0);
+
+      return {
+        label: segment.label,
+        data: filteredMilesByYear,
+        parsing: { xAxisKey: 'completionYear', yAxisKey: segment.milesKey },
+        backgroundColor: segment.color,
+        borderRadius: (context) =>
+          isStackTop(filteredMilesByYear[context.dataIndex]) ? TOP_RADIUS : 0,
+        borderSkipped: false,
+        borderColor: COLORS.WHITE,
+        borderWidth: 1,
+        // label the stack total once, above the topmost visible segment
+        datalabels: { display: segmentIndex === visibleSegments.length - 1 },
+      };
+    });
 
   const data = {
     labels: filteredMilesByYear.map((entry) => entry.completionYear.toString()),
@@ -97,6 +149,7 @@ function MilesCompletedSingleBarChart({
     },
     scales: {
       x: {
+        stacked: true,
         grid: {
           display: false,
         },
@@ -109,6 +162,7 @@ function MilesCompletedSingleBarChart({
         },
       },
       y: {
+        stacked: true,
         grid: {
           color: (context) => {
             // color the x-axis grid line black
@@ -144,8 +198,8 @@ function MilesCompletedSingleBarChart({
             weight: 'bold',
           };
         },
-        formatter: function (value) {
-          return value.laneMiles?.toFixed(1) + ' mi';
+        formatter: function (value: LaneMilesByYear) {
+          return visibleMiles(value).toFixed(1) + ' mi';
         },
         rotation: () => {
           // rendering options based on window size (only fires when chart renders / resizes)
@@ -154,7 +208,6 @@ function MilesCompletedSingleBarChart({
       },
       legend: {
         display: false,
-        position: 'top' as const,
       },
       title: {
         display: false,
@@ -166,8 +219,40 @@ function MilesCompletedSingleBarChart({
   };
 
   return (
-    <div className="h-64">
-      <Bar options={options} data={data} />
+    <div className="flex flex-col gap-3">
+      <div
+        role="group"
+        aria-label="Show miles by type"
+        className="flex w-max overflow-hidden rounded-lg border border-gray-9 bg-white text-xs sm:text-sm"
+      >
+        {SEGMENTS.map((segment) => {
+          const isActive = visibleTypes.has(segment.type);
+          return (
+            <button
+              key={segment.type}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => toggleType(segment.type)}
+              // matches the map's LayerToggle buttons, plus a color swatch
+              className={`flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-9 ${
+                isActive ? 'bg-gray-light text-gray-dark' : 'text-gray'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="size-3 rounded-sm"
+                style={{
+                  backgroundColor: isActive ? segment.color : COLORS.GRAY_LIGHT,
+                }}
+              />
+              {segment.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="h-64">
+        <Bar options={options} data={data} />
+      </div>
     </div>
   );
 }

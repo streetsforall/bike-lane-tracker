@@ -75,7 +75,8 @@ function summarizePopulationCoverage(
 }
 
 /**
- * Sums lane miles of completed projects by completion year.
+ * Sums lane miles of completed projects by completion year, split into new
+ * builds and upgrades of existing lanes.
  *
  * @param projects {Projects} The projects to summarize
  * @returns {LaneMilesByYear[]} Completed lane miles per year, sorted ascending by year
@@ -83,28 +84,51 @@ function summarizePopulationCoverage(
 function summarizeCompletedLaneMilesByYear(
   projects: Projects,
 ): LaneMilesByYear[] {
-  const laneMilesByYear = new Map<number, number>();
+  const laneMilesByYear = new Map<number, LaneMilesByYear>();
 
   projects.features.forEach(({ properties }) => {
-    const { status, completionYear, laneMiles } = properties;
+    const { status, completionYear, completionType, laneMiles } = properties;
     if (status !== 'complete' || completionYear === null) {
       return;
     }
 
-    laneMilesByYear.set(
+    const yearTotals = laneMilesByYear.get(completionYear) ?? {
       completionYear,
-      (laneMilesByYear.get(completionYear) ?? 0) + laneMiles,
-    );
+      laneMiles: 0,
+      newLaneMiles: 0,
+      upgradeLaneMiles: 0,
+    };
+    yearTotals.laneMiles += laneMiles;
+    if (completionType === 'upgrade') {
+      yearTotals.upgradeLaneMiles += laneMiles;
+    } else {
+      yearTotals.newLaneMiles += laneMiles;
+    }
+    laneMilesByYear.set(completionYear, yearTotals);
   });
 
-  return Array.from(laneMilesByYear, ([completionYear, laneMiles]) => ({
-    completionYear,
-    laneMiles,
-  })).sort((a, b) => a.completionYear - b.completionYear);
+  return Array.from(laneMilesByYear.values()).sort(
+    (a, b) => a.completionYear - b.completionYear,
+  );
+}
+
+/**
+ * Sums lane miles of all completed projects, regardless of completion year.
+ *
+ * @param projects {Projects} The projects to summarize
+ * @returns {number} Total completed lane miles
+ */
+function sumCompletedLaneMiles(projects: Projects): number {
+  return projects.features.reduce(
+    (total, { properties }) =>
+      properties.status === 'complete' ? total + properties.laneMiles : total,
+    0,
+  );
 }
 
 export {
   isFullyCovered,
+  sumCompletedLaneMiles,
   summarizePopulationCoverage,
   summarizeCompletedLaneMilesByYear,
 };

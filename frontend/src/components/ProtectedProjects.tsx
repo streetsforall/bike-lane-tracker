@@ -7,7 +7,11 @@ import NetworkConnectivityRow from './networkConnectivityRow';
 import ContentSection from './shared/ContentSection';
 import { type Projects } from '../@types/project';
 import { type CoverageGaps } from '../@types/coverageGap';
-import { type CoverageSelection, type NetworkLayerKey } from '../@types/map';
+import {
+  type ConnectivityLayerKey,
+  type CoverageLayerKey,
+  type NetworkLayerKey,
+} from '../@types/map';
 import { CITY_MAP, PIPELINE_STATUSES, type City } from '../utils/constants';
 
 function ProtectedProjects({
@@ -56,18 +60,31 @@ function ProtectedProjects({
   const onToggleNetworkLayer = (key: NetworkLayerKey) =>
     setNetworkLayers((prev) => ({ ...prev, [key]: !prev[key] }));
 
-  const [coverageChoice, setCoverageChoice] = useState<CoverageSelection>(null);
+  const [coverageLayers, setCoverageLayers] = useState<
+    Record<CoverageLayerKey, boolean>
+  >({
+    completed: false,
+    pipeline: false,
+    density: false,
+  });
+  const onToggleCoverageLayer = (key: CoverageLayerKey) =>
+    setCoverageLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const [connectivityLayer, setConnectivityLayer] =
+    useState<ConnectivityLayerKey | null>(null);
 
   return (
-    <ContentSection title="Protected Bike Lane Projects">
+    <ContentSection title="All Ages Bike Route Projects">
       <div className="flex flex-col gap-8">
         <ProjectMap
           selectedCity={selectedCity}
           networkLayers={networkLayers}
           onToggleNetworkLayer={onToggleNetworkLayer}
           hasGapData={hasGapData}
-          coverageChoice={coverageChoice}
-          onCoverageChoiceChange={setCoverageChoice}
+          coverageLayers={coverageLayers}
+          onToggleCoverageLayer={onToggleCoverageLayer}
+          connectivityLayer={connectivityLayer}
+          onConnectivityLayerChange={setConnectivityLayer}
           completedProjectsGeoJson={completedProjectsGeoJson}
           pipelineProjectsGeoJson={pipelineProjectsGeoJson}
           gapProjectsGeoJson={gapProjectsGeoJson}

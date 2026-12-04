@@ -11,25 +11,25 @@ interface Legend {
 }
 
 interface LegendItem {
+  /** Identifies the item when the legend is interactive (e.g. a layer key or status) */
+  key?: string;
   symbol: ReactNode;
   label: string;
 }
 
-type CoverageChoice =
-  | 'completed'
-  | 'pipeline'
-  | 'popDensity'
-  | 'builtConnectivity'
-  | 'plannedConnectivity'
-  | 'gapsClosedConnectivity';
+// Independently toggle-able coverage fill layers. Density draws beneath the
+// Completed/Pipeline layers, which each only paint their own cells.
+type CoverageLayerKey = 'completed' | 'pipeline' | 'density';
 
-type CoverageSelection = CoverageChoice | null;
+// Connectivity views: the built network, the pipeline network, or the
+// pipeline network with every critical gap closed. They paint every tract,
+// so at most one is shown at a time.
+type ConnectivityLayerKey = 'built' | 'planned' | 'gapsClosed';
 
-interface CoverageLayerConfig {
+interface ConnectivityLayerConfig {
   legend: Legend;
   fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
-  // Defaults to COVERAGE_FILL_OPACITY
-  fillOpacity?: number;
+  fillOpacity: number;
 }
 
 type NetworkLayerKey = 'completed' | 'pipeline' | 'gap' | 'highInjuryNetwork';
@@ -37,8 +37,8 @@ type NetworkLayerKey = 'completed' | 'pipeline' | 'gap' | 'highInjuryNetwork';
 export type {
   Legend,
   LegendItem,
-  CoverageChoice,
-  CoverageSelection,
-  CoverageLayerConfig,
+  CoverageLayerKey,
+  ConnectivityLayerKey,
+  ConnectivityLayerConfig,
   NetworkLayerKey,
 };

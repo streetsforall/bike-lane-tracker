@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DataDrivenPropertyValueSpecification } from 'maplibre-gl';
+import type {
+  DataDrivenPropertyValueSpecification,
+  FilterSpecification,
+} from 'maplibre-gl';
 import Map, {
   Layer,
   NavigationControl,
@@ -20,13 +23,19 @@ import {
   type City,
 } from '../../utils/constants';
 import type {
-  CoverageChoice,
-  CoverageLayerConfig,
-  CoverageSelection,
+  ConnectivityLayerConfig,
+  ConnectivityLayerKey,
+  CoverageLayerKey,
+  LegendItem,
   NetworkLayerKey,
 } from '../../@types/map';
 import type { CoverageGaps } from '../../@types/coverageGap';
-import { STATUS_LABELS, type PopupInfo } from '../../@types/project';
+import {
+  BIKEWAY_CLASS_LABELS,
+  STATUS_LABELS,
+  type PopupInfo,
+} from '../../@types/project';
+import { formatMonthYear } from '../../utils/formatting';
 import MapLegend from '../shared/MapLegend';
 import LayerToggle from './LayerToggle';
 import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectLayerConfig';
@@ -72,6 +81,21 @@ const lineOpacitySpecification: DataDrivenPropertyValueSpecification<number> = [
   0.8,
 ];
 
+const withGlow = (
+  line: LineLayerSpecification,
+  paint: LineLayerSpecification['paint'] = {},
+): LineLayerSpecification => ({
+  ...line,
+  id: `${line.id}-glow`,
+  paint: {
+    'line-color': '#ffffff',
+    'line-width': 7,
+    'line-blur': 3,
+    'line-opacity': 0.7,
+    ...paint,
+  },
+});
+
 // Static, zero-argument layer configs: computed once at module load rather
 // than on every ProjectMap render.
 const {
@@ -96,25 +120,28 @@ const {
 } = getHighInjuryNetworkLayerConfig();
 const completedCoverageLayerConfig = getCompletedCoverageLayerConfig();
 const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
-const builtConnectivityCoverageLayerConfig =
-  getConnectivityCoverageLayerConfig('built');
-const plannedConnectivityCoverageLayerConfig =
-  getConnectivityCoverageLayerConfig('planned');
-const gapsClosedConnectivityCoverageLayerConfig =
-  getConnectivityCoverageLayerConfig('gapsClosed');
+const connectivityLayerConfigs: Record<
+  ConnectivityLayerKey,
+  ConnectivityLayerConfig
+> = {
+  built: getConnectivityCoverageLayerConfig('built'),
+  planned: getConnectivityCoverageLayerConfig('planned'),
+  gapsClosed: getConnectivityCoverageLayerConfig('gapsClosed'),
+};
 
 /**
  * A pre-styled map with independently toggle-able layers: a Completed
  * project line layer, a Pipeline project line layer, a Critical Gap line
- * layer, and a Coverage fill layer (itself switchable between a Completed
- * and a Pipeline view).
+ * layer, and independently toggle-able 1/4 mi Coverage fill layers
  *
  * @param {City} selectedCity The currently selected city, used for the map viewport
  * @param {Record<NetworkLayerKey, boolean>} networkLayers Which of the Completed/Pipeline/Critical Gap/High Injury Network line layers are visible
  * @param {(key: NetworkLayerKey) => void} onToggleNetworkLayer Called when the user toggles a Network layer
  * @param {boolean} hasGapData Whether the selected city has any Critical Gap projects, gating the Gap toggle/legend
- * @param {CoverageSelection} coverageChoice Which coverage view (Completed or Pipeline) is shown, or null if the Coverage layer is off
- * @param {(choice: CoverageSelection) => void} onCoverageChoiceChange Called when the user changes the Coverage sub-choice
+ * @param {Record<CoverageLayerKey, boolean>} coverageLayers Which of the Completed/Pipeline/Density coverage fill layers are visible
+ * @param {(key: CoverageLayerKey) => void} onToggleCoverageLayer Called when the user toggles a Coverage layer
+ * @param {ConnectivityLayerKey | null} connectivityLayer Which connectivity fill layer is visible, if any
+ * @param {(key: ConnectivityLayerKey | null) => void} onConnectivityLayerChange Called when the user picks (or clears) a Connectivity layer
  * @param {GeoJSON.FeatureCollection} completedProjectsGeoJson The completed-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} gapProjectsGeoJson The Critical Gap project GeoJSON feature collection
@@ -125,8 +152,10 @@ function ProjectMap({
   networkLayers,
   onToggleNetworkLayer,
   hasGapData,
-  coverageChoice,
-  onCoverageChoiceChange,
+  coverageLayers,
+  onToggleCoverageLayer,
+  connectivityLayer,
+  onConnectivityLayerChange,
   completedProjectsGeoJson,
   pipelineProjectsGeoJson,
   gapProjectsGeoJson,
@@ -136,8 +165,10 @@ function ProjectMap({
   networkLayers: Record<NetworkLayerKey, boolean>;
   onToggleNetworkLayer: (key: NetworkLayerKey) => void;
   hasGapData: boolean;
-  coverageChoice: CoverageSelection;
-  onCoverageChoiceChange: (choice: CoverageSelection) => void;
+  coverageLayers: Record<CoverageLayerKey, boolean>;
+  onToggleCoverageLayer: (key: CoverageLayerKey) => void;
+  connectivityLayer: ConnectivityLayerKey | null;
+  onConnectivityLayerChange: (key: ConnectivityLayerKey | null) => void;
   completedProjectsGeoJson: GeoJSON.FeatureCollection;
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
   gapProjectsGeoJson: GeoJSON.FeatureCollection;
@@ -149,7 +180,11 @@ function ProjectMap({
     gap: gapOn,
     highInjuryNetwork: highInjuryNetworkOn,
   } = networkLayers;
-  const coverageOn = coverageChoice !== null;
+  const {
+    completed: completedCoverageOn,
+    pipeline: pipelineCoverageOn,
+    density: densityOn,
+  } = coverageLayers;
 
   // configuration for the city map
   const cityMapConfig = MAP_CONFIG[selectedCity];
@@ -183,6 +218,10 @@ function ProjectMap({
   const [isPinned, setIsPinned] = useState(false);
   const [cursor, setCursor] = useState<string>();
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Pipeline statuses the user has hidden via the Project Status legend
+  const [hiddenPipelineStatuses, setHiddenPipelineStatuses] = useState<
+    string[]
+  >([]);
 
   const popDensityCoverageLayerConfig = useMemo(
     () => getPopDensityCoverageLayerConfig(selectedCity),
@@ -217,16 +256,8 @@ function ProjectMap({
     };
   }, [coverageGapsData, connectivityTractsData]);
 
-  const coverageLayerConfigs: Record<CoverageChoice, CoverageLayerConfig> = {
-    completed: completedCoverageLayerConfig,
-    pipeline: pipelineCoverageLayerConfig,
-    popDensity: popDensityCoverageLayerConfig,
-    builtConnectivity: builtConnectivityCoverageLayerConfig,
-    plannedConnectivity: plannedConnectivityCoverageLayerConfig,
-    gapsClosedConnectivity: gapsClosedConnectivityCoverageLayerConfig,
-  };
-  const coverageLayerConfig = coverageChoice
-    ? coverageLayerConfigs[coverageChoice]
+  const connectivityLayerConfig = connectivityLayer
+    ? connectivityLayerConfigs[connectivityLayer]
     : undefined;
 
   // boundary layer styles
@@ -249,18 +280,61 @@ function ProjectMap({
     },
   };
 
-  // coverage layer styles
-  const coverageFillStyle: FillLayerSpecification = {
-    id: 'coverage-gaps-fill',
+  // connectivity layer style; rendered beneath every other coverage layer
+  const connectivityFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-connectivity-fill',
     type: 'fill',
     source: 'coverage-gaps',
     layout: {
-      visibility: coverageOn ? 'visible' : 'none',
+      visibility: connectivityLayerConfig ? 'visible' : 'none',
     },
     paint: {
       'fill-color':
-        coverageLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
-      'fill-opacity': coverageLayerConfig?.fillOpacity ?? COVERAGE_FILL_OPACITY,
+        connectivityLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
+      'fill-opacity': connectivityLayerConfig?.fillOpacity ?? 0,
+    },
+  };
+
+  // population density layer style; rendered beneath the coverage layer
+  const densityFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-density-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    layout: {
+      visibility: densityOn ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color': popDensityCoverageLayerConfig.fillColorSpecification,
+      'fill-opacity': COVERAGE_FILL_OPACITY,
+    },
+  };
+
+  // completed / pipeline coverage layer styles; each only paints its own
+  // cells, so they can be shown together
+  const completedCoverageFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-completed-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    filter: completedCoverageLayerConfig.filter,
+    layout: {
+      visibility: completedCoverageOn ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color': completedCoverageLayerConfig.fillColorSpecification,
+      'fill-opacity': COVERAGE_FILL_OPACITY,
+    },
+  };
+  const pipelineCoverageFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-pipeline-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    filter: pipelineCoverageLayerConfig.filter,
+    layout: {
+      visibility: pipelineCoverageOn ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color': pipelineCoverageLayerConfig.fillColorSpecification,
+      'fill-opacity': COVERAGE_FILL_OPACITY,
     },
   };
 
@@ -311,11 +385,18 @@ function ProjectMap({
     },
   };
 
+  // hides pipeline features whose status was toggled off in the legend
+  const pipelineStatusFilter: FilterSpecification = [
+    '!',
+    ['in', ['get', 'status'], ['literal', hiddenPipelineStatuses]],
+  ];
+
   // pipeline projects line layer style
   const pipelineLineStyle: LineLayerSpecification = {
     id: 'pipeline-projects-line',
     type: 'line',
     source: 'pipeline-projects',
+    filter: pipelineStatusFilter,
     layout: {
       'line-cap': 'round',
       visibility: pipelineOn ? 'visible' : 'none',
@@ -332,6 +413,7 @@ function ProjectMap({
     id: 'pipeline-projects-line-invisible',
     type: 'line',
     source: 'pipeline-projects',
+    filter: pipelineStatusFilter,
     layout: {
       'line-cap': 'round',
       visibility: pipelineOn ? 'visible' : 'none',
@@ -456,16 +538,22 @@ function ProjectMap({
 
     const isGap = source === 'gap-projects';
 
-    const completedYear = feature.properties?.completionYear;
-    const completedMonth = feature.properties?.completionMonth;
-    let completedLabel = '';
-    if (completedMonth && completedYear) {
-      completedLabel = `${completedMonth}/${completedYear}`;
-    } else if (completedYear) {
-      completedLabel = `${completedYear}`;
-    } else {
-      completedLabel = 'N/A';
-    }
+    const properties = feature.properties;
+    const upgradedLabel = formatMonthYear(
+      properties?.upgradeYear,
+      properties?.upgradeMonth,
+    );
+    // fall back to the completion date when the source has no separate install
+    // date, except for upgrades, where the completion date is the upgrade date
+    const installedLabel =
+      formatMonthYear(properties?.installYear, properties?.installMonth) ??
+      (upgradedLabel
+        ? null
+        : formatMonthYear(
+            properties?.completionYear,
+            properties?.completionMonth,
+          )) ??
+      'N/A';
 
     setPopupInfo({
       longitude: lngLat.lng,
@@ -478,7 +566,9 @@ function ProjectMap({
       projectNotes: feature.properties?.projectNotes,
       status: feature.properties?.status,
       miles: feature.properties?.laneMiles,
-      completedLabel,
+      bikewayClass: feature.properties?.bikewayClass ?? null,
+      installedLabel,
+      upgradedLabel,
       showStatus: source !== 'completed-projects',
       isGap,
     });
@@ -529,9 +619,50 @@ function ProjectMap({
   /** END OF TOOLTIP LOGIC */
 
   const projectStatusItems = [
-    ...(completedOn ? completedProjectsLegend.items : []),
-    ...(pipelineOn ? pipelineProjectsLegend.items : []),
+    ...completedProjectsLegend.items,
+    ...pipelineProjectsLegend.items,
   ];
+
+  const isProjectStatusActive = ({ key }: LegendItem) =>
+    key === 'completed'
+      ? completedOn
+      : pipelineOn && !hiddenPipelineStatuses.includes(key!);
+
+  const toggleProjectStatus = ({ key }: LegendItem) => {
+    if (!key) return;
+    if (key === 'completed') {
+      onToggleNetworkLayer('completed');
+      return;
+    }
+    if (!pipelineOn) {
+      // turning a status on while Pipeline is off shows just that status
+      onToggleNetworkLayer('pipeline');
+      setHiddenPipelineStatuses(
+        pipelineProjectsLegend.items
+          .map((item) => item.key!)
+          .filter((status) => status !== key),
+      );
+      return;
+    }
+    const pipelineStatusKeys = pipelineProjectsLegend.items.map(
+      (item) => item.key!,
+    );
+    const isLastVisibleStatus = pipelineStatusKeys.every(
+      (status) => status === key || hiddenPipelineStatuses.includes(status),
+    );
+    if (isLastVisibleStatus) {
+      // hiding the last status turns Pipeline off instead, so the menu toggle
+      // stays in sync and turning it back on shows every status again
+      onToggleNetworkLayer('pipeline');
+      setHiddenPipelineStatuses([]);
+      return;
+    }
+    setHiddenPipelineStatuses((prev) =>
+      prev.includes(key)
+        ? prev.filter((status) => status !== key)
+        : [...prev, key],
+    );
+  };
 
   return (
     // small screens: toggles sit above the map and legends below it;
@@ -541,13 +672,15 @@ function ProjectMap({
         networkLayers={networkLayers}
         onToggleNetworkLayer={onToggleNetworkLayer}
         hasGapData={hasGapData}
-        coverageChoice={coverageChoice}
-        onCoverageChoiceChange={onCoverageChoiceChange}
+        coverageLayers={coverageLayers}
+        onToggleCoverageLayer={onToggleCoverageLayer}
+        connectivityLayer={connectivityLayer}
+        onConnectivityLayerChange={onConnectivityLayerChange}
       />
 
       <div
         ref={measureMapContainer}
-        className="aspect-square max-h-[640px] w-full overflow-hidden rounded-lg"
+        className="relative aspect-square max-h-[50rem] w-full overflow-hidden rounded-lg"
       >
         {mapSize !== null && (
           <Map
@@ -572,7 +705,12 @@ function ProjectMap({
               'pipeline-projects-line-invisible',
               'gap-projects-line-invisible',
             ]}
-            style={{ height: '100%', width: '100%' }}
+            /* 
+               Safari Resize Workaround - Absolutely positioned instead of height: 100%,
+               because Safari resolves a percentage height before max-h caps it, making the 
+               map taller than the container, pushing the initial view below the visible area.
+            */
+            style={{ position: 'absolute', inset: 0 }}
           >
             <NavigationControl />
 
@@ -587,7 +725,11 @@ function ProjectMap({
               data={coverageSourceData}
               buffer={200}
             >
-              <Layer {...coverageFillStyle} />
+              {/* order matters: connectivity, then density, then coverage */}
+              <Layer {...connectivityFillStyle} />
+              <Layer {...densityFillStyle} />
+              <Layer {...completedCoverageFillStyle} />
+              <Layer {...pipelineCoverageFillStyle} />
             </Source>
 
             <Source
@@ -607,6 +749,7 @@ function ProjectMap({
               buffer={200}
               generateId={true}
             >
+              <Layer {...withGlow(completedLineStyle)} />
               <Layer {...completedLineStyle} />
               <Layer {...completedLineInvisibleStyle} />
             </Source>
@@ -618,6 +761,7 @@ function ProjectMap({
               buffer={200}
               generateId={true}
             >
+              <Layer {...withGlow(pipelineLineStyle)} />
               <Layer {...pipelineLineStyle} />
               <Layer {...pipelineLineInvisibleStyle} />
             </Source>
@@ -629,6 +773,14 @@ function ProjectMap({
               buffer={200}
               generateId={true}
             >
+              <Layer
+                {...withGlow(gapLineStyle, {
+                  'line-color': gapLineColor,
+                  'line-width': 12,
+                  'line-blur': 8,
+                  'line-opacity': 0.4,
+                })}
+              />
               <Layer {...gapLineStyle} />
               <Layer {...gapLineInvisibleStyle} />
             </Source>
@@ -643,11 +795,11 @@ function ProjectMap({
                 onClose={clearActiveFeature}
               >
                 <div
-                  className="mx-auto flex w-full flex-col items-start px-1 py-1 text-left"
+                  className="mx-auto flex w-full flex-col items-start  text-left"
                   onMouseEnter={cancelHide}
                   onMouseLeave={scheduleHide}
                 >
-                  <span className="mb-4 block w-full text-center font-bold">
+                  <span className="mb-3 block w-full font-bold">
                     {popupInfo.name}
                   </span>
 
@@ -656,7 +808,7 @@ function ProjectMap({
                       {popupInfo.projectNotes}
                     </p>
                   ) : (
-                    <table className="w-auto border-separate border-spacing-y-2 text-sm">
+                    <table className="w-auto border-separate border-spacing-y-1 text-sm">
                       <tbody>
                         <tr>
                           <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
@@ -666,6 +818,17 @@ function ProjectMap({
                             {popupInfo.miles?.toFixed(2)} mi
                           </td>
                         </tr>
+                        {popupInfo.bikewayClass && (
+                          <tr>
+                            <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                              Type
+                            </th>
+                            <td className="text-wrap text-left align-top text-gray-dark">
+                              {BIKEWAY_CLASS_LABELS[popupInfo.bikewayClass] ??
+                                popupInfo.bikewayClass}
+                            </td>
+                          </tr>
+                        )}
                         {popupInfo.showStatus && (
                           <tr>
                             <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
@@ -693,18 +856,27 @@ function ProjectMap({
                             </td>
                           </tr>
                         )}
-                        {/* if status is complete */}
-                        {STATUS_LABELS[popupInfo.status] ===
-                          STATUS_LABELS.complete && (
+                        {popupInfo.status === 'complete' && (
                           <tr>
                             <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                              Completed
+                              Install Date
                             </th>
                             <td className="text-wrap text-left align-top text-gray-dark">
-                              {popupInfo.completedLabel}
+                              {popupInfo.installedLabel}
                             </td>
                           </tr>
                         )}
+                        {popupInfo.status === 'complete' &&
+                          popupInfo.upgradedLabel && (
+                            <tr>
+                              <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
+                                Upgrade Date
+                              </th>
+                              <td className="text-wrap text-left align-top text-gray-dark">
+                                {popupInfo.upgradedLabel}
+                              </td>
+                            </tr>
+                          )}
                       </tbody>
                     </table>
                   )}
@@ -717,7 +889,12 @@ function ProjectMap({
 
       <div className="flex flex-wrap gap-2 md:absolute md:bottom-4 md:left-4 md:z-10 md:flex-col md:flex-nowrap">
         {projectStatusItems.length > 0 && (
-          <MapLegend title="Project Status" items={projectStatusItems} />
+          <MapLegend
+            title="Project Status"
+            items={projectStatusItems}
+            isActive={isProjectStatusActive}
+            onToggle={toggleProjectStatus}
+          />
         )}
 
         {gapOn && (
@@ -734,11 +911,19 @@ function ProjectMap({
           />
         )}
 
-        {coverageLayerConfig && (
+        {densityOn && (
           <MapLegend
-            title={coverageLayerConfig.legend.title}
-            items={coverageLayerConfig.legend.items}
-            footerText={coverageLayerConfig.legend.footerText}
+            title={popDensityCoverageLayerConfig.legend.title}
+            items={popDensityCoverageLayerConfig.legend.items}
+            footerText={popDensityCoverageLayerConfig.legend.footerText}
+          />
+        )}
+
+        {connectivityLayerConfig && (
+          <MapLegend
+            title={connectivityLayerConfig.legend.title}
+            items={connectivityLayerConfig.legend.items}
+            footerText={connectivityLayerConfig.legend.footerText}
           />
         )}
       </div>

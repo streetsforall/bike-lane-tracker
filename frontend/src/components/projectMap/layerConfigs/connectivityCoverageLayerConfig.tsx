@@ -3,15 +3,14 @@ import type {
   DataDrivenPropertyValueSpecification,
 } from 'maplibre-gl';
 import { COLORS } from '../../../utils/constants';
-import type { CoverageLayerConfig, Legend } from '../../../@types/map';
-
-// Which network a connectivity view scores: the built network, the pipeline
-// network (once every construction, planning and stalled project is complete),
-// or the pipeline network with every critical gap closed too.
-type ConnectivityScenario = 'built' | 'planned' | 'gapsClosed';
+import type {
+  ConnectivityLayerConfig,
+  ConnectivityLayerKey,
+  Legend,
+} from '../../../@types/map';
 
 // Feature property each scenario's tract score is joined onto (see ProjectMap)
-const CONNECTIVITY_PROPERTY: Record<ConnectivityScenario, string> = {
+const CONNECTIVITY_PROPERTY: Record<ConnectivityLayerKey, string> = {
   built: 'connectivityBuilt',
   planned: 'connectivityPlanned',
   gapsClosed: 'connectivityGapsClosed',
@@ -40,8 +39,8 @@ const atFillOpacity = (color: string) =>
   `color-mix(in srgb, ${color} ${CONNECTIVITY_FILL_OPACITY * 100}%, transparent)`;
 
 export function getConnectivityCoverageLayerConfig(
-  scenario: ConnectivityScenario,
-): CoverageLayerConfig {
+  scenario: ConnectivityLayerKey,
+): ConnectivityLayerConfig {
   // A single gradient bar with tick labels, in place of per-bucket swatches
   const gradientKey = (
     <div className="flex w-40 flex-col gap-1">
