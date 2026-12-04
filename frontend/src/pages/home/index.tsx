@@ -1,3 +1,4 @@
+import homePageImage from '../../assets/home_page.png';
 import ButtonPrimary from '../../components/shared/ButtonPrimary';
 import { CITY_MAP } from '../../utils/constants';
 
@@ -12,14 +13,20 @@ function Home() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 bg-white px-4 py-12 text-center text-black sm:px-8 sm:py-16">
+      <img
+        src={homePageImage}
+        alt="Illustration of people getting around on cargo bikes, bikes, a kick scooter, and roller skates"
+        className="w-full max-w-110"
+      />
+
       <h1 className="font-bold text-3xl sm:text-4xl">
-        Bike and Roll Network Tracker
+        All Ages Bike Network Tracker
       </h1>
 
       <p className="max-w-2xl text-lg">
-        Protected bike lanes are an important way for cyclists to get around
-        while staying safe. We built this tracker to give you visibility into
-        the number of lanes completed each year as well as the coverage our
+        Comfortable places to bike are an important way for cyclists to get
+        around while staying safe. We built this tracker to give you visibility
+        into the number of lanes completed each year as well as the coverage our
         network provides.
       </p>
 

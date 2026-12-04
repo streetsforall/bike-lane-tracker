@@ -23,17 +23,20 @@ function CoverageStatRow({
     >
       <div className="flex flex-col gap-4 sm:flex-row">
         <CoverageStatCell
+          color="green"
           label="Population with coverage"
           population={coveredPopulation}
           percent={coveredPercent}
         />
         <CoverageStatCell
+          color="red"
           label="Population without coverage"
           population={uncoveredPopulation}
           percent={100 - coveredPercent}
         />
         <CoverageStatCell
-          label="Population coverage in pipeline"
+          color="purple"
+          label="Population coverage in progress"
           population={pipelinePopulation}
           percent={pipelinePercent}
         />

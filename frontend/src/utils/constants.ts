@@ -17,7 +17,7 @@ import type { CoverageGaps } from '../@types/coverageGap';
 const DEFAULT_YEAR =
   Number(import.meta.env.VITE_DEFAULT_YEAR) || new Date().getFullYear();
 
-const CHART_YEAR_RANGE_LONG = 10; // number of years to show in single bar chart
+const CHART_YEAR_RANGE_LONG = 11; // number of years to show in single bar chart
 
 const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar chart
 
@@ -25,28 +25,41 @@ const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar c
 const PIPELINE_STATUSES: Status[] = ['construction', 'planning', 'stalled'];
 
 const CITY_MAP = {
-  'Los Angeles': {
-    id: 'los-angeles',
-    name: 'Los Angeles',
-    route: '/la',
-    clickThroughUrl: 'https://www.streetsforall.org',
-    bikewayData: losAngelesBikewayData as Projects,
-    coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
-    boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
-    highInjuryNetworkData:
-      losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,
-  },
   'San Francisco': {
     id: 'san-francisco',
     name: 'San Francisco',
     route: '/sf',
     clickThroughUrl: 'https://www.streetsforallsf.org',
+    totalLaneMiles: 2142,
     bikewayData: sanFranciscoBikewayData as Projects,
     coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
     boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
     highInjuryNetworkData:
       sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
+  'Los Angeles': {
+    id: 'los-angeles',
+    name: 'Los Angeles',
+    route: '/la',
+    clickThroughUrl: 'https://www.streetsforall.org',
+    totalLaneMiles: 28000,
+    bikewayData: losAngelesBikewayData as Projects,
+    coverageGapsData: losAngelesCoverageGapsData as CoverageGaps,
+    boundaryData: losAngelesBoundaryData as GeoJSON.FeatureCollection,
+    highInjuryNetworkData:
+      losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,
+  },
+  // 'San Francisco': {
+  //   id: 'san-francisco',
+  //   name: 'San Francisco',
+  //   route: '/sf',
+  //   clickThroughUrl: 'https://www.streetsforallsf.org',
+  //   bikewayData: sanFranciscoBikewayData as Projects,
+  //   coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
+  //   boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
+  //   highInjuryNetworkData:
+  //     sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
+  // },
 };
 
 type City = keyof typeof CITY_MAP;
@@ -118,7 +131,11 @@ const MAP_CONFIG: Record<City, MapConfig> = {
   },
 };
 
+const SF_PETITION_URL =
+  'https://actionnetwork.org/petitions/c82673e06cdb46c09bc9fda6f5edc89615b254a4?hash=06177fd74d2c358d85bfa8186d2d22c1';
+
 export {
+  SF_PETITION_URL,
   type City,
   DEFAULT_YEAR,
   CITY_MAP,

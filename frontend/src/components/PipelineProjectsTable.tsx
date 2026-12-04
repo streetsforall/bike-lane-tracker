@@ -1,4 +1,5 @@
 import {
+  BIKEWAY_CLASS_SHORT_LABELS,
   STATUS_LABELS,
   type ProjectTableColumn,
   type Project,
@@ -47,46 +48,76 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
     {
       id: 'project',
       label: 'Project',
-      className: 'w-6/12',
+      className: 'min-w-48',
     },
     {
       id: 'status',
       label: 'Status',
-      className: 'w-2/12',
+    },
+    {
+      id: 'bikewayClass',
+      label: 'Class',
     },
     {
       id: 'miles',
       label: 'Lane Miles',
-      className: 'w-2/12',
     },
     {
       id: 'projectUrl',
       label: 'More Info',
-      className: 'w-2/12 [&>span]:justify-center',
+      className: '[&>span]:justify-center',
       sortable: false,
     },
   ];
 
   const tableData = projects.map((feature) => {
-    const { status, laneMiles, projectName, streetName, projectUrl } =
-      feature.properties;
+    const {
+      status,
+      laneMiles,
+      projectName,
+      streetName,
+      projectUrl,
+      bikewayClass,
+      completionType,
+    } = feature.properties;
     const projectLabel =
       projectName ??
       (streetName ? toTitleCase(streetName) : null) ??
       projectUrl ??
       '--';
+    const classLabel = bikewayClass
+      ? (BIKEWAY_CLASS_SHORT_LABELS[bikewayClass] ?? bikewayClass)
+      : null;
 
     return {
       project: {
-        content: projectLabel,
+        content: (
+          <>
+            {projectLabel}
+            {completionType === 'upgrade' && (
+              // upgrades an existing lane rather than adding a new one
+              <span className="ml-2 inline-block rounded-sm border border-blue px-1 text-xs whitespace-nowrap text-blue">
+                Upgrade
+              </span>
+            )}
+          </>
+        ),
         sortValue: projectLabel,
       },
       status: {
         content: renderStatusBadge(status, STATUS_LABELS[status]),
         sortValue: status,
       },
+      bikewayClass: {
+        content: (
+          <span className="whitespace-nowrap">{classLabel ?? '--'}</span>
+        ),
+        sortValue: classLabel ?? '--',
+      },
       miles: {
-        content: `${laneMiles?.toFixed(2)} mi`,
+        content: (
+          <span className="whitespace-nowrap">{laneMiles?.toFixed(2)} mi</span>
+        ),
         sortValue: laneMiles,
       },
       projectUrl: {
@@ -99,7 +130,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
 
   return (
     <ContentSection
-      title="Pipeline Projects"
+      title="Planning Projects"
       description={
         <>
           Of the <strong>{projects.length}</strong> projects,{' '}
@@ -117,7 +148,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
       }
       descriptionClassName="leading-7" // room for the inline status badges
     >
-      <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
+      <div className="max-h-126 overflow-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
         <Table
           columns={tableColumns}
           data={tableData}
