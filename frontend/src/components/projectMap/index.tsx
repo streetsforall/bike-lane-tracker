@@ -616,7 +616,11 @@ function ProjectMap({
 
       <div
         ref={measureMapContainer}
-        className="aspect-square max-h-[50rem] w-full overflow-hidden rounded-lg"
+        // <<<<<<< HEAD
+        className="relative aspect-square max-h-[50rem] w-full overflow-hidden rounded-lg"
+        // =======
+        //         className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg"
+        // >>>>>>> origin/main
       >
         {mapSize !== null && (
           <Map
@@ -641,7 +645,12 @@ function ProjectMap({
               'pipeline-projects-line-invisible',
               'gap-projects-line-invisible',
             ]}
-            style={{ height: '100%', width: '100%' }}
+            /* 
+               Safari Resize Workaround - Absolutely positioned instead of height: 100%,
+               because Safari resolves a percentage height before max-h caps it, making the 
+               map taller than the container, pushing the initial view below the visible area.
+            */
+            style={{ position: 'absolute', inset: 0 }}
           >
             <NavigationControl />
 

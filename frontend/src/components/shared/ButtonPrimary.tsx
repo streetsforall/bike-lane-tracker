@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 const BUTTON_PRIMARY_CLASSES =
-  'inline-block cursor-pointer rounded-lg border border-green bg-green-light px-8 py-3 font-semibold text-black no-underline! transition-colors hover:bg-green';
+  'inline-block cursor-pointer rounded-lg bg-orange px-8 py-3 font-semibold text-white no-underline! transition-colors hover:bg-orange-light hover:text-black';
 
 /**
  * A call-to-action link styled as a button
