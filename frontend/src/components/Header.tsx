@@ -20,7 +20,7 @@ function Header({ selectedCity }: { selectedCity: City }) {
       </a>
       <h1 className="min-w-0 flex-1 text-xl font-bold sm:text-2xl">
         <Link to="/" className="no-underline!">
-          Bike and Roll Network Tracker
+          All Ages Bike Network Tracker
         </Link>
       </h1>
       <nav className="flex w-full gap-2 md:w-auto md:shrink-0">
@@ -30,7 +30,7 @@ function Header({ selectedCity }: { selectedCity: City }) {
             to={CITY_MAP[city as City].route}
             className={`flex-1 cursor-pointer min-w-34 whitespace-nowrap rounded-lg border px-4 py-2 text-center text-sm font-semibold no-underline! transition-colors md:flex-none ${
               selectedCity === city
-                ? 'border-orange bg-orange-light text-black'
+                ? 'border-green bg-green-light text-black'
                 : 'border-gray-light bg-white text-gray hover:border-gray'
             }`}
           >

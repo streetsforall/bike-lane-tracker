@@ -1,44 +1,21 @@
 import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
+  FilterSpecification,
 } from 'maplibre-gl';
 import { COLORS } from '../../../utils/constants';
-import type { Legend } from '../../../@types/map';
 
 export function getCompletedCoverageLayerConfig(): {
-  legend: Legend;
+  filter: FilterSpecification;
   fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
-  // Compile legend
-  const statuses = [
-    { borderColorClass: 'border-green', label: 'Complete' },
-    { borderColorClass: 'border-gray-light', label: 'No Project' },
+  // Only paints cells within 1/4 mi of a completed lane.
+  // Kept in sync with isFullyCovered() in utils/calculations.ts.
+  const filter: FilterSpecification = [
+    'all',
+    ['boolean', ['get', 'covered'], false],
+    ['==', ['get', 'status'], 'complete'],
   ];
 
-  const legendItems = statuses.map((status) => ({
-    symbol: (
-      <div className={`border-2 ${status.borderColorClass} rounded h-3 w-3`} />
-    ),
-    label: status.label,
-  }));
-
-  const legend: Legend = {
-    title: 'Proximity to a Protected Lane',
-    items: legendItems,
-  };
-
-  // Kept in sync with isFullyCovered() in utils/calculations.ts.
-  const fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
-    [
-      'case',
-      [
-        'all',
-        ['boolean', ['get', 'covered'], false],
-        ['==', ['get', 'status'], 'complete'],
-      ],
-      COLORS.GREEN,
-      COLORS.GRAY_LIGHT,
-    ];
-
-  return { legend, fillColorSpecification };
+  return { filter, fillColorSpecification: COLORS.GREEN };
 }

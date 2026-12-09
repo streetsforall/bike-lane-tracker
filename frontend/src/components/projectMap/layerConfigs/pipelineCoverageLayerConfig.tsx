@@ -1,50 +1,35 @@
 import type {
   ColorSpecification,
   DataDrivenPropertyValueSpecification,
+  FilterSpecification,
 } from 'maplibre-gl';
-import { COLORS } from '../../../utils/constants';
-import type { Legend } from '../../../@types/map';
+import { COLORS, PIPELINE_STATUSES } from '../../../utils/constants';
 
 export function getPipelineCoverageLayerConfig(): {
-  legend: Legend;
+  filter: FilterSpecification;
   fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
-  // Compile legend
-  const statuses = [
-    { borderColorClass: 'border-green-light', label: 'Completed' },
-    { borderColorClass: 'border-blue', label: 'Construction' },
-    { borderColorClass: 'border-purple-dark', label: 'Planning' },
-    { borderColorClass: 'border-orange', label: 'Stalled' },
-    { borderColorClass: 'border-gray-light', label: 'No Project' },
+  // Only paints cells whose nearest lane is still in the pipeline, so this
+  // layer and the Completed coverage layer never overlap.
+  const filter: FilterSpecification = [
+    'in',
+    ['get', 'status'],
+    ['literal', PIPELINE_STATUSES],
   ];
-
-  const legendItems = statuses.map((status) => ({
-    symbol: (
-      <div className={`border-2 ${status.borderColorClass} rounded h-3 w-3`} />
-    ),
-    label: status.label,
-  }));
-
-  const legend: Legend = {
-    title: 'Nearest Protected Lane Status',
-    items: legendItems,
-    footerText: 'Within a 1/4 mi radius',
-  };
 
   // Matches the status-color convention used for upcoming projects
   const fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification> =
     [
-      'case',
-      ['==', ['get', 'status'], 'complete'],
-      COLORS.GREEN,
-      ['==', ['get', 'status'], 'construction'],
+      'match',
+      ['get', 'status'],
+      'construction',
       COLORS.BLUE,
-      ['==', ['get', 'status'], 'planning'],
+      'planning',
       COLORS.PURPLE_DARK,
-      ['==', ['get', 'status'], 'stalled'],
+      'stalled',
       COLORS.ORANGE,
-      COLORS.GRAY_LIGHT, // not covered
+      COLORS.GRAY_LIGHT, // unreachable given the filter
     ];
 
-  return { legend, fillColorSpecification };
+  return { filter, fillColorSpecification };
 }

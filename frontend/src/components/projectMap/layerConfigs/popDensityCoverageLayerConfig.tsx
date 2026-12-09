@@ -7,7 +7,6 @@ import {
   COVERAGE_FILL_OPACITY,
   type City,
 } from '../../../utils/constants';
-import { formatNumber } from '../../../utils/formatting';
 import type { Legend } from '../../../@types/map';
 
 const NUM_BUCKETS = 5;
@@ -21,7 +20,7 @@ const POP_DENSITY_BREAKS: Record<City, number[]> = {
 };
 
 // How far past `baseHex` toward black the darkest shade extends (0 = base color itself).
-const DARKEN_FRACTION = 0.5;
+const DARKEN_FRACTION = 0.1;
 
 // Generates `steps` shades of `baseHex`, light -> dark, from white to
 // `baseHex` darkened by DARKEN_FRACTION. Used so bucket N (highest value)
@@ -83,33 +82,34 @@ export function getPopDensityCoverageLayerConfig(city: City): {
   // shades[0] = lightest (lowest density bucket) ... shades[4] = darkest (highest density)
   const shades = getShades(COLORS.GRAY, NUM_BUCKETS);
 
-  // Compile legend: one row per bucket, with a range label built from the
-  // breakpoints. First/last buckets are open-ended.
-  const labels = [
-    `< ${formatNumber(breaks[0])}`,
-    ...breaks
-      .slice(1)
-      .map(
-        (upper, index) =>
-          `${formatNumber(breaks[index])}–${formatNumber(upper)}`,
+  // Compile legend: a single gradient bar running through the bucket shades,
+  // light -> dark. Colors are computed at runtime, so it uses an inline style.
+  // Shades are mixed at the map's fill opacity so they match what's drawn.
+  const gradientStops = shades
+    .map(
+      (shade) =>
+        `color-mix(in srgb, ${shade} ${COVERAGE_FILL_OPACITY * 100}%, transparent)`,
+    )
+    .join(', ');
+  const legendItems = [
+    {
+      symbol: (
+        <div className="flex w-40 flex-col gap-1">
+          <div
+            className="h-3 rounded border border-gray-light"
+            style={{
+              background: `linear-gradient(to right, ${gradientStops})`,
+            }}
+          />
+          <div className="flex justify-between text-xs text-gray">
+            <span>Low</span>
+            <span>High</span>
+          </div>
+        </div>
       ),
-    `${formatNumber(breaks[breaks.length - 1])}+`,
+      label: '',
+    },
   ];
-
-  const legendItems = shades.map((shade, index) => ({
-    // Colors are computed at runtime, so div uses an inline style rather than
-    // static class. Swatches are mixed at the map's fill opacity so they match
-    // what's drawn, without fading the border.
-    symbol: (
-      <div
-        className="border-2 border-gray-light rounded h-3 w-3"
-        style={{
-          backgroundColor: `color-mix(in srgb, ${shade} ${COVERAGE_FILL_OPACITY * 100}%, transparent)`,
-        }}
-      />
-    ),
-    label: labels[index],
-  }));
 
   const legend: Legend = {
     title: 'Population Density (per sq. mi.)',

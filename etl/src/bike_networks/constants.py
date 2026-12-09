@@ -12,6 +12,11 @@ COLUMNS_NETWORK = [
     "bikeway_class",
     "completion_year",
     "completion_month",
+    "completion_type",
+    "install_year",
+    "install_month",
+    "upgrade_year",
+    "upgrade_month",
     "status",
     "lane_miles",
     "geometry",
@@ -20,7 +25,7 @@ COLUMNS_NETWORK = [
 ]
 
 # Segments sharing these values are merged into a single project feature.
-MERGE_KEY_COLUMNS = ["street_name", "completion_year", "status"]
+MERGE_KEY_COLUMNS = ["street_name", "completion_year", "completion_type", "status"]
 
 # Source URLs
 LA_BIKEWAYS_LAYER_URL = (
@@ -52,6 +57,11 @@ class Status(enum.Enum):
     PLANNING = "planning"
     STALLED = "stalled"
     GAP = "gap"
+
+
+class CompletionType(enum.Enum):
+    NEW = "new"
+    UPGRADE = "upgrade"
 
 
 class BikewayClass(enum.Enum):

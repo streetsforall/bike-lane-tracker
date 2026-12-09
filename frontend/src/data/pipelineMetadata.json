@@ -1,13 +1,13 @@
 {
-  "processedAt": "2026-12-03T08:13:56Z",
+  "processedAt": "2026-12-09T06:21:39Z",
   "sourceUpdatedAt": {
     "Los Angeles": {
-      "Baserow": "2026-12-03T03:25:59Z",
+      "Baserow": "2026-12-08T17:26:46Z",
       "Bike Network": "2026-08-05T22:49:25Z"
     },
     "San Francisco": {
-      "Baserow": "2026-12-02T18:17:49Z",
-      "Bike Network": "2026-10-24T17:42:44Z",
+      "Baserow": "2026-12-05T19:18:08Z",
+      "Bike Network": "2026-12-07T18:19:30Z",
       "Slow Streets": "2024-01-18T23:33:38Z"
     }
   }

@@ -18,6 +18,7 @@ export function getCompletedProjectLayerConfig(): {
   ];
 
   const legendItems = years.map((year) => ({
+    key: 'completed',
     symbol: (
       <div
         className={`border-2 ${year.borderColorClass} rounded-full h-0 w-6`}

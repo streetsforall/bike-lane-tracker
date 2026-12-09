@@ -12,12 +12,21 @@ export function getPipelineProjectLayerConfig(): {
 } {
   // Compile legend
   const statuses = [
-    { borderColorClass: 'border-blue', label: 'Construction' },
-    { borderColorClass: 'border-purple-dark', label: 'Planning' },
-    { borderColorClass: 'border-orange', label: 'Stalled' },
+    {
+      key: 'construction',
+      borderColorClass: 'border-blue',
+      label: 'Construction',
+    },
+    {
+      key: 'planning',
+      borderColorClass: 'border-purple-dark',
+      label: 'Planning',
+    },
+    { key: 'stalled', borderColorClass: 'border-orange', label: 'Stalled' },
   ];
 
   const legendItems = statuses.map((status) => ({
+    key: status.key,
     symbol: (
       <div
         className={`border-2 ${status.borderColorClass} rounded-full h-0 w-6`}

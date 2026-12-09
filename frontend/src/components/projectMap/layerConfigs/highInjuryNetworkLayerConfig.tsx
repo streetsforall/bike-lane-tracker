@@ -13,16 +13,18 @@ export function getHighInjuryNetworkLayerConfig(): {
     title: 'High Injury Network',
     items: [
       {
-        symbol: <div className="border-2 border-gray rounded-full h-0 w-6" />,
+        // mirrors how the map line reads: overlapping 25%-opacity red segments
+        // render closer to 60% red, at ~1.5px wide
+        symbol: <div className="border border-red/60 rounded-full h-0 w-6" />,
         label: 'Street',
       },
     ],
   };
 
   // Map layer style
-  const lineColorSpecification: ColorSpecification = COLORS.GRAY;
-  const lineWidthSpecification = 2;
-  const lineOpacitySpecification = 0.8;
+  const lineColorSpecification: ColorSpecification = COLORS.RED;
+  const lineWidthSpecification = 1.5;
+  const lineOpacitySpecification = 0.25;
 
   return {
     legend,
