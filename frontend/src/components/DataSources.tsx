@@ -95,7 +95,6 @@ function getDataSources(city: City): DataSourceEntry[] {
       id: 'high-injury-network',
       title: 'High Injury Network',
       sources: highInjuryNetworkSources,
-      notes: '#TODO: Description of what a High Injury Network Is.',
     },
     {
       id: 'network-coverage',
@@ -154,15 +153,6 @@ function DataSources({ selectedCity }: { selectedCity: City }) {
                   </div>
                 </dl>
               ))}
-
-              {dataSource.notes && (
-                <dl>
-                  <div>
-                    <dt className="inline font-medium">Notes: </dt>
-                    <dd className="inline text-gray">{dataSource.notes}</dd>
-                  </div>
-                </dl>
-              )}
             </div>
           </div>
         ))}

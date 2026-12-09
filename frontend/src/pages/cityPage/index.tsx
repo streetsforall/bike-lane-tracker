@@ -64,12 +64,12 @@ function CityPage({ city }: { city: City }) {
         />
 
         <MilesCompletedSingleCity
-          key={CITY_MAP[city].id} // forces remount and state reset on city change
+          key={`${CITY_MAP[city].id}-miles-completed`} // forces remount and state reset on city change
           projects={bikewaySegmentData}
         />
 
         <ProtectedProjects
-          key={CITY_MAP[city].id} // forces remount and state reset on city change
+          key={`${CITY_MAP[city].id}-protected-projects`} // forces remount and state reset on city change
           projects={bikewaySegmentData}
           coverageGapsData={coverageGapsData}
           selectedCity={city}

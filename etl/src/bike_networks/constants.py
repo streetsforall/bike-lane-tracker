@@ -32,7 +32,7 @@ LA_BIKEWAYS_LAYER_URL = (
     "https://services1.arcgis.com/tp9wqSVX1AitKgjd/arcgis/rest/services/"
     "LA_City_Bikeways/FeatureServer/0"
 )
-SF_OPEN_DATA_URL = "https://data.sfgov.org"
+SF_OPEN_DATA_URL = "https://data.sf.gov"
 SF_BIKEWAYS_VIEW_ID = "ygmz-vaxd"
 SF_SLOW_STREETS_VIEW_ID = "hkz3-itiu"
 

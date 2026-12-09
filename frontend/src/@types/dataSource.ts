@@ -8,7 +8,6 @@ interface DataSourceEntry {
   id: string;
   title: string;
   sources: DataSource[];
-  notes?: string;
 }
 
 // Source names written by the ETL (etl/src/bike_networks/constants.py Source enum)
