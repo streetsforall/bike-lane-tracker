@@ -22,17 +22,19 @@ Run frontend commands from `frontend/`:
 
 ## ETL (Python Modules)
 
-The ETL app in `etl/` currently runs four pipelines (`bike_networks`, `network_coverage`, `network_connectivity`, and `protected_totals`), each with their own outputs that get visualized on the frontend.
+The ETL app in `etl/` currently runs four pipelines (`bike_networks`, `network_coverage`, `network_connectivity`, and `protected_totals`), each with their own outputs that get visualized on the frontend. `pipeline_metadata` records when the run finished and when each source last changed - for the frontend's Data Sources section.
 
 ### Current Pipeline Flow
 
 Entrypoint: `etl/src/main.py`
 
-1. Run protected totals pipeline.
-2. For each city (`Los Angeles`, `San Francisco`):
-   - Run bike network pipeline (merges segments into one feature per project).
+1. Fetch when each source was last updated (`pipeline_metadata`).
+2. Run protected totals pipeline.
+3. For each city (`Los Angeles`, `San Francisco`):
+   - Run bike network pipeline (merges segments into one feature per project and logs Baserow rows it drops or can't fully use; see [Data Quality](#data-quality)).
    - Run network coverage pipeline on the unmerged segments (builds and caches census tract data if missing, then computes coverage gaps for complete vs. incomplete projects).
    - Run network connectivity pipeline on the unmerged segments (scores how many short trips can be made on the network).
+4. Write `pipelineMetadata.json`. This is written last, so a failed run never records a processed date.
 
 ### Sources
 
@@ -46,14 +48,23 @@ Entrypoint: `etl/src/main.py`
 | 2020 CA census tracts + Census populations     | US Census    | TIGER ZIP + Census API | `network_coverage`, `network_connectivity` |
 | LA lanes just outside the city boundary        | Hand-drawn   | Reference GeoJSON      | `network_connectivity`                     |
 
+Source URLs are constants: `etl/src/bike_networks/constants.py` (ArcGIS, Socrata), `etl/src/network_coverage/constants.py` (Census), and `etl/src/config.py` (Baserow, shared across pipelines). |
+
 ### Output Schemas
 
 #### Bike Network (`protectedBikeways{City}.json`)
 
 Each row is a project: segments sharing `street_name`, `completion_year`, and `status` are merged
 into one feature (`etl/src/bike_networks/merge.py`). `lane_miles` is summed, geometries are
-combined into a `MultiLineString`, and all other fields come from the group's first segment in the
-ETL's deterministic sort order. `gap` rows are never merged.
+combined into a `MultiLineString`, `completion_month` and `row_updated_at` are the latest of the
+group's segments (a group shares `completion_year`; segments without a month are skipped), and all
+other fields come from the group's first segment. Segments are sorted by `street_name`, then
+`source`, then numeric `source_id`, so a group's first segment is its lowest `source_id` (from the
+alphabetically first source, if a group mixes sources). `gap` rows are never merged.
+
+Each feature's GeoJSON `id` is `{source}-{source_id}` (e.g. `bike-network-1596`, `baserow-140`),
+using the first segment's for merged rows. Ids don't shift when other upstream rows are added or
+removed, and new segments (which get higher source ids) don't change an existing project's id.
 
 | Column                                         | Description                                                                  |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -65,13 +76,11 @@ ETL's deterministic sort order. `gap` rows are never merged.
 | `status`                                       | Normalized status (`complete`, `construction`, `planning`, `stalled`, `gap`) |
 | `lane_miles`                                   | Length in miles, summed across merged segments                               |
 | `geometry`                                     | Geometry (`MultiLineString` when segments are merged)                        |
-| `city`, `source`                               | City and source labels                                                       |
-| `source_updated_at`                            | Source update timestamp                                                      |
+| `source`                                       | Source label (`Bike Network`, `Slow Streets`, or `Baserow`)                  |
+| `row_updated_at`                               | When the row last changed in its source (no mappable field for LA ArcGIS)    |
 
-**Note:** `gap` status (network gap-closure projects) rows may have no `bikeway_class`
-filled in — unlike other statuses, they're not filtered out for lacking one. `gap` rows
-are excluded from `network_coverage`'s coverage-gap analysis and from
-frontend pipeline/in-progress aggregates.
+**Note:** Rows from open-data sources (`Bike Network`, `Slow Streets`) are kept only when they're `complete` and a protected class (I, IV, or Slow Street). Baserow is the only source of in-progress projects.
+**Note:** Baserow rows may have no `bikeway_class` filled in — unlike rows from other sources, they are kept whatever their class. Additionally, `gap` status (network gap-closure projects) rows are excluded from `network_coverage`'s coverage-gap analysis and from frontend pipeline/in-progress aggregates.
 
 #### Protected Totals (`protectedBikewaysTotals.json`)
 
@@ -82,6 +91,23 @@ frontend pipeline/in-progress aggregates.
 | `lane_miles`                     | Protected miles for that year                                                                          |
 | `lane_miles_per_100k_population` | Normalized mileage per 100k population **Note:** Each year is normalized by city's latest census value |
 | `updated_at`                     | Baserow row update timestamp                                                                           |
+
+#### Pipeline Metadata (`pipelineMetadata.json`)
+
+All timestamps are UTC ISO 8601 with a `Z` suffix. The frontend displays them as Pacific dates.
+
+| Field                             | Description                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `processedAt`                     | When the ETL run finished                                                                          |
+| `sourceUpdatedAt.{city}.{source}` | When that source last changed, keyed by city and source name (e.g. `Los Angeles` → `Bike Network`) |
+
+Each source's last-updated time comes from:
+
+| Source                  | Last updated from                                                           |
+| ----------------------- | --------------------------------------------------------------------------- |
+| SF Open Data (Socrata)  | Dataset metadata `dataUpdatedAt` (`/api/views/metadata/v1/{view_id}`)       |
+| LA ArcGIS               | Layer metadata `editingInfo.dataLastEditDate` (`{layer_url}?f=json`)        |
+| Baserow manual projects | The most recently edited row's `updated_at` (`order_by=-updated_at&size=1`) |
 
 #### Coverage Gaps (`coverageGaps*.json`)
 
@@ -136,6 +162,7 @@ One row per census tract. The frontend joins these onto the coverage gap pieces 
 - `etl/src/main.py`: orchestration entrypoint
 - `etl/src/clients.py`: API clients for ArcGIS, Socrata, and Baserow. All source requests (including census downloads) share one session with retries and timeouts.
 - `etl/src/writers.py`: deterministic JSON and GeoJSON writers
+- `etl/src/pipeline_metadata/`: fetch each source's last-updated time and write it, with the run's processed time, to `pipelineMetadata.json`
 - `etl/src/bike_networks/`: fetch + transform + merge + output for SF/LA network segments
 - `etl/src/protected_totals/`: transform and export protected totals by year
 - `etl/src/network_coverage/`: compute status-tagged coverage gaps
@@ -155,6 +182,7 @@ ETL writes generated data to `etl/data/final/`:
 - `networkConnectivitySanFrancisco.json`
 - `networkConnectivityTractsLosAngeles.json`
 - `networkConnectivityTractsSanFrancisco.json`
+- `pipelineMetadata.json`
 
 These files are added to the `frontend/src/data` folder on a monthly scheduled job, detailed by [.github/workflows/refresh_data.yml](.github/workflows/refresh_data.yml) and can be run manually [here](https://github.com/streetsforall/bike-lane-tracker/actions/workflows/refresh-data.yml).
 
@@ -189,13 +217,13 @@ You can always run commands directly with `poetry run ...`.
 
 ### Environment Variables
 
-Set these before running in your `.env` file:
+Set these in your `.env` file before running. `etl/src/__init__.py` loads `.env`, and each variable is read once into a constant: the Baserow and Socrata tokens (shared by the API clients) in `etl/src/config.py`, and the rest in the `constants.py` of the pipeline that uses them:
 
 - `SOCRATA_APP_TOKEN` (optional, token directions [in Socrata docs](https://dev.socrata.com/docs/app-tokens.html))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
-- `BASEROW_SFA_BIKE_LANE_TRACKER_PROTECTED_TOTALS_TABLE_ID` (required)
+- `BASEROW_TOKEN` (required for Baserow, token instructions [in Baserow docs](https://baserow.io/user-docs/personal-api-tokens))
+- `BASEROW_SF_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_LA_TABLE_ID` (required, from [Baserow API](https://baserow.io/api-docs/database/434089))
+- `BASEROW_PROTECTED_TOTALS_TABLE_ID` (required)
 - `CENSUS_API_KEY` (required, key instructions [here](https://api.census.gov/data/key_signup.html))
 
 ### Run
@@ -218,13 +246,16 @@ Scheduled workflow: `.github/workflows/refresh-data.yml`
 
 - Runs monthly at `09:00 UTC` on day `1` and supports manual trigger.
 - Runs ETL and syncs JSON outputs into `frontend/src/data/`.
-- Builds frontend and opens a PR only when tracked generated files changed.
+- Builds frontend and opens a PR only when tracked generated files changed. Pipeline and source metadata are tracked by `pipelineMetadata.json`, so each run will open a PR.
+- Lists any Baserow rows needing attention in the PR description.
 
 Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 
 ### Data Notes
 
-Bike segments are merged into projects by `street_name`, `status`, and `completion_year` in the ETL. The frontend renders the merged features as-is.
+- Baserow projects are the source of truth for in-progress projects.
+- City data sources are the source of truth for completed projects.
+- Bike segments are merged into projects by `street_name`, `status`, and `completion_year` in the ETL. The frontend renders the merged features as-is.
 
 ## Baserow - Manually Maintained Data
 
@@ -242,4 +273,14 @@ Data is stored on a manually maintained table on [Baserow.io](https://baserow.io
 2. Select table to edit.
 3. Add, Edit, or Remove row.
    - **Note:** When inputing data into a `geometry` field, draw geometry on https://geojson.io and copy and paste the entire `geometry` object value. Example: `{ "coordinates": [[...][...]], "type": "LineString" }`.
-4. Wait for next data pipeline run and verify changes on frontend.
+4. Wait for next data pipeline run and verify changes on frontend. If a row has a problem, the refresh PR lists it under "Baserow rows needing attention".
+
+#### Data Quality
+
+The bike network pipeline logs Los Angeles and San Francisco project rows that it drops or can't fully use, then keeps running, so someone can fix them in Baserow. Each problem is one line tagged `[baserow-issue]`, e.g. `[baserow-issue] San Francisco row 364 (Arguello): no geometry - not on map`:
+
+- `geometry` can't be parsed - dropped
+- no `geometry` - not on map
+- no `status`
+
+The `refresh-data` workflow finds these lines by their [baserow-issue] tag then lists them in the PR description it generates.

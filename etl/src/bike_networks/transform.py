@@ -8,12 +8,26 @@ from src.config import CRS, City
 
 from .constants import (
     COLUMNS_NETWORK,
+    PROTECTED_BIKEWAY_CLASSES,
+    SF_OPEN_DATA_TIMEZONE,
     STREET_SUFFIX_MAP,
     BikewayClass,
     CompletionType,
     Source,
     Status,
 )
+
+
+def sf_open_data_timestamps_to_utc(timestamps: pd.Series) -> pd.Series:
+    """Convert SF Open Data timestamps without a timezone (Pacific time) to UTC ISO strings,
+    e.g. "2026-10-19T11:57:27.000" -> "2026-10-19T18:57:27Z". Times that don't exist or are
+    ambiguous across a daylight saving change become null rather than failing the run."""
+    return (
+        pd.to_datetime(timestamps, errors="coerce", format="ISO8601")
+        .dt.tz_localize(SF_OPEN_DATA_TIMEZONE, ambiguous="NaT", nonexistent="NaT")
+        .dt.tz_convert("UTC")
+        .dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -90,12 +104,10 @@ def normalize_types(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         gdf[date_column] = pd.to_numeric(gdf[date_column], errors="coerce").astype("Int64")
     gdf["lane_miles"] = pd.to_numeric(gdf["lane_miles"], errors="coerce").astype("float").round(5)
 
-    # Normalize timestamps to JSON-safe ISO-like strings across all sources/cities.
-    gdf["source_updated_at"] = (
-        pd.to_datetime(gdf["source_updated_at"], utc=True, errors="coerce")
-        .dt.tz_localize(None)
-        .dt.strftime("%Y-%m-%dT%H:%M:%S")
-    )
+    # Normalize timestamps to UTC ISO strings across all sources/cities.
+    gdf["row_updated_at"] = pd.to_datetime(
+        gdf["row_updated_at"], utc=True, errors="coerce", format="ISO8601"
+    ).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     return gdf
 
@@ -111,33 +123,29 @@ def normalize_bike_network(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def sort_network_rows_deterministic(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Sorts segments by street, then source, then source_id. A merged project takes its
+    properties and id from its first segment in this order, so it keeps them when new segments
+    (which get higher source ids) are added or geometries are edited."""
     gdf_sorted = gdf.copy()
-    gdf_sorted["_geometry_sort_key"] = gdf_sorted.geometry.to_wkt()
+    gdf_sorted["_source_id_sort_key"] = pd.to_numeric(gdf_sorted["source_id"], errors="coerce")
 
     gdf_sorted = gdf_sorted.sort_values(
-        by=["street_name", "_geometry_sort_key"],
+        by=["street_name", "source", "_source_id_sort_key", "source_id"],
         kind="mergesort",
         na_position="last",
     )
 
-    # TODO: formal id column
-
-    return gdf_sorted.drop(columns="_geometry_sort_key")
+    return gdf_sorted.drop(columns="_source_id_sort_key")
 
 
 def filter_protected(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Filters for protected bike lanes (class I, IV, and safe street), plus gap
-    projects, which are allowed through regardless of bikeway_class since their
-    Baserow rows may not have one filled in."""
-    is_protected_class = gdf_combined["bikeway_class"].isin(
-        [
-            BikewayClass.CLASS_I.value,
-            BikewayClass.CLASS_IV.value,
-            BikewayClass.SLOW_STREET.value,
-        ]
-    )
-    is_gap = gdf_combined["status"] == Status.GAP.value
-    return gdf_combined[is_protected_class | is_gap]
+    """Filters open-data rows for complete, protected bike lanes (class I, IV, and safe street),
+    making Baserow the only source of in-progress projects. Baserow rows are hand-picked projects
+    (type `gap` included), so they're kept regardless of their status and bikeway_class."""
+    is_protected_class = gdf_combined["bikeway_class"].isin(PROTECTED_BIKEWAY_CLASSES)
+    is_complete = gdf_combined["status"] == Status.COMPLETE.value
+    is_baserow = gdf_combined["source"] == Source.BASEROW.value
+    return gdf_combined[(is_protected_class & is_complete) | is_baserow]
 
 
 def clean_geometry_input(geom_raw):
@@ -266,8 +274,9 @@ def transform_socrata_bikeways_sf(gdf_network_sf: gpd.GeoDataFrame) -> gpd.GeoDa
 
     gdf_network_sf_proc["source"] = Source.BIKE_NETWORK.value
     gdf_network_sf_proc["status"] = Status.COMPLETE.value
-    gdf_network_sf_proc["city"] = City.SAN_FRANCISCO.value
-    gdf_network_sf_proc["source_updated_at"] = gdf_network_sf_proc["data_loaded_at"]
+    gdf_network_sf_proc["row_updated_at"] = sf_open_data_timestamps_to_utc(
+        gdf_network_sf_proc["data_as_of"]
+    )
 
     # rename columns for union
     gdf_network_sf_stage = gdf_network_sf_proc.rename(
@@ -330,8 +339,9 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
     gdf_slow_streets_sf_proc["status"] = gdf_slow_streets_sf_proc.apply(
         map_status_slow_streets, axis=1
     )
-    gdf_slow_streets_sf_proc["city"] = City.SAN_FRANCISCO.value
-    gdf_slow_streets_sf_proc["source_updated_at"] = gdf_slow_streets_sf_proc["data_loaded_at"]
+    gdf_slow_streets_sf_proc["row_updated_at"] = sf_open_data_timestamps_to_utc(
+        gdf_slow_streets_sf_proc["data_as_of"]
+    )
 
     # rename columns for union
     gdf_slow_streets_sf_stage = gdf_slow_streets_sf_proc.rename(
@@ -379,15 +389,27 @@ def transform_bike_network_sf(
     return gdf_normalized_sf
 
 
+def log_baserow_issue(city: str, row_id, project_name, street_name, issue: str) -> None:
+    """Prints a Baserow row that's dropped or incomplete, so it can be fixed in Baserow. The
+    refresh workflow finds these lines by their [baserow-issue] tag and lists them in its pull
+    request description."""
+    name = next((n for n in (project_name, street_name) if pd.notna(n) and n), "UNLABELED")
+    print(f"[baserow-issue] {city} row {row_id} ({name}): {issue}")
+
+
 def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) -> gpd.GeoDataFrame:
     """
     Transforms raw Baserow manual project data for a specific city into a
-    standardized GeoDataFrame format, described by COLUMNS_NETWORK.
+    standardized GeoDataFrame format, described by COLUMNS_NETWORK. Rows
+    missing geometry, missing status, or having geometry that can't
+    be parsed are logged.
     """
     flat_records = []
-    row_errors = []
 
     for rec in rows_data:
+        row_id = rec.get("id")
+        project_name = rec.get("project_name")
+        street_name = rec.get("street_name")
         try:
             geom_raw = rec.get("geometry")
             geom = clean_geometry_input(geom_raw)
@@ -401,14 +423,21 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                 lane_miles = round(base_miles * multiplier, 5)
             else:
                 lane_miles = pd.NA
+                log_baserow_issue(
+                    city, row_id, project_name, street_name, "no geometry - not on map"
+                )
+
+            status = (rec.get("status") or {}).get("value")
+            if not status:
+                log_baserow_issue(city, row_id, project_name, street_name, "no status")
 
             flat_records.append(
                 {
-                    "source_id": rec.get("id"),
-                    "street_name": rec.get("street_name"),
+                    "source_id": row_id,
+                    "street_name": street_name,
                     "street_from": rec.get("street_from"),
                     "street_to": rec.get("street_to"),
-                    "project_name": rec.get("project_name"),
+                    "project_name": project_name,
                     "project_url": rec.get("project_url"),
                     "project_notes": rec.get("project_notes"),
                     "bikeway_class": (rec.get("bikeway_class") or {}).get("value"),
@@ -420,20 +449,20 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
                         if rec.get("upgrade")
                         else CompletionType.NEW.value
                     ),
-                    "status": (rec.get("status") or {}).get("value"),
+                    "status": status,
                     "lane_miles": lane_miles,
                     "geometry": geom,
-                    "city": city,
                     "source": Source.BASEROW.value,
-                    "source_updated_at": rec.get("updated_at"),
+                    "row_updated_at": rec.get("updated_at"),
                 }
             )
         except Exception as exc:
-            row_errors.append(
-                {
-                    "source_id": rec.get("id"),
-                    "error": str(exc),
-                }
+            log_baserow_issue(
+                city,
+                row_id,
+                project_name,
+                street_name,
+                f"geometry can't be parsed ({exc}) - dropped",
             )
 
     # Build intermediate table with predictable columns even when empty
@@ -441,28 +470,10 @@ def transform_baserow_manual_projects_by_city(rows_data: list[dict], city: str) 
         columns=COLUMNS_NETWORK,
         fill_value=pd.NA,  # pyright: ignore[reportArgumentType]
     )
-    if row_errors:
-        print(
-            f"[transform][baserow][{city}] Encountered {len(row_errors)} row error(s).",
-        )
-        for row_error in row_errors:
-            print(
-                (
-                    f"[transform][baserow][{city}] source_id={row_error.get('source_id')} "
-                    f"error={row_error.get('error')}"
-                ),
-            )
 
     # Build GeoDataFrame in EPSG:4326 (source coordinates are lon/lat)
     gdf_baserow_manual_stage = gpd.GeoDataFrame(
         df_baserow_manual_raw, geometry="geometry", crs=CRS.OUTPUT.value
-    )
-
-    # Coerce timestamps and store as ISO-like strings for downstream JSON output.
-    gdf_baserow_manual_stage["source_updated_at"] = (
-        pd.to_datetime(gdf_baserow_manual_stage["source_updated_at"], utc=True, errors="coerce")
-        .dt.tz_localize(None)
-        .dt.strftime("%Y-%m-%dT%H:%M:%S")
     )
 
     return gdf_baserow_manual_stage
@@ -522,10 +533,9 @@ def transform_arcgis_bikeways_la(gdf_network_la: gpd.GeoDataFrame) -> gpd.GeoDat
     # constants
     gdf_network_la_stage["source"] = Source.BIKE_NETWORK.value
     gdf_network_la_stage["status"] = Status.COMPLETE.value
-    gdf_network_la_stage["city"] = City.LOS_ANGELES.value
 
-    # hardcode updated at to an ISO-like string value
-    gdf_network_la_stage["source_updated_at"] = "2026-02-19T00:00:00"
+    # The source layer has no per-feature edit datetime
+    gdf_network_la_stage["row_updated_at"] = None
 
     # rename columns for union
     gdf_network_la_stage = gdf_network_la_stage.rename(

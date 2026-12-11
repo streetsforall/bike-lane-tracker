@@ -45,7 +45,7 @@ interface ProjectProperties {
   projectName: string | null;
   projectUrl: string | null;
   projectNotes: string | null;
-  bikewayClass: string;
+  bikewayClass: string | null;
   completionYear: number | null;
   completionMonth: number | null;
   completionType: CompletionType | null;
@@ -56,9 +56,8 @@ interface ProjectProperties {
   upgradeMonth: number | null;
   status: Status;
   laneMiles: number;
-  city: string;
   source: string;
-  sourceUpdatedAt: string;
+  rowUpdatedAt: string | null;
 }
 
 interface PopupInfo {

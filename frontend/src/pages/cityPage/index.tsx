@@ -69,7 +69,7 @@ function CityPage({ city }: { city: City }) {
         />
 
         <ProtectedProjects
-          key={`${CITY_MAP[city].id}-projects`} // forces remount and state reset on city change
+          key={`${CITY_MAP[city].id}-protected-projects`} // forces remount and state reset on city change
           projects={bikewaySegmentData}
           coverageGapsData={coverageGapsData}
           selectedCity={city}
@@ -97,6 +97,7 @@ function CityPage({ city }: { city: City }) {
         <DataSources selectedCity={city} />
 
         <ContentSection
+          className="mb-4"
           title="Feedback"
           description={
             <>

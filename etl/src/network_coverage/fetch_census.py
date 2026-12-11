@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import io
 import json
-import os
 import tempfile
 import time
 import zipfile
@@ -16,6 +15,8 @@ from tqdm import tqdm
 from src.clients import SESSION
 from src.config import CRS, DATA_DIR_RAW, DATA_DIR_REFERENCE, City
 from src.writers import write_city_census_blocks
+
+from .constants import CENSUS_API_KEY, CENSUS_POPULATION_API_URL, CENSUS_TRACTS_ZIP_URL
 
 CITY_CENSUS_PRESETS = {
     City.LOS_ANGELES.value: {
@@ -88,11 +89,10 @@ def _fetch_tract_populations(state_fips: str, county_fips: str) -> pd.DataFrame:
         "in": f"state:{state_fips} county:{county_fips}",
     }
 
-    api_key = os.getenv("CENSUS_API_KEY")
-    if api_key:
-        params["key"] = api_key
+    if CENSUS_API_KEY:
+        params["key"] = CENSUS_API_KEY
 
-    resp = SESSION.get("https://api.census.gov/data/2020/dec/pl", params=params, timeout=120)
+    resp = SESSION.get(CENSUS_POPULATION_API_URL, params=params, timeout=120)
     resp.raise_for_status()
 
     # The Census API can occasionally return plain-text error pages with HTTP 200.
@@ -186,10 +186,7 @@ def build_and_cache_census_data(city: str) -> Path:
         print(f"[census][cache] Using cached census data: {cache_path}")
         return cache_path
 
-    tracts_raw = _download_zip_to_gdf(
-        "https://www2.census.gov/geo/tiger/TIGER2020/TRACT/tl_2020_06_tract.zip",
-        label="CA tracts (TIGER 2020)",
-    )
+    tracts_raw = _download_zip_to_gdf(CENSUS_TRACTS_ZIP_URL, label="CA tracts (TIGER 2020)")
     tract_populations = _fetch_tract_populations(
         CITY_CENSUS_PRESETS[city]["state_fips"],
         CITY_CENSUS_PRESETS[city]["county_fips"],
