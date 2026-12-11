@@ -3,11 +3,16 @@ import ProjectMap from './projectMap';
 import PipelineProjectsTable from './PipelineProjectsTable';
 import CriticalNetworkGaps from './CriticalNetworkGaps';
 import CoverageStatRow from './coverageStatRow';
+import NetworkConnectivityRow from './networkConnectivityRow';
 import ContentSection from './shared/ContentSection';
 import { type Projects } from '../@types/project';
 import { type CoverageGaps } from '../@types/coverageGap';
-import { type CoverageLayerKey, type NetworkLayerKey } from '../@types/map';
-import { PIPELINE_STATUSES, type City } from '../utils/constants';
+import {
+  type ConnectivityLayerKey,
+  type CoverageLayerKey,
+  type NetworkLayerKey,
+} from '../@types/map';
+import { CITY_MAP, PIPELINE_STATUSES, type City } from '../utils/constants';
 
 function ProtectedProjects({
   projects,
@@ -65,6 +70,9 @@ function ProtectedProjects({
   const onToggleCoverageLayer = (key: CoverageLayerKey) =>
     setCoverageLayers((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  const [connectivityLayer, setConnectivityLayer] =
+    useState<ConnectivityLayerKey | null>(null);
+
   return (
     <ContentSection title="All Ages Bike Route Projects">
       <div className="flex flex-col gap-8">
@@ -75,6 +83,8 @@ function ProtectedProjects({
           hasGapData={hasGapData}
           coverageLayers={coverageLayers}
           onToggleCoverageLayer={onToggleCoverageLayer}
+          connectivityLayer={connectivityLayer}
+          onConnectivityLayerChange={setConnectivityLayer}
           completedProjectsGeoJson={completedProjectsGeoJson}
           pipelineProjectsGeoJson={pipelineProjectsGeoJson}
           gapProjectsGeoJson={gapProjectsGeoJson}
@@ -82,6 +92,11 @@ function ProtectedProjects({
         />
 
         <CoverageStatRow coverageGapsData={coverageGapsData} />
+
+        <NetworkConnectivityRow
+          connectivityData={CITY_MAP[selectedCity].connectivityData}
+          hasGapData={hasGapData}
+        />
 
         <PipelineProjectsTable projects={pipelineProjects} />
 

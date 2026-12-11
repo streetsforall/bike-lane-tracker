@@ -1,4 +1,8 @@
-import type { CoverageLayerKey, NetworkLayerKey } from '../../@types/map';
+import type {
+  ConnectivityLayerKey,
+  CoverageLayerKey,
+  NetworkLayerKey,
+} from '../../@types/map';
 
 const NETWORK_LAYERS: { key: NetworkLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
@@ -11,6 +15,12 @@ const COVERAGE_LAYERS: { key: CoverageLayerKey; label: string }[] = [
   { key: 'completed', label: 'Completed' },
   { key: 'pipeline', label: 'In Progress' },
   { key: 'density', label: 'Density' },
+];
+
+const CONNECTIVITY_LAYERS: { key: ConnectivityLayerKey; label: string }[] = [
+  { key: 'built', label: 'Built' },
+  { key: 'planned', label: 'Pipeline' },
+  { key: 'gapsClosed', label: 'Gaps Closed' },
 ];
 
 function ToggleRow<Key extends string>({
@@ -59,16 +69,23 @@ function LayerToggle({
   hasGapData,
   coverageLayers,
   onToggleCoverageLayer,
+  connectivityLayer,
+  onConnectivityLayerChange,
 }: {
   networkLayers: Record<NetworkLayerKey, boolean>;
   onToggleNetworkLayer: (key: NetworkLayerKey) => void;
   hasGapData: boolean;
   coverageLayers: Record<CoverageLayerKey, boolean>;
   onToggleCoverageLayer: (key: CoverageLayerKey) => void;
+  connectivityLayer: ConnectivityLayerKey | null;
+  onConnectivityLayerChange: (key: ConnectivityLayerKey | null) => void;
 }) {
   const networkLayerOptions = hasGapData
     ? NETWORK_LAYERS
     : NETWORK_LAYERS.filter((layer) => layer.key !== 'gap');
+  const connectivityLayerOptions = hasGapData
+    ? CONNECTIVITY_LAYERS
+    : CONNECTIVITY_LAYERS.filter((layer) => layer.key !== 'gapsClosed');
 
   return (
     <div className="flex flex-col gap-2 md:absolute md:left-4 md:top-4 md:z-10 md:items-start">
@@ -83,6 +100,14 @@ function LayerToggle({
         options={COVERAGE_LAYERS}
         isActive={(key) => coverageLayers[key]}
         onSelect={onToggleCoverageLayer}
+      />
+      <ToggleRow
+        title="Connectivity"
+        options={connectivityLayerOptions}
+        isActive={(key) => connectivityLayer === key}
+        onSelect={(key) =>
+          onConnectivityLayerChange(connectivityLayer === key ? null : key)
+        }
       />
     </div>
   );

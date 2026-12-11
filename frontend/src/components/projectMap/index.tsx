@@ -23,6 +23,8 @@ import {
   type City,
 } from '../../utils/constants';
 import type {
+  ConnectivityLayerConfig,
+  ConnectivityLayerKey,
   CoverageLayerKey,
   LegendItem,
   NetworkLayerKey,
@@ -42,6 +44,7 @@ import { getGapProjectLayerConfig } from './layerConfigs/gapProjectLayerConfig';
 import { getCompletedCoverageLayerConfig } from './layerConfigs/completedCoverageLayerConfig';
 import { getPipelineCoverageLayerConfig } from './layerConfigs/pipelineCoverageLayerConfig';
 import { getPopDensityCoverageLayerConfig } from './layerConfigs/popDensityCoverageLayerConfig';
+import { getConnectivityCoverageLayerConfig } from './layerConfigs/connectivityCoverageLayerConfig';
 import { getHighInjuryNetworkLayerConfig } from './layerConfigs/highInjuryNetworkLayerConfig';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -117,6 +120,14 @@ const {
 } = getHighInjuryNetworkLayerConfig();
 const completedCoverageLayerConfig = getCompletedCoverageLayerConfig();
 const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
+const connectivityLayerConfigs: Record<
+  ConnectivityLayerKey,
+  ConnectivityLayerConfig
+> = {
+  built: getConnectivityCoverageLayerConfig('built'),
+  planned: getConnectivityCoverageLayerConfig('planned'),
+  gapsClosed: getConnectivityCoverageLayerConfig('gapsClosed'),
+};
 
 /**
  * A pre-styled map with independently toggle-able layers: a Completed
@@ -129,6 +140,8 @@ const pipelineCoverageLayerConfig = getPipelineCoverageLayerConfig();
  * @param {boolean} hasGapData Whether the selected city has any Critical Gap projects, gating the Gap toggle/legend
  * @param {Record<CoverageLayerKey, boolean>} coverageLayers Which of the Completed/Pipeline/Density coverage fill layers are visible
  * @param {(key: CoverageLayerKey) => void} onToggleCoverageLayer Called when the user toggles a Coverage layer
+ * @param {ConnectivityLayerKey | null} connectivityLayer Which connectivity fill layer is visible, if any
+ * @param {(key: ConnectivityLayerKey | null) => void} onConnectivityLayerChange Called when the user picks (or clears) a Connectivity layer
  * @param {GeoJSON.FeatureCollection} completedProjectsGeoJson The completed-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} gapProjectsGeoJson The Critical Gap project GeoJSON feature collection
@@ -141,6 +154,8 @@ function ProjectMap({
   hasGapData,
   coverageLayers,
   onToggleCoverageLayer,
+  connectivityLayer,
+  onConnectivityLayerChange,
   completedProjectsGeoJson,
   pipelineProjectsGeoJson,
   gapProjectsGeoJson,
@@ -152,6 +167,8 @@ function ProjectMap({
   hasGapData: boolean;
   coverageLayers: Record<CoverageLayerKey, boolean>;
   onToggleCoverageLayer: (key: CoverageLayerKey) => void;
+  connectivityLayer: ConnectivityLayerKey | null;
+  onConnectivityLayerChange: (key: ConnectivityLayerKey | null) => void;
   completedProjectsGeoJson: GeoJSON.FeatureCollection;
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
   gapProjectsGeoJson: GeoJSON.FeatureCollection;
@@ -173,6 +190,7 @@ function ProjectMap({
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
   const highInjuryNetworkData = CITY_MAP[selectedCity].highInjuryNetworkData;
+  const connectivityTractsData = CITY_MAP[selectedCity].connectivityTractsData;
   const mapRef = useRef<MapRef>(null);
 
   // The map's rendered size, measured before the map mounts. This code
@@ -205,14 +223,43 @@ function ProjectMap({
     string[]
   >([]);
 
-  // popDensity breakpoints differ per city, so it's memoized on the selected
-  // city rather than rebuilt on every unrelated re-render (e.g. hover state).
-  // The other coverage configs are static and zero-argument, so they're
-  // computed once at module load instead.
   const popDensityCoverageLayerConfig = useMemo(
     () => getPopDensityCoverageLayerConfig(selectedCity),
     [selectedCity],
   );
+
+  // Joins each tract's connectivity scores (built network, planned network,
+  // and planned network with critical gaps closed) onto its coverage gap
+  // pieces as connectivityBuilt / connectivityPlanned / connectivityGapsClosed
+  const coverageSourceData = useMemo(() => {
+    // A plain object rather than a Map, since `Map` is the map component here
+    const tractsByGeoid = Object.fromEntries(
+      connectivityTractsData.map((tract) => [tract.geoid, tract]),
+    );
+    return {
+      ...coverageGapsData,
+      features: coverageGapsData.features.map((feature) => {
+        const tract = tractsByGeoid[feature.properties.geoid];
+        if (!tract) return feature;
+        const scores = Object.fromEntries(
+          Object.entries({
+            connectivityBuilt: tract.built,
+            connectivityPlanned: tract.future,
+            connectivityGapsClosed: tract.futureWithGapsClosed,
+          }).filter(([, score]) => score != null),
+        );
+        return {
+          ...feature,
+          properties: { ...feature.properties, ...scores },
+        };
+      }),
+    };
+  }, [coverageGapsData, connectivityTractsData]);
+
+  const connectivityLayerConfig = connectivityLayer
+    ? connectivityLayerConfigs[connectivityLayer]
+    : undefined;
+
   // boundary layer styles
   const boundaryFillStyle: FillLayerSpecification = {
     id: 'city-boundary-fill',
@@ -230,6 +277,21 @@ function ProjectMap({
     paint: {
       'line-color': COLORS.GRAY_9,
       'line-width': 1,
+    },
+  };
+
+  // connectivity layer style; rendered beneath every other coverage layer
+  const connectivityFillStyle: FillLayerSpecification = {
+    id: 'coverage-gaps-connectivity-fill',
+    type: 'fill',
+    source: 'coverage-gaps',
+    layout: {
+      visibility: connectivityLayerConfig ? 'visible' : 'none',
+    },
+    paint: {
+      'fill-color':
+        connectivityLayerConfig?.fillColorSpecification ?? COLORS.GRAY_LIGHT,
+      'fill-opacity': connectivityLayerConfig?.fillOpacity ?? 0,
     },
   };
 
@@ -612,15 +674,13 @@ function ProjectMap({
         hasGapData={hasGapData}
         coverageLayers={coverageLayers}
         onToggleCoverageLayer={onToggleCoverageLayer}
+        connectivityLayer={connectivityLayer}
+        onConnectivityLayerChange={onConnectivityLayerChange}
       />
 
       <div
         ref={measureMapContainer}
-        // <<<<<<< HEAD
         className="relative aspect-square max-h-[50rem] w-full overflow-hidden rounded-lg"
-        // =======
-        //         className="relative aspect-square max-h-[640px] w-full overflow-hidden rounded-lg"
-        // >>>>>>> origin/main
       >
         {mapSize !== null && (
           <Map
@@ -662,10 +722,11 @@ function ProjectMap({
             <Source
               id="coverage-gaps"
               type="geojson"
-              data={coverageGapsData}
+              data={coverageSourceData}
               buffer={200}
             >
-              {/* order matters: density draws first, under coverage */}
+              {/* order matters: connectivity, then density, then coverage */}
+              <Layer {...connectivityFillStyle} />
               <Layer {...densityFillStyle} />
               <Layer {...completedCoverageFillStyle} />
               <Layer {...pipelineCoverageFillStyle} />
@@ -855,6 +916,14 @@ function ProjectMap({
             title={popDensityCoverageLayerConfig.legend.title}
             items={popDensityCoverageLayerConfig.legend.items}
             footerText={popDensityCoverageLayerConfig.legend.footerText}
+          />
+        )}
+
+        {connectivityLayerConfig && (
+          <MapLegend
+            title={connectivityLayerConfig.legend.title}
+            items={connectivityLayerConfig.legend.items}
+            footerText={connectivityLayerConfig.legend.footerText}
           />
         )}
       </div>

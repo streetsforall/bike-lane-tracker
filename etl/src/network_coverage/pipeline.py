@@ -103,6 +103,7 @@ def compute_coverage_gaps(
             rows.append(
                 {
                     "geometry": piece_geom,
+                    "geoid": block["GEOID20"],
                     "covered": covered,
                     "status": piece_status,
                     "population": population,
@@ -112,7 +113,7 @@ def compute_coverage_gaps(
 
     if not rows:
         return gpd.GeoDataFrame(
-            columns=["geometry", "covered", "status", "population", "pop_density"],
+            columns=["geometry", "geoid", "covered", "status", "population", "pop_density"],
             crs=f"EPSG:{utm_epsg}",
         ).to_crs(CRS.OUTPUT.value)
 

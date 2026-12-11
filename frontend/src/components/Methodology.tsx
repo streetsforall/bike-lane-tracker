@@ -44,6 +44,12 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
       description:
         'Each census tract is split into pieces based on proximity (within a quarter mile) to protected bikeways, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane. Covered population is calculated as the prorated share of the tract that is "covered". Tract population counts are taken from the 2020 census.',
     },
+    {
+      id: 'calculating-connectivity',
+      title: 'Calculating Connectivity',
+      description:
+        '"Connectivity" is our score of the share of trips that are safely connected. We use census tract population to seed points, then consider every pair of points 0.5 to 5 miles apart as a potential trip. A connection is valid only if points can be traveled between safely (we allow 1/4 mile jumps between segments), and each census tract is scored as a percentage of total possible trips. The approach is adapted from low-stress network connectivity research (Mekuria, Furth & Nixon, 2012) and the PeopleForBikes Bicycle Network Analysis.',
+    },
   ];
 
   return (
