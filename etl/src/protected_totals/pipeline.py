@@ -1,11 +1,11 @@
-import os
-
 import pandas as pd
 
 from src.clients import fetch_baserow
+from src.config import BASEROW_ROWS_URL
 from src.writers import write_records_to_json
 
 from .constants import (
+    BASEROW_PROTECTED_TOTALS_TABLE_ID,
     COLUMNS_PROTECTED_TOTALS,
     POPULATION_ADJUSTMENT_FACTOR,
     TRACKING_END_YEAR,
@@ -14,8 +14,7 @@ from .constants import (
 
 
 def fetch_baserow_manual_protected_totals() -> list[dict]:
-    la_table_id = os.getenv("BASEROW_SFA_BIKE_LANE_TRACKER_PROTECTED_TOTALS_TABLE_ID")
-    url = f"https://api.baserow.io/api/database/rows/table/{la_table_id}/"
+    url = f"{BASEROW_ROWS_URL}/{BASEROW_PROTECTED_TOTALS_TABLE_ID}/"
     return fetch_baserow(url=url, query_params={"user_field_names": "true"})
 
 

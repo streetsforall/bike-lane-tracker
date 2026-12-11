@@ -8,11 +8,12 @@ function formatDate(rawDate: string | Date) {
     date = rawDate;
   }
 
-  // Define format
+  // Define format, dates show in Pacific time for every viewer
   const dateOptions: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'America/Los_Angeles',
   };
   const dateFormat = new Intl.DateTimeFormat('en-US', dateOptions);
 

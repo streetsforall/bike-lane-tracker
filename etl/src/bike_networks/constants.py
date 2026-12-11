@@ -1,4 +1,5 @@
 import enum
+import os
 
 COLUMNS_NETWORK = [
     "source_id",
@@ -19,13 +20,28 @@ COLUMNS_NETWORK = [
     "status",
     "lane_miles",
     "geometry",
-    "city",
     "source",
-    "source_updated_at",
+    "row_updated_at",
 ]
 
 # Segments sharing these values are merged into a single project feature.
 MERGE_KEY_COLUMNS = ["street_name", "completion_year", "completion_type", "status"]
+
+# Source URLs
+LA_BIKEWAYS_LAYER_URL = (
+    "https://services1.arcgis.com/tp9wqSVX1AitKgjd/arcgis/rest/services/"
+    "LA_City_Bikeways/FeatureServer/0"
+)
+SF_OPEN_DATA_URL = "https://data.sf.gov"
+SF_BIKEWAYS_VIEW_ID = "ygmz-vaxd"
+SF_SLOW_STREETS_VIEW_ID = "hkz3-itiu"
+
+# Environment variables, read once at import
+BASEROW_LA_TABLE_ID = os.getenv("BASEROW_LA_TABLE_ID")
+BASEROW_SF_TABLE_ID = os.getenv("BASEROW_SF_TABLE_ID")
+
+# SF Open Data timestamps without a timezone (e.g. data_as_of) are in Pacific time.
+SF_OPEN_DATA_TIMEZONE = "America/Los_Angeles"
 
 
 class Source(enum.Enum):
@@ -54,6 +70,14 @@ class BikewayClass(enum.Enum):
     CLASS_III = "III"
     CLASS_IV = "IV"
     SLOW_STREET = "SLOW STREET"
+
+
+# Classes counted as protected bike lanes; other classes are filtered out (gap projects aside).
+PROTECTED_BIKEWAY_CLASSES = [
+    BikewayClass.CLASS_I.value,
+    BikewayClass.CLASS_IV.value,
+    BikewayClass.SLOW_STREET.value,
+]
 
 
 # Maps street suffix variants to a single form. (e.g. "VENICE BL" / "VENICE BLVD")
