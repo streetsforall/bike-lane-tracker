@@ -61,7 +61,7 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
   return (
     <ContentSection
       title="Critical Network Gaps"
-      description="Closing gaps in the bike network delivers outsized benefits for the city. Connected networks are strongly associated with ridership growth, because more people ride when they feel safe on their daily routes. Streets For All is advocating for the city to close high-priority gaps in crosstown routes, many of which are on high-injury corridors and are already densely packed with people biking and rolling."
+      description="Closing gaps in the bike network delivers outsized benefits for bikability. Connected networks are strongly associated with ridership growth, because more people ride when they feel safe on their daily routes. We have highlighted gaps under 2 miles that grow network connectivity the most. Note that these priority gaps should not necessarily preempt neighborhoods that lack any coverage at all (and so have no gaps to close)."
     >
       <div className="max-h-126 overflow-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
         <Table
