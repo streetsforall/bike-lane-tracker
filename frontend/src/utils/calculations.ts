@@ -3,7 +3,11 @@ import type {
   CoverageGapProperties,
   PopulationCoverageSummary,
 } from '../@types/coverageGap';
-import type { LaneMilesByYear, Projects } from '../@types/project';
+import type {
+  LaneMilesByStatus,
+  LaneMilesByYear,
+  Projects,
+} from '../@types/project';
 
 /**
  * A block piece only counts as covered once its nearby protected lane is
@@ -113,22 +117,34 @@ function summarizeCompletedLaneMilesByYear(
 }
 
 /**
- * Sums lane miles of all completed projects, regardless of completion year.
+ * Sums lane miles of projects by status.
  *
  * @param projects {Projects} The projects to summarize
- * @returns {number} Total completed lane miles
+ * @returns {LaneMilesByStatus} Total lane miles for each status
  */
-function sumCompletedLaneMiles(projects: Projects): number {
-  return projects.features.reduce(
-    (total, { properties }) =>
-      properties.status === 'complete' ? total + properties.laneMiles : total,
-    0,
-  );
+function summarizeLaneMilesByStatus(projects: Projects): LaneMilesByStatus {
+  const laneMilesByStatus: LaneMilesByStatus = {
+    complete: 0,
+    construction: 0,
+    planning: 0,
+    stalled: 0,
+    gap: 0,
+  };
+
+  projects.features.forEach(({ properties }) => {
+    const { status, laneMiles } = properties;
+    // skip rows whose status is blank or misspelled in the source data
+    if (status in laneMilesByStatus) {
+      laneMilesByStatus[status] += laneMiles;
+    }
+  });
+
+  return laneMilesByStatus;
 }
 
 export {
   isFullyCovered,
-  sumCompletedLaneMiles,
+  summarizeLaneMilesByStatus,
   summarizePopulationCoverage,
   summarizeCompletedLaneMilesByYear,
 };

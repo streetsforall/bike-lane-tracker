@@ -5,6 +5,7 @@ import CriticalNetworkGaps from './CriticalNetworkGaps';
 import CoverageStatRow from './coverageStatRow';
 import NetworkConnectivityRow from './networkConnectivityRow';
 import ContentSection from './shared/ContentSection';
+import FeedbackPrompt from './shared/FeedbackPrompt';
 import { type Projects } from '../@types/project';
 import { type CoverageGaps } from '../@types/coverageGap';
 import {
@@ -74,22 +75,27 @@ function ProtectedProjects({
     useState<ConnectivityLayerKey | null>(null);
 
   return (
-    <ContentSection title="All Ages Bike Route Projects">
+    <ContentSection title="All Ages Bike Projects Map">
       <div className="flex flex-col gap-8">
-        <ProjectMap
-          selectedCity={selectedCity}
-          networkLayers={networkLayers}
-          onToggleNetworkLayer={onToggleNetworkLayer}
-          hasGapData={hasGapData}
-          coverageLayers={coverageLayers}
-          onToggleCoverageLayer={onToggleCoverageLayer}
-          connectivityLayer={connectivityLayer}
-          onConnectivityLayerChange={setConnectivityLayer}
-          completedProjectsGeoJson={completedProjectsGeoJson}
-          pipelineProjectsGeoJson={pipelineProjectsGeoJson}
-          gapProjectsGeoJson={gapProjectsGeoJson}
-          coverageGapsData={coverageGapsData}
-        />
+        <div className="flex flex-col gap-2">
+          <ProjectMap
+            selectedCity={selectedCity}
+            networkLayers={networkLayers}
+            onToggleNetworkLayer={onToggleNetworkLayer}
+            hasGapData={hasGapData}
+            coverageLayers={coverageLayers}
+            onToggleCoverageLayer={onToggleCoverageLayer}
+            connectivityLayer={connectivityLayer}
+            onConnectivityLayerChange={setConnectivityLayer}
+            completedProjectsGeoJson={completedProjectsGeoJson}
+            pipelineProjectsGeoJson={pipelineProjectsGeoJson}
+            gapProjectsGeoJson={gapProjectsGeoJson}
+            coverageGapsData={coverageGapsData}
+          />
+          <p className="text-sm text-gray">
+            <FeedbackPrompt />
+          </p>
+        </div>
 
         <CoverageStatRow coverageGapsData={coverageGapsData} />
 

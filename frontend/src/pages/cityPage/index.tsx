@@ -1,14 +1,15 @@
 import Header from '../../components/Header';
 import ProtectedProjects from '../../components/ProtectedProjects';
 import MilesCompletedSingleCity from '../../components/milesCompletedSingleCity';
+import MilesByStatus from '../../components/milesByStatus';
 import Methodology from '../../components/Methodology';
 import DataSources from '../../components/DataSources';
 import SummaryStats from '../../components/summaryStats';
 import AllAgesFacilities from '../../components/AllAgesFacilities';
 import AllAgesIntro from '../../components/AllAgesIntro';
-import ButtonPrimary from '../../components/shared/ButtonPrimary';
 import ContentSection from '../../components/shared/ContentSection';
-import { CITY_MAP, SF_PETITION_URL, type City } from '../../utils/constants';
+import FeedbackPrompt from '../../components/shared/FeedbackPrompt';
+import { CITY_MAP, type City } from '../../utils/constants';
 
 function CityPage({ city }: { city: City }) {
   const bikewaySegmentData = CITY_MAP[city].bikewayData;
@@ -68,6 +69,11 @@ function CityPage({ city }: { city: City }) {
           projects={bikewaySegmentData}
         />
 
+        <MilesByStatus
+          key={`${CITY_MAP[city].id}-miles-by-status`} // forces remount and state reset on city change
+          projects={bikewaySegmentData}
+        />
+
         <ProtectedProjects
           key={`${CITY_MAP[city].id}-protected-projects`} // forces remount and state reset on city change
           projects={bikewaySegmentData}
@@ -75,8 +81,9 @@ function CityPage({ city }: { city: City }) {
           selectedCity={city}
         />
 
-        <AllAgesFacilities />
+        <AllAgesFacilities city={city} />
 
+        {/* 
         {city === 'San Francisco' && (
           <ContentSection title="Call to Action">
             <p className="text-lg">Take action!</p>
@@ -90,7 +97,7 @@ function CityPage({ city }: { city: City }) {
               Sign the petition
             </ButtonPrimary>
           </ContentSection>
-        )}
+        )} */}
 
         <Methodology selectedCity={city} />
 
@@ -99,19 +106,7 @@ function CityPage({ city }: { city: City }) {
         <ContentSection
           className="mb-4"
           title="Feedback"
-          description={
-            <>
-              Notice anything wrong or missing?{' '}
-              <a
-                href="https://docs.google.com/forms/d/e/1FAIpQLScpHTWolH7PpjZnBXWgV76iFNKhtGlxbzAjWEU-lV3KCRVrWg/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-              >
-                Let us know
-              </a>
-            </>
-          }
+          description={<FeedbackPrompt />}
         />
       </div>
     </div>

@@ -12,11 +12,11 @@
   --color-green: #56b67b;
   --color-green-light: #7ed2a5;
   --color-green-dark: #0b6033;
-  --color-orange: #c94a3e;
+  --color-orange: #e99f0b;
   --color-orange-light: #f6beb9;
   --color-purple-dark: #7c61ce;
   --color-purple-light: #bdabf3;
-  --color-red: #e1402b;
+  --color-red: #d51b1b;
   --color-white: #f9f2ee;
 
   --font-sans: 'Inter Variable', sans-serif;
@@ -43,7 +43,8 @@ a:hover {
   color: #b3b3b3;
 
   @apply hover:bg-transparent!;
-  @apply top-2! right-2!;
+  @apply top-1! right-1!;
+  @apply size-8!; /* big enough to tap */
   @apply leading-none;
   @apply rounded-none!;
   @apply text-xl;

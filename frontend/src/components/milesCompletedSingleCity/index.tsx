@@ -9,8 +9,8 @@ function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
 
   return (
     <ContentSection
-      title="Miles Completed Per Year"
-      description="Yearly totals of completed protected bike lanes and “All Ages and Abilities” infrastructure, as tracked by city data sources. “Upgraded” miles are existing lanes the city updated after their original install, such as a painted lane rebuilt with physical protection."
+      title="Lane Miles Completed Per Year"
+      description="Yearly totals of completed protected bike lanes and “All Ages and Abilities” infrastructure, as tracked by city data sources. “Upgraded” lane miles are existing lanes the city updated after their original install, such as a painted lane rebuilt with physical protection."
     >
       <div className="h-full">
         <MilesCompletedSingleBarChart completedMilesByYear={cityMilesByYear} />

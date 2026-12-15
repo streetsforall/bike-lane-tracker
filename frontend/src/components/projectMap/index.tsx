@@ -36,6 +36,7 @@ import {
   type PopupInfo,
 } from '../../@types/project';
 import { formatMonthYear } from '../../utils/formatting';
+import { getAreaOutsideBoundary } from '../../utils/geometry';
 import MapLegend from '../shared/MapLegend';
 import LayerToggle from './LayerToggle';
 import { getCompletedProjectLayerConfig } from './layerConfigs/completedProjectLayerConfig';
@@ -66,6 +67,12 @@ const FULL_MAP_SIZE_PX = 640;
 // The city nearly fills the full-size map edge to edge, so smaller maps zoom
 // out further to give it some breathing room.
 const SMALL_MAP_ZOOM_PADDING = 0.2;
+
+// // Phones and tablets: one finger scrolls the page and two fingers move the
+// // map, so the map doesn't trap people scrolling past it
+// const IS_TOUCH_DEVICE =
+//   typeof window !== 'undefined' &&
+//   window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 // How long a hover popup lingers after the pointer leaves its line, giving
 // the user time to move onto the popup (e.g. to click the project link).
@@ -189,6 +196,10 @@ function ProjectMap({
   // configuration for the city map
   const cityMapConfig = MAP_CONFIG[selectedCity];
   const boundaryData = CITY_MAP[selectedCity].boundaryData;
+  const outsideBoundaryData = useMemo(
+    () => getAreaOutsideBoundary(boundaryData),
+    [boundaryData],
+  );
   const highInjuryNetworkData = CITY_MAP[selectedCity].highInjuryNetworkData;
   const connectivityTractsData = CITY_MAP[selectedCity].connectivityTractsData;
   const mapRef = useRef<MapRef>(null);
@@ -261,13 +272,14 @@ function ProjectMap({
     : undefined;
 
   // boundary layer styles
-  const boundaryFillStyle: FillLayerSpecification = {
-    id: 'city-boundary-fill',
+  // Lightens the basemap outside the city, leaving the city itself clear
+  const outsideBoundaryFillStyle: FillLayerSpecification = {
+    id: 'outside-city-boundary-fill',
     type: 'fill',
-    source: 'city-boundary',
+    source: 'outside-city-boundary',
     paint: {
-      'fill-color': COLORS.GRAY_LIGHT,
-      'fill-opacity': 0.25,
+      'fill-color': '#ffffff',
+      'fill-opacity': 0.6,
     },
   };
   const boundaryStyle: LineLayerSpecification = {
@@ -680,7 +692,8 @@ function ProjectMap({
 
       <div
         ref={measureMapContainer}
-        className="relative aspect-square max-h-[50rem] w-full overflow-hidden rounded-lg"
+        // phones: most of the screen's height; sm+: square
+        className="relative h-[60svh] min-h-80 w-full overflow-hidden rounded-lg sm:h-auto sm:max-h-[50rem] sm:aspect-square"
       >
         {mapSize !== null && (
           <Map
@@ -694,6 +707,11 @@ function ProjectMap({
             minZoom={cityMapConfig.MIN_ZOOM + zoomOffset}
             mapStyle={mapStyle}
             attributionControl={{ compact: true }}
+            // a flat, north-up map: two-finger gestures only pan and zoom
+            dragRotate={false}
+            touchPitch={false}
+            maxPitch={0}
+            onLoad={(event) => event.target.touchZoomRotate.disableRotation()}
             cursor={cursor}
             onMouseMove={onMouseMove}
             onMouseOut={scheduleHide}
@@ -712,10 +730,17 @@ function ProjectMap({
             */
             style={{ position: 'absolute', inset: 0 }}
           >
-            <NavigationControl />
+            <NavigationControl showCompass={false} />
+
+            <Source
+              id="outside-city-boundary"
+              type="geojson"
+              data={outsideBoundaryData}
+            >
+              <Layer {...outsideBoundaryFillStyle} />
+            </Source>
 
             <Source id="city-boundary" type="geojson" data={boundaryData}>
-              <Layer {...boundaryFillStyle} />
               <Layer {...boundaryStyle} />
             </Source>
 
@@ -799,14 +824,22 @@ function ProjectMap({
                   onMouseEnter={cancelHide}
                   onMouseLeave={scheduleHide}
                 >
-                  <span className="mb-3 block w-full font-bold">
+                  <span className="mb-3 block w-full pr-5 font-bold">
                     {popupInfo.name}
                   </span>
 
                   {popupInfo.isGap ? (
-                    <p className="text-wrap text-left text-sm text-gray-dark">
-                      {popupInfo.projectNotes}
-                    </p>
+                    <div className="flex flex-col gap-2 text-wrap text-left text-sm text-gray-dark">
+                      <p>
+                        <span className="pr-3 font-medium text-gray">
+                          Lane Miles
+                        </span>
+                        {popupInfo.miles?.toFixed(2)} mi
+                      </p>
+                      {popupInfo.projectNotes && (
+                        <p>{popupInfo.projectNotes}</p>
+                      )}
+                    </div>
                   ) : (
                     <table className="w-auto border-separate border-spacing-y-1 text-sm">
                       <tbody>

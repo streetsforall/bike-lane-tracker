@@ -40,13 +40,13 @@ const COMPLETED_BIKE_LANE_SOURCES_SF: DataSource[] = [
 
 const PIPELINE_BIKE_LANE_SOURCES_LA: DataSource[] = [
   {
-    label: 'Planning Projects - Tracked Manually',
+    label: 'Pipeline Projects - Tracked Manually',
     updatedAt: getSourceUpdatedAt('Los Angeles', 'Baserow'),
   },
 ];
 const PIPELINE_BIKE_LANE_SOURCES_SF: DataSource[] = [
   {
-    label: 'Planning Projects - Tracked Manually',
+    label: 'Pipeline Projects - Tracked Manually',
     updatedAt: getSourceUpdatedAt('San Francisco', 'Baserow'),
   },
 ];
@@ -88,7 +88,7 @@ function getDataSources(city: City): DataSourceEntry[] {
     },
     {
       id: 'protected-bike-lanes-pipeline',
-      title: 'Protected Bike Lanes - Planning',
+      title: 'Protected Bike Lanes - Pipeline',
       sources: pipelineBikeLaneSources,
     },
     {
@@ -98,7 +98,7 @@ function getDataSources(city: City): DataSourceEntry[] {
     },
     {
       id: 'network-coverage',
-      title: 'Network & Planning Coverage',
+      title: 'Network & Pipeline Coverage',
       sources: [
         {
           label: 'U.S. Census Bureau — 2020 Decennial Census',
@@ -124,7 +124,7 @@ function DataSources({ selectedCity }: { selectedCity: City }) {
             key={dataSource.id}
             className="flex flex-col gap-3 rounded-lg border border-gray-light p-4"
           >
-            <span className="font-bold text-lg">{dataSource.title}</span>
+            <span className="font-bold sm:text-lg">{dataSource.title}</span>
 
             <div className="flex flex-col gap-3">
               {dataSource.sources.map((source) => (

@@ -13,7 +13,7 @@ function SummaryStat({
 }) {
   return (
     <div className="grid py-4 lg:row-span-3 lg:grid-rows-subgrid lg:py-0">
-      <h3 className="font-bold text-xl leading-tight">{title} </h3>
+      <h3 className="font-bold text-lg leading-tight sm:text-xl">{title} </h3>
       <div className="mt-2 min-w-0">
         {children}
         <span className="ml-4 font-bold text-gray">{percent}</span>

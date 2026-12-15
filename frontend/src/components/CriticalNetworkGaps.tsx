@@ -9,12 +9,17 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
     {
       id: 'projectName',
       label: 'Gap',
-      className: 'w-3/12',
+      className: 'w-3/12 min-w-40',
     },
     {
       id: 'projectNotes',
       label: 'Notes',
-      className: 'w-8/12',
+      className: 'w-7/12 min-w-80',
+    },
+    {
+      id: 'miles',
+      label: 'Lane Miles',
+      className: 'w-1/12 whitespace-nowrap',
     },
     {
       id: 'projectUrl',
@@ -25,7 +30,8 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
   ];
 
   const tableData = gapProjects.map((feature) => {
-    const { projectName, projectNotes, projectUrl } = feature.properties;
+    const { projectName, projectNotes, projectUrl, laneMiles } =
+      feature.properties;
 
     return {
       projectName: {
@@ -34,6 +40,15 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
       },
       projectNotes: {
         content: projectNotes ?? '-',
+      },
+      miles: {
+        // gaps that haven't been drawn on the map yet have no length
+        content: (
+          <span className="whitespace-nowrap">
+            {laneMiles == null ? '-' : `${laneMiles.toFixed(2)} mi`}
+          </span>
+        ),
+        sortValue: laneMiles,
       },
       projectUrl: {
         content: projectUrl ? (
@@ -48,7 +63,7 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
       title="Critical Network Gaps"
       description="Closing gaps in the bike network delivers outsized benefits for the city. Connected networks are strongly associated with ridership growth, because more people ride when they feel safe on their daily routes. Streets For All is advocating for the city to close high-priority gaps in crosstown routes, many of which are on high-injury corridors and are already densely packed with people biking and rolling."
     >
-      <div className="max-h-126 overflow-y-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
+      <div className="max-h-126 overflow-auto rounded-lg border-2 border-gray-light [&_th]:font-bold">
         <Table
           columns={tableColumns}
           data={tableData}

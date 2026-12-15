@@ -18,7 +18,7 @@ function Header({ selectedCity }: { selectedCity: City }) {
           className="block size-14"
         />
       </a>
-      <h1 className="min-w-0 flex-1 text-xl font-bold sm:text-2xl">
+      <h1 className="min-w-0 flex-1 text-lg font-bold sm:text-2xl">
         <Link to="/" className="no-underline!">
           All Ages Bike Network Tracker
         </Link>

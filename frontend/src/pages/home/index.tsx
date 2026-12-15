@@ -19,11 +19,11 @@ function Home() {
         className="w-full max-w-110"
       />
 
-      <h1 className="font-bold text-3xl sm:text-4xl">
+      <h1 className="font-bold text-2xl sm:text-4xl">
         All Ages Bike Network Tracker
       </h1>
 
-      <p className="max-w-2xl text-lg">
+      <p className="max-w-2xl sm:text-lg">
         Comfortable places to bike are an important way for cyclists to get
         around while staying safe. We built this tracker to give you visibility
         into the number of lanes completed each year as well as the coverage our

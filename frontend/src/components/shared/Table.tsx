@@ -8,8 +8,11 @@ function sortRows(
   order: 'asc' | 'desc',
 ): TableRow[] {
   return [...rows].sort((a, b) => {
-    const aKey = a[field].sortValue || a[field].content;
-    const bKey = b[field].sortValue || b[field].content;
+    // a null sortValue means "no value" and sorts last
+    const getKey = ({ content, sortValue }: TableRow[string]) =>
+      sortValue === undefined ? content : sortValue;
+    const aKey = getKey(a[field]);
+    const bKey = getKey(b[field]);
 
     if (
       (aKey === null && bKey === null) ||

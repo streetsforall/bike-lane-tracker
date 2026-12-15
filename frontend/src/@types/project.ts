@@ -89,6 +89,9 @@ interface LaneMilesByYear {
   upgradeLaneMiles: number;
 }
 
+/** Total lane miles of the projects with each status */
+type LaneMilesByStatus = Record<Status, number>;
+
 export {
   STATUS_LABELS,
   BIKEWAY_CLASS_LABELS,
@@ -101,4 +104,5 @@ export {
   type PopupInfo,
   type ProjectTableColumn,
   type LaneMilesByYear,
+  type LaneMilesByStatus,
 };

@@ -304,6 +304,32 @@
           [-118.49355440823696, 34.015199281148625, 0.0]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Name": null,
+        "description": null,
+        "timestamp": null,
+        "begin": null,
+        "end": null,
+        "altitudeMode": null,
+        "tessellate": null,
+        "extrude": null,
+        "visibility": null,
+        "drawOrder": null,
+        "icon": null,
+        "layer": "Existing",
+        "path": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-118.373153398129617, 34.033028060720099, 0.0],
+          [-118.372315101551223, 34.032434305437413, 0.0],
+          [-118.370643606431869, 34.032389731460903, 0.0]
+        ]
+      }
     }
   ]
 }

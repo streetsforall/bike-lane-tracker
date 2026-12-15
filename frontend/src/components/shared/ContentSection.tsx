@@ -32,7 +32,7 @@ function ContentSection({
 
   return (
     <section className={classes}>
-      <h2 className="mb-2 font-bold text-2xl">{title}</h2>
+      <h2 className="mb-2 font-bold text-xl sm:text-2xl">{title}</h2>
       {description && <p className={descriptionClasses}>{description}</p>}
       {children}
     </section>

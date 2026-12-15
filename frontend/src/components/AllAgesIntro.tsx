@@ -16,15 +16,15 @@ function AllAgesIntro({
       <img
         src={bikeRiders}
         alt="Illustration of people of all ages biking together, including a child on a small bike and a parent carrying two kids in a cargo bike"
-        className="m-10 w-3/4 sm:w-1/2"
+        className="w-2/3 sm:m-10 sm:w-1/2"
       />
       <div className="flex flex-col gap-4 sm:w-1/2 sm:text-left">
         {city && (
-          <h1 className="text-4xl font-bold sm:text-5xl">
+          <h1 className="text-3xl font-bold sm:text-5xl">
             {CITY_MAP[city].name}
           </h1>
         )}
-        <p className="text-lg">
+        <p className="sm:text-lg">
           The only way to build a bikeable city is by making it safe for all. An
           all ages and abilities bike network is a connected set of routes that
           feel comfortable for anyone, from an eight-year-old to an

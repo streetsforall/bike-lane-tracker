@@ -12,6 +12,7 @@ import {
 import { type ChartDataset, type ChartOptions } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { Bar } from 'react-chartjs-2';
+import SeriesToggle from '../shared/SeriesToggle';
 import {
   BREAKPOINTS,
   CHART_YEAR_RANGE_LONG,
@@ -41,14 +42,14 @@ ChartJS.defaults.font.lineHeight = LINE_HEIGHT;
 
 // Stack segments, bottom to top
 const SEGMENTS: {
-  type: CompletionType;
+  key: CompletionType;
   label: string;
   milesKey: 'newLaneMiles' | 'upgradeLaneMiles';
   color: string;
 }[] = [
-  { type: 'new', label: 'New', milesKey: 'newLaneMiles', color: COLORS.GREEN },
+  { key: 'new', label: 'New', milesKey: 'newLaneMiles', color: COLORS.GREEN },
   {
-    type: 'upgrade',
+    key: 'upgrade',
     label: 'Upgraded',
     milesKey: 'upgradeLaneMiles',
     color: COLORS.BLUE,
@@ -67,24 +68,11 @@ function MilesCompletedSingleBarChart({
   completedMilesByYear: LaneMilesByYear[];
 }) {
   const [visibleTypes, setVisibleTypes] = useState<Set<CompletionType>>(
-    () => new Set(SEGMENTS.map((segment) => segment.type)),
+    () => new Set(SEGMENTS.map((segment) => segment.key)),
   );
 
-  function toggleType(type: CompletionType) {
-    setVisibleTypes((current) => {
-      const next = new Set(current);
-      if (next.has(type)) {
-        // keep at least one segment visible so the chart is never empty
-        if (next.size > 1) next.delete(type);
-      } else {
-        next.add(type);
-      }
-      return next;
-    });
-  }
-
   const visibleSegments = SEGMENTS.filter((segment) =>
-    visibleTypes.has(segment.type),
+    visibleTypes.has(segment.key),
   );
 
   const maxYear = DEFAULT_YEAR;
@@ -220,36 +208,12 @@ function MilesCompletedSingleBarChart({
 
   return (
     <div className="flex flex-col gap-3">
-      <div
-        role="group"
-        aria-label="Show miles by type"
-        className="flex w-max overflow-hidden rounded-lg border border-gray-9 bg-white text-xs sm:text-sm"
-      >
-        {SEGMENTS.map((segment) => {
-          const isActive = visibleTypes.has(segment.type);
-          return (
-            <button
-              key={segment.type}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => toggleType(segment.type)}
-              // matches the map's LayerToggle buttons, plus a color swatch
-              className={`flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2 leading-tight not-first:border-l not-first:border-gray-9 ${
-                isActive ? 'bg-gray-light text-gray-dark' : 'text-gray'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="size-3 rounded-sm"
-                style={{
-                  backgroundColor: isActive ? segment.color : COLORS.GRAY_LIGHT,
-                }}
-              />
-              {segment.label}
-            </button>
-          );
-        })}
-      </div>
+      <SeriesToggle
+        label="Show lane miles by type"
+        options={SEGMENTS}
+        visibleKeys={visibleTypes}
+        onChange={setVisibleTypes}
+      />
       <div className="h-64">
         <Bar options={options} data={data} />
       </div>

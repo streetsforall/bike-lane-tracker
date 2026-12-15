@@ -22,9 +22,9 @@ function CoverageStatCell({
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-light bg-white p-4 text-center">
-      <span className="text-lg leading-tight">{label}</span>
+      <span className="leading-tight sm:text-lg">{label}</span>
       <span
-        className={`text-3xl font-bold leading-tight ${STAT_COLOR_CLASSES[color]}`}
+        className={`text-2xl font-bold leading-tight sm:text-3xl ${STAT_COLOR_CLASSES[color]}`}
       >
         {formatNumber(Math.round(population))}
       </span>

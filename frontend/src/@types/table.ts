@@ -10,7 +10,7 @@ interface TableColumn {
 type TableRow = {
   [key: string]: {
     content: ReactNode;
-    sortValue?: string | number;
+    sortValue?: string | number | null;
   };
 };
 

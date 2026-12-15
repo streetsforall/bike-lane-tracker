@@ -14,12 +14,13 @@ function MapLegend({
   onToggle?: (item: LegendItem) => void;
 }) {
   return (
-    <div className="bg-white p-2 text-sm rounded-lg shadow">
-      <span className="block mb-1 text-gray">{title}</span>
+    <div className="rounded-lg bg-white px-3 py-2 text-sm shadow">
+      <span className="block text-xs text-gray">{title}</span>
 
       {items.length > 0 && (
         <ul
-          className={`flex flex-col p-2 ${onToggle ? 'gap-1 -mx-1' : 'gap-3'}`}
+          // toggles: a wrapping row on small screens, a column over the map
+          className={`mt-1 flex ${onToggle ? '-mx-1 flex-wrap gap-x-2 md:flex-col md:gap-0' : 'flex-col gap-2'}`}
         >
           {items.map((item, index) => (
             <li key={item.key ?? index} className="flex gap-2 items-center">
@@ -28,7 +29,7 @@ function MapLegend({
                   type="button"
                   aria-pressed={isActive?.(item) ?? true}
                   onClick={() => onToggle(item)}
-                  className={`flex w-full cursor-pointer gap-2 items-center rounded px-1 py-1 text-left hover:bg-gray-light/40 ${
+                  className={`flex cursor-pointer items-center gap-2 rounded px-1 py-1.5 text-left hover:bg-gray-light/40 md:w-full md:py-1 ${
                     (isActive?.(item) ?? true) ? '' : 'opacity-35'
                   }`}
                 >

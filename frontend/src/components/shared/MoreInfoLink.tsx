@@ -18,7 +18,7 @@ function MoreInfoLink({
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="text-blue"
+        className="-m-1 p-1 text-blue"
         aria-label={`More info about ${projectName ?? 'this project'} (opens in new tab)`}
       >
         <Icon icon="material-symbols:open-in-new" className="text-xl" />

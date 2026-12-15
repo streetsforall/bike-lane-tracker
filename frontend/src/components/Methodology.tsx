@@ -36,7 +36,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
       id: 'tracking-bike-lane-projects',
       title: 'Tracking Bike Lane Projects',
       description:
-        'Completed Projects are updated via city data sources and are only as up to date as the data reported. For projects in planning, Streets For All is manually tracking the progress of these projects.',
+        'Completed Projects are updated via city data sources and are only as up to date as the data reported. For projects in the pipeline, Streets For All is manually tracking the progress of these projects.',
     },
     {
       id: 'calculating-coverage',
@@ -62,8 +62,8 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
               className="mt-1.5 shrink-0 text-orange"
             />
             <div>
-              <span className="font-bold text-lg">{item.title}</span>
-              <p className="text-lg">{item.description}</p>
+              <span className="font-bold sm:text-lg">{item.title}</span>
+              <p className="sm:text-lg">{item.description}</p>
             </div>
           </div>
         ))}

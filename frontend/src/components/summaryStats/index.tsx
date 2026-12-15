@@ -2,9 +2,9 @@ import SummaryStat from './SummaryStat';
 import type { CoverageGaps } from '../../@types/coverageGap';
 import type { Projects } from '../../@types/project';
 import {
-  sumCompletedLaneMiles,
   summarizeCompletedLaneMilesByYear,
   summarizePopulationCoverage,
+  summarizeLaneMilesByStatus,
 } from '../../utils/calculations';
 import { formatNumber } from '../../utils/formatting';
 import { CITY_MAP, DEFAULT_YEAR, type City } from '../../utils/constants';
@@ -25,7 +25,7 @@ function SummaryStats({
   const { uncoveredPopulation, totalPopulation } =
     summarizePopulationCoverage(coverageGapsData);
 
-  const allAgesLaneMiles = sumCompletedLaneMiles(projects);
+  const allAgesLaneMiles = summarizeLaneMilesByStatus(projects).complete;
   const { totalLaneMiles } = CITY_MAP[city];
   const allAgesPercent = (allAgesLaneMiles / totalLaneMiles) * 100;
 
@@ -38,11 +38,11 @@ function SummaryStats({
             ? `+${((displayYearData.laneMiles / (allAgesLaneMiles - displayYearData.laneMiles)) * 100).toFixed(1)}%`
             : 'N/A'
         }
-        subtitle={`All ages bike mileage completed in ${DEFAULT_YEAR} (in lane miles)`}
+        subtitle={`All ages lane miles completed in ${DEFAULT_YEAR}`}
       >
-        <span className="leading-tight font-bold text-3xl sm:text-4xl">
+        <span className="leading-tight font-bold text-2xl sm:text-4xl">
           {displayYearData
-            ? `${displayYearData.laneMiles.toFixed(1)} miles`
+            ? `${displayYearData.laneMiles.toFixed(1)} lane miles`
             : 'N/A'}
         </span>
       </SummaryStat>
@@ -56,17 +56,17 @@ function SummaryStats({
         }
         subtitle="City residents not within 1/4 mile of an all ages bike lane"
       >
-        <span className="leading-tight font-bold text-3xl sm:text-4xl">
+        <span className="leading-tight font-bold text-2xl sm:text-4xl">
           {`${formatNumber(Math.round(uncoveredPopulation))} people`}
         </span>
       </SummaryStat>
 
       <SummaryStat
         title="Streets safe to bike on"
-        percent={`${formatNumber(Math.round(allAgesLaneMiles))} of ${formatNumber(totalLaneMiles)} miles`}
+        percent={`${formatNumber(Math.round(allAgesLaneMiles))} of ${formatNumber(totalLaneMiles)} lane miles`}
         subtitle={`Percent of city lane miles that include an all ages bikeway`}
       >
-        <span className="leading-tight font-bold text-3xl sm:text-4xl">
+        <span className="leading-tight font-bold text-2xl sm:text-4xl">
           {allAgesPercent.toFixed(1)}%
         </span>
       </SummaryStat>
