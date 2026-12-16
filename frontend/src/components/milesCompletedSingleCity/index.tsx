@@ -1,8 +1,7 @@
 import MilesCompletedSingleBarChart from './MilesCompletedSingleBarChart';
 import ContentSection from '../shared/ContentSection';
-import type { /* LaneMilesByYear, */ Projects } from '../../@types/project';
+import type { Projects } from '../../@types/project';
 import { summarizeCompletedLaneMilesByYear } from '../../utils/calculations';
-// import { DEFAULT_YEAR } from '../../utils/constants';
 
 function MilesCompletedSingleCity({ projects }: { projects: Projects }) {
   const cityMilesByYear = summarizeCompletedLaneMilesByYear(projects);

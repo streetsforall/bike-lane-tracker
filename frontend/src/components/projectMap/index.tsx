@@ -68,12 +68,6 @@ const FULL_MAP_SIZE_PX = 640;
 // out further to give it some breathing room.
 const SMALL_MAP_ZOOM_PADDING = 0.2;
 
-// // Phones and tablets: one finger scrolls the page and two fingers move the
-// // map, so the map doesn't trap people scrolling past it
-// const IS_TOUCH_DEVICE =
-//   typeof window !== 'undefined' &&
-//   window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-
 // How long a hover popup lingers after the pointer leaves its line, giving
 // the user time to move onto the popup (e.g. to click the project link).
 const POPUP_HIDE_DELAY_MS = 300;
