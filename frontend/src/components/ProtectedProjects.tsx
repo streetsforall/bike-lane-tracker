@@ -6,24 +6,30 @@ import CoverageStatRow from './coverageStatRow';
 import NetworkConnectivityRow from './networkConnectivityRow';
 import ContentSection from './shared/ContentSection';
 import FeedbackPrompt from './shared/FeedbackPrompt';
-import { type Projects } from '../@types/project';
-import { type CoverageGaps } from '../@types/coverageGap';
+import { type CityData } from '../@types/project';
 import {
   type ConnectivityLayerKey,
   type CoverageLayerKey,
   type NetworkLayerKey,
 } from '../@types/map';
-import { CITY_MAP, PIPELINE_STATUSES, type City } from '../utils/constants';
+import { PIPELINE_STATUSES, type City } from '../utils/constants';
 
 function ProtectedProjects({
-  projects,
-  coverageGapsData,
+  cityData,
   selectedCity,
 }: {
-  projects: Projects;
-  coverageGapsData: CoverageGaps;
+  cityData: CityData;
   selectedCity: City;
 }) {
+  const {
+    bikewayData: projects,
+    coverageGapsData,
+    connectivityData,
+    connectivityTractsData,
+    boundaryData,
+    highInjuryNetworkData,
+  } = cityData;
+
   const gapProjects = projects.features.filter(
     (project) => project.properties.status === 'gap',
   );
@@ -91,6 +97,9 @@ function ProtectedProjects({
             pipelineProjectsGeoJson={pipelineProjectsGeoJson}
             gapProjectsGeoJson={gapProjectsGeoJson}
             coverageGapsData={coverageGapsData}
+            connectivityTractsData={connectivityTractsData}
+            boundaryData={boundaryData}
+            highInjuryNetworkData={highInjuryNetworkData}
           />
           <p className="text-sm text-gray">
             <FeedbackPrompt />
@@ -100,7 +109,7 @@ function ProtectedProjects({
         <CoverageStatRow coverageGapsData={coverageGapsData} />
 
         <NetworkConnectivityRow
-          connectivityData={CITY_MAP[selectedCity].connectivityData}
+          connectivityData={connectivityData}
           hasGapData={hasGapData}
         />
 

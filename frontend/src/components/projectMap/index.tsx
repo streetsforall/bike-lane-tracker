@@ -16,7 +16,6 @@ import Map, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 import {
-  CITY_MAP,
   COLORS,
   COVERAGE_FILL_OPACITY,
   MAP_CONFIG,
@@ -30,6 +29,7 @@ import type {
   NetworkLayerKey,
 } from '../../@types/map';
 import type { CoverageGaps } from '../../@types/coverageGap';
+import type { NetworkConnectivityTract } from '../../@types/networkConnectivity';
 import {
   BIKEWAY_CLASS_LABELS,
   STATUS_LABELS,
@@ -153,6 +153,9 @@ const connectivityLayerConfigs: Record<
  * @param {GeoJSON.FeatureCollection} pipelineProjectsGeoJson The pipeline-project GeoJSON feature collection
  * @param {GeoJSON.FeatureCollection} gapProjectsGeoJson The Critical Gap project GeoJSON feature collection
  * @param {CoverageGaps} coverageGapsData The coverage-gap GeoJSON feature collection to render on the coverage layer
+ * @param {NetworkConnectivityTract[]} connectivityTractsData Each census tract's connectivity scores, joined onto the coverage-gap pieces for the Connectivity layers
+ * @param {GeoJSON.FeatureCollection} boundaryData The city boundary
+ * @param {GeoJSON.FeatureCollection} highInjuryNetworkData The High Injury Network line GeoJSON feature collection
  */
 function ProjectMap({
   selectedCity,
@@ -167,6 +170,9 @@ function ProjectMap({
   pipelineProjectsGeoJson,
   gapProjectsGeoJson,
   coverageGapsData,
+  connectivityTractsData,
+  boundaryData,
+  highInjuryNetworkData,
 }: {
   selectedCity: City;
   networkLayers: Record<NetworkLayerKey, boolean>;
@@ -180,6 +186,9 @@ function ProjectMap({
   pipelineProjectsGeoJson: GeoJSON.FeatureCollection;
   gapProjectsGeoJson: GeoJSON.FeatureCollection;
   coverageGapsData: CoverageGaps;
+  connectivityTractsData: NetworkConnectivityTract[];
+  boundaryData: GeoJSON.FeatureCollection;
+  highInjuryNetworkData: GeoJSON.FeatureCollection;
 }) {
   const {
     completed: completedOn,
@@ -195,13 +204,10 @@ function ProjectMap({
 
   // configuration for the city map
   const cityMapConfig = MAP_CONFIG[selectedCity];
-  const boundaryData = CITY_MAP[selectedCity].boundaryData;
   const outsideBoundaryData = useMemo(
     () => getAreaOutsideBoundary(boundaryData),
     [boundaryData],
   );
-  const highInjuryNetworkData = CITY_MAP[selectedCity].highInjuryNetworkData;
-  const connectivityTractsData = CITY_MAP[selectedCity].connectivityTractsData;
   const mapRef = useRef<MapRef>(null);
 
   // The map's rendered size, measured before the map mounts. This code
