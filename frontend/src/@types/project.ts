@@ -75,8 +75,8 @@ interface PopupInfo {
   status: Status;
   miles: number;
   bikewayClass: string | null;
-  installedLabel: string;
-  upgradedLabel: string | null;
+  completionYear: number | null;
+  completionType: CompletionType | null;
   showStatus: boolean;
   isGap: boolean;
 }
