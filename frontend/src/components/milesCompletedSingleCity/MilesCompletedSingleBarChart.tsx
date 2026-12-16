@@ -193,8 +193,13 @@ function MilesCompletedSingleBarChart({
             : COLORS.GRAY_DARK;
         },
         font: function (context) {
+          // use same size text when below size md screens to avoid overlap.
+          // only fires when chart renders / resizes.
+          const isEmphasized =
+            isLastIndex(context.dataIndex, filteredMilesByYear) &&
+            window.innerWidth >= BREAKPOINTS.MD;
           return {
-            size: isLastIndex(context.dataIndex, filteredMilesByYear) ? 16 : 12,
+            size: isEmphasized ? 16 : 12,
             weight: 'bold',
           };
         },

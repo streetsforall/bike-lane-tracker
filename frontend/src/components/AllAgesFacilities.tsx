@@ -40,7 +40,7 @@ const FACILITY_TYPES: {
     image: class4Image,
     imageAlt:
       'Illustration of a person biking with groceries and a person on a scooter in a bike lane separated from traffic by curbs',
-    title: 'Class IV: Protected Bikelanes',
+    title: 'Class IV: Protected Bike Lanes',
     description:
       'On-street bike lanes physically separated from car traffic by posts, curbs, planters, or parked cars. They bring the comfort of a dedicated path to busy streets, giving people a direct and protected route to where they need to go.',
   },
