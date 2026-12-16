@@ -58,6 +58,8 @@ const HIGH_INJURY_NETWORK_SOURCES_LA: DataSource[] = [
     updatedAt: 'Jan 7, 2026', // TODO: Automate on ETL pipeline like other sources
   },
 ];
+
+// Manually de-duplicated downloaded file entries
 const HIGH_INJURY_NETWORK_SOURCES_SF: DataSource[] = [
   {
     label: 'San Francisco Vision Zero High Injury Network',
