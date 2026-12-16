@@ -21,7 +21,7 @@ function CityPage({ city }: { city: City }) {
     <div className="flex flex-col gap-8">
       <Header selectedCity={city} />
 
-      <div className="container mx-auto flex flex-col gap-8 px-4 sm:px-8">
+      <main className="container mx-auto flex flex-col gap-8 px-4 sm:px-8">
         <AllAgesIntro city={city} className="mt-5" />
 
         <SummaryStats
@@ -57,7 +57,7 @@ function CityPage({ city }: { city: City }) {
           title="Feedback"
           description={<FeedbackPrompt />}
         />
-      </div>
+      </main>
     </div>
   );
 }
