@@ -23,20 +23,23 @@ jobs:
       BASEROW_PROTECTED_TOTALS_TABLE_ID: ${{ secrets.BASEROW_SFA_BIKE_LANE_TRACKER_PROTECTED_TOTALS_TABLE_ID }}
       SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
       CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+      # Skips installing and running the husky pre-commit hooks (npm ci's prepare, git commit)
+      HUSKY: '0'
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
+      # Pinned to the version that generated etl/poetry.lock; update both together.
       - name: Install Poetry
-        run: pip install poetry
+        run: pip install poetry==1.8.3
 
       - name: Install ETL dependencies
         working-directory: etl
@@ -57,7 +60,7 @@ jobs:
             etl/data/final/ frontend/src/data/
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -94,7 +97,8 @@ jobs:
         id: publish
         if: steps.changes.outputs.changed == 'true'
         env:
-          REFRESH_BRANCH: chore/refresh-data-${{ github.run_id }}
+          # run_attempt keeps a re-run from pushing to the branch its first attempt created
+          REFRESH_BRANCH: chore/refresh-data-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
