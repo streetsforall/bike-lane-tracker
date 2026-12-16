@@ -9,8 +9,9 @@ export function getPipelineCoverageLayerConfig(): {
   filter: FilterSpecification;
   fillColorSpecification: DataDrivenPropertyValueSpecification<ColorSpecification>;
 } {
-  // Only paints cells whose nearest lane is still in the pipeline, so this
-  // layer and the Completed coverage layer never overlap.
+  // Only paints cells tagged with a pipeline status, i.e. with no completed
+  // lane within a quarter mile, so this layer and the Completed coverage layer
+  // never overlap.
   const filter: FilterSpecification = [
     'in',
     ['get', 'status'],
