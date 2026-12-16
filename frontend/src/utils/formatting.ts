@@ -57,8 +57,14 @@ function formatNumber(value: number) {
   return value.toLocaleString();
 }
 
+// Shows a dash in place of an empty table value (null, undefined or '')
+function formatEmptyCell(value: string | number | null | undefined) {
+  return value === null || value === undefined || value === '' ? '-' : value;
+}
+
 export {
   formatDate,
+  formatEmptyCell,
   formatMonthYear,
   formatNumber,
   toTitleCase,
