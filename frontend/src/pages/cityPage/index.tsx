@@ -10,10 +10,12 @@ import AllAgesIntro from '../../components/AllAgesIntro';
 import ContentSection from '../../components/shared/ContentSection';
 import FeedbackPrompt from '../../components/shared/FeedbackPrompt';
 import { CITY_MAP, type City } from '../../utils/constants';
+import { CITY_DATA } from '../../utils/cityData';
 
 function CityPage({ city }: { city: City }) {
-  const bikewaySegmentData = CITY_MAP[city].bikewayData;
-  const coverageGapsData = CITY_MAP[city].coverageGapsData;
+  const cityData = CITY_DATA[city];
+  const bikewaySegmentData = cityData.bikewayData;
+  const coverageGapsData = cityData.coverageGapsData;
 
   return (
     <div className="flex flex-col gap-8">
@@ -76,14 +78,13 @@ function CityPage({ city }: { city: City }) {
 
         <ProtectedProjects
           key={`${CITY_MAP[city].id}-protected-projects`} // forces remount and state reset on city change
-          projects={bikewaySegmentData}
-          coverageGapsData={coverageGapsData}
+          cityData={cityData}
           selectedCity={city}
         />
 
         <AllAgesFacilities city={city} />
 
-        {/* 
+        {/*
         {city === 'San Francisco' && (
           <ContentSection title="Call to Action">
             <p className="text-lg">Take action!</p>

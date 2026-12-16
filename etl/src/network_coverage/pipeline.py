@@ -16,6 +16,12 @@ MILES_TO_METERS = 1609.344
 SQUARE_METERS_PER_SQUARE_MILE = MILES_TO_METERS**2
 DEFAULT_DISTANCE_MILES = 0.25
 
+# Output geometry is snapped to this grid, in degrees (about 10 cm). The overlay's floating-point
+# noise differs between machines in about the 14th decimal, so without snapping every coordinate
+# changes on each run. Snapping also removes hairline slivers the overlay leaves along edges.
+OUTPUT_GRID_SIZE_DEGREES = 1e-6
+OUTPUT_VALUE_DECIMALS = 2
+
 
 # ---------------------------------------------------------------------------
 # Coverage gap helpers
@@ -121,6 +127,20 @@ def compute_coverage_gaps(
     return result.to_crs(CRS.OUTPUT.value)
 
 
+def snap_coverage_gaps(coverage_gaps: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Snap coverage gap geometry to OUTPUT_GRID_SIZE_DEGREES and round ``population`` and
+    ``pop_density`` to OUTPUT_VALUE_DECIMALS, so unchanged inputs write unchanged output.
+
+    Pieces that snap to nothing (slivers narrower than the grid) are dropped.
+    """
+    snapped = coverage_gaps.copy()
+    snapped["geometry"] = snapped.geometry.set_precision(OUTPUT_GRID_SIZE_DEGREES)
+    snapped = snapped[~snapped.geometry.is_empty].reset_index(drop=True)
+    snapped["population"] = snapped["population"].round(OUTPUT_VALUE_DECIMALS)
+    snapped["pop_density"] = snapped["pop_density"].round(OUTPUT_VALUE_DECIMALS)
+    return snapped
+
+
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
@@ -140,4 +160,4 @@ def run_network_coverage_pipeline(city: str, network_segments: gpd.GeoDataFrame)
         census_path=census_path, network_features=network_segments
     )
 
-    write_geoframe_to_json(coverage_gaps, f"coverageGaps{city_camel}.json")
+    write_geoframe_to_json(snap_coverage_gaps(coverage_gaps), f"coverageGaps{city_camel}.json")

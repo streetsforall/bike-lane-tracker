@@ -1,3 +1,8 @@
+import type { CoverageGaps } from './coverageGap';
+import type {
+  NetworkConnectivityStats,
+  NetworkConnectivityTract,
+} from './networkConnectivity';
 import { type TableColumn } from './table';
 
 const STATUS_LABELS = {
@@ -92,6 +97,16 @@ interface LaneMilesByYear {
 /** Total lane miles of the projects with each status */
 type LaneMilesByStatus = Record<Status, number>;
 
+/** A city's data files (frontend/src/data), everything its page draws */
+interface CityData {
+  bikewayData: Projects;
+  coverageGapsData: CoverageGaps;
+  connectivityData: NetworkConnectivityStats[];
+  connectivityTractsData: NetworkConnectivityTract[];
+  boundaryData: GeoJSON.FeatureCollection;
+  highInjuryNetworkData: GeoJSON.FeatureCollection;
+}
+
 export {
   STATUS_LABELS,
   BIKEWAY_CLASS_LABELS,
@@ -105,4 +120,5 @@ export {
   type ProjectTableColumn,
   type LaneMilesByYear,
   type LaneMilesByStatus,
+  type CityData,
 };
