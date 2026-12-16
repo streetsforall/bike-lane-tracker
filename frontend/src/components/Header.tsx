@@ -18,16 +18,17 @@ function Header({ selectedCity }: { selectedCity: City }) {
           className="block size-14"
         />
       </a>
-      <h1 className="min-w-0 flex-1 text-lg font-bold sm:text-2xl">
+      <p className="min-w-0 flex-1 text-lg font-bold sm:text-2xl">
         <Link to="/" className="no-underline!">
           All Ages Bike Network Tracker
         </Link>
-      </h1>
+      </p>
       <nav className="flex w-full gap-2 md:w-auto md:shrink-0">
         {Object.keys(CITY_MAP).map((city) => (
           <Link
             key={city}
             to={CITY_MAP[city as City].route}
+            aria-current={selectedCity === city ? 'page' : undefined}
             className={`flex-1 cursor-pointer min-w-34 whitespace-nowrap rounded-lg border px-4 py-2 text-center text-sm font-semibold no-underline! transition-colors md:flex-none ${
               selectedCity === city
                 ? 'border-green bg-green-light text-black'

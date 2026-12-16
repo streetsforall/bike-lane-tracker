@@ -12,7 +12,7 @@ function Home() {
   // const milesCompletedTotalsData = protectedBikewaysTotalsData as MilesCompleted[];
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 bg-white px-4 py-12 text-center text-black sm:px-8 sm:py-16">
+    <main className="flex flex-1 flex-col items-center justify-center gap-8 bg-white px-4 py-12 text-center text-black sm:px-8 sm:py-16">
       <img
         src={homePageImage}
         alt="Illustration of people getting around on cargo bikes, bikes, a kick scooter, and roller skates"
@@ -44,7 +44,7 @@ function Home() {
           milesCompletedTotals={milesCompletedTotalsData}
         />
       </div> */}
-    </div>
+    </main>
   );
 }
 

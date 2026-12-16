@@ -125,6 +125,18 @@ function MilesCompletedSingleBarChart({
     datasets: datasets,
   };
 
+  // screen readers get the canvas as an image: describe the bars it draws
+  const visibleTypeNames = visibleSegments
+    .map((segment) => segment.label.toLowerCase())
+    .join(' and ');
+  const yearTotals = filteredMilesByYear
+    .map(
+      (entry) =>
+        `${entry.completionYear}: ${visibleMiles(entry).toFixed(1)} mi`,
+    )
+    .join(', ');
+  const chartDescription = `Bar chart of ${visibleTypeNames} lane miles completed per year. ${yearTotals}`;
+
   const options: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
@@ -181,8 +193,13 @@ function MilesCompletedSingleBarChart({
             : COLORS.GRAY_DARK;
         },
         font: function (context) {
+          // use same size text when below size md screens to avoid overlap.
+          // only fires when chart renders / resizes.
+          const isEmphasized =
+            isLastIndex(context.dataIndex, filteredMilesByYear) &&
+            window.innerWidth >= BREAKPOINTS.MD;
           return {
-            size: isLastIndex(context.dataIndex, filteredMilesByYear) ? 16 : 12,
+            size: isEmphasized ? 16 : 12,
             weight: 'bold',
           };
         },
@@ -215,7 +232,7 @@ function MilesCompletedSingleBarChart({
         onChange={setVisibleTypes}
       />
       <div className="h-64">
-        <Bar options={options} data={data} />
+        <Bar options={options} data={data} aria-label={chartDescription} />
       </div>
     </div>
   );

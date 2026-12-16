@@ -7,7 +7,7 @@ const METHODOLOGY_BIKEWAY_CLASSES: Record<City, string> = {
   'San Francisco':
     'bikeways designated by SFMTA as Class I (off-street path), Class IV (on-street separated bikeway), and Slow Streets as All Ages and Abilities infrastructure.',
   'Los Angeles':
-    'bikeways designated by MTA as Class I (off-street path), Class IV (on-street separated bikeway) as All Ages and Abilities infrastructure.',
+    'bikeways designated by LADOT as Class I (off-street path) and Class IV (on-street separated bikeway) as All Ages and Abilities infrastructure.',
 };
 
 function Methodology({ selectedCity }: { selectedCity: City }) {
@@ -16,7 +16,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
   const sections = [
     {
       id: 'all-ages-and-abilities',
-      title: 'All Ages and Ability Facilties',
+      title: 'All Ages and Abilities Facilities',
       description: (
         <>
           <a
@@ -42,7 +42,7 @@ function Methodology({ selectedCity }: { selectedCity: City }) {
       id: 'calculating-coverage',
       title: 'Calculating Coverage',
       description:
-        'Each census tract is split into pieces based on proximity (within a quarter mile) to protected bikeways, and tagged by the status (complete, construction, planning, or stalled) of the nearest lane. Covered population is calculated as the prorated share of the tract that is "covered". Tract population counts are taken from the 2020 census.',
+        'Each census tract is split into pieces based on proximity (within a quarter mile) to protected bikeways, and tagged with the most complete status of any bikeway within that distance (complete, then construction, then planning, then stalled). Covered population is calculated as the prorated share of the tract that is "covered". Tract population counts are taken from the 2020 census.',
     },
     {
       id: 'calculating-connectivity',

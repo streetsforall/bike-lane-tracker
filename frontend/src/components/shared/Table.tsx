@@ -94,8 +94,7 @@ function Table({
             return (
               <th
                 key={column.id}
-                onClick={columnSortable ? () => sort(column.id) : undefined}
-                className={`sticky top-0 z-10 border-b-2 border-r border-gray-light last:border-r-0 bg-white p-2 sm:p-4 font-medium text-gray text-left ${columnSortable ? 'cursor-pointer' : ''} ${column.className ?? ''}`}
+                className={`sticky top-0 z-10 border-b-2 border-r border-gray-light last:border-r-0 bg-white p-2 sm:p-4 font-medium text-gray text-left ${column.className ?? ''}`}
                 aria-sort={
                   columnSortable && sortField === column.id
                     ? sortOrder === 'asc'
@@ -104,19 +103,30 @@ function Table({
                     : undefined
                 }
               >
+                {/* column classNames can target this span, e.g. [&>span]:justify-center */}
                 <span className="flex gap-1 items-center">
-                  {column.label}
+                  {columnSortable ? (
+                    // a button so sorting works from the keyboard
+                    <button
+                      type="button"
+                      onClick={() => sort(column.id)}
+                      className="flex w-full cursor-pointer items-center gap-1 text-left"
+                    >
+                      {column.label}
 
-                  {columnSortable &&
-                    sortField === column.id &&
-                    sortOrder === 'asc' && (
-                      <Icon icon="meteor-icons:chevron-up" />
-                    )}
-                  {columnSortable &&
-                    sortField === column.id &&
-                    sortOrder === 'desc' && (
-                      <Icon icon="meteor-icons:chevron-down" />
-                    )}
+                      {sortField === column.id && (
+                        <Icon
+                          icon={
+                            sortOrder === 'asc'
+                              ? 'meteor-icons:chevron-up'
+                              : 'meteor-icons:chevron-down'
+                          }
+                        />
+                      )}
+                    </button>
+                  ) : (
+                    column.label
+                  )}
                 </span>
               </th>
             );
