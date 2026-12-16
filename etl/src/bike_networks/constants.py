@@ -25,7 +25,13 @@ COLUMNS_NETWORK = [
 ]
 
 # Segments sharing these values are merged into a single project feature.
-MERGE_KEY_COLUMNS = ["street_name", "completion_year", "completion_type", "status"]
+MERGE_KEY_COLUMNS = [
+    "street_name",
+    "completion_year",
+    "completion_type",
+    "status",
+    "bikeway_class",
+]
 
 # Source URLs
 LA_BIKEWAYS_LAYER_URL = (

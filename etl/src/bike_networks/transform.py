@@ -18,16 +18,21 @@ from .constants import (
 )
 
 
-def sf_open_data_timestamps_to_utc(timestamps: pd.Series) -> pd.Series:
-    """Convert SF Open Data timestamps without a timezone (Pacific time) to UTC ISO strings,
-    e.g. "2026-10-19T11:57:27.000" -> "2026-10-19T18:57:27Z". Times that don't exist or are
-    ambiguous across a daylight saving change become null rather than failing the run."""
+def parse_sf_open_data_timestamps(timestamps: pd.Series) -> pd.Series:
+    """Parse SF Open Data timestamps without a timezone (Pacific time) into UTC datetimes.
+    Times that don't exist or are ambiguous across a daylight saving change become null
+    rather than failing the run."""
     return (
         pd.to_datetime(timestamps, errors="coerce", format="ISO8601")
         .dt.tz_localize(SF_OPEN_DATA_TIMEZONE, ambiguous="NaT", nonexistent="NaT")
         .dt.tz_convert("UTC")
-        .dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     )
+
+
+def sf_open_data_timestamps_to_utc(timestamps: pd.Series) -> pd.Series:
+    """Convert SF Open Data timestamps without a timezone (Pacific time) to UTC ISO strings,
+    e.g. "2026-10-19T11:57:27.000" -> "2026-10-19T18:57:27Z"."""
+    return parse_sf_open_data_timestamps(timestamps).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def normalize_columns(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -67,10 +72,11 @@ def classify_completion(
 def normalize_values(gdf_combined: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     gdf = gdf_combined.copy()
 
-    # If 'street_name' is missing and bikeway_class is "I" fill "BIKE PATH" else fill "UNLABELED"
+    # If 'street_name' is missing and bikeway_class is "I" fill "LEGACY BIKE PATHS",
+    # else fill "UNLABELED"
     gdf["street_name"] = gdf.apply(
         lambda row: (
-            "BIKE PATH"
+            "LEGACY BIKE PATHS"
             if pd.isna(row["street_name"]) and row["bikeway_class"] == BikewayClass.CLASS_I.value
             else "UNLABELED"
             if pd.isna(row["street_name"])
@@ -322,16 +328,13 @@ def transform_socrata_slow_streets_sf(gdf_slow_streets_sf: gpd.GeoDataFrame) -> 
     gdf_slow_streets_sf_proc["project_url"] = None
     gdf_slow_streets_sf_proc["bikeway_class"] = BikewayClass.SLOW_STREET.value
 
-    # install_date from string to datetime
-    gdf_slow_streets_sf_proc["install_date_type_temp"] = pd.to_datetime(
-        gdf_slow_streets_sf_proc["install_date"], errors="coerce"
-    )
-    gdf_slow_streets_sf_proc["completion_year"] = gdf_slow_streets_sf_proc[
-        "install_date_type_temp"
-    ].dt.year
-    gdf_slow_streets_sf_proc["completion_month"] = gdf_slow_streets_sf_proc[
-        "install_date_type_temp"
-    ].dt.month
+    # install_date is a UTC midnight shown in Pacific time, so converting it back to UTC gives
+    # the intended date: "2020-04-30T17:00:00" is May 1. Dates before 1900 are the source's
+    # placeholder for an unknown date (1899-12-30, the spreadsheet zero date).
+    install_dates = parse_sf_open_data_timestamps(gdf_slow_streets_sf_proc["install_date"])
+    install_dates = install_dates.where(install_dates.dt.year >= 1900)
+    gdf_slow_streets_sf_proc["completion_year"] = install_dates.dt.year
+    gdf_slow_streets_sf_proc["completion_month"] = install_dates.dt.month
     gdf_slow_streets_sf_proc["completion_type"] = CompletionType.NEW.value
     gdf_slow_streets_sf_proc["install_year"] = gdf_slow_streets_sf_proc["completion_year"]
     gdf_slow_streets_sf_proc["install_month"] = gdf_slow_streets_sf_proc["completion_month"]

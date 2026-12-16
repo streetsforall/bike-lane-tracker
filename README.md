@@ -255,7 +255,7 @@ Manual trigger path: `Actions` -> `Refresh Data` -> `Run workflow`
 
 - Baserow projects are the source of truth for in-progress projects.
 - City data sources are the source of truth for completed projects.
-- Bike segments are merged into projects by `street_name`, `status`, and `completion_year` in the ETL. The frontend renders the merged features as-is.
+- Bike segments are merged into projects by `street_name`, `completion_year`, `completion_type`, `status`, and `bikeway_class` in the ETL. The frontend renders the merged features as-is.
 
 ## Baserow - Manually Maintained Data
 
