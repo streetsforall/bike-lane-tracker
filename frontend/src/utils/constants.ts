@@ -64,17 +64,6 @@ const CITY_MAP = {
     highInjuryNetworkData:
       losAngelesHighInjuryNetworkData as GeoJSON.FeatureCollection,
   },
-  // 'San Francisco': {
-  //   id: 'san-francisco',
-  //   name: 'San Francisco',
-  //   route: '/sf',
-  //   clickThroughUrl: 'https://www.streetsforallsf.org',
-  //   bikewayData: sanFranciscoBikewayData as Projects,
-  //   coverageGapsData: sanFranciscoCoverageGapsData as CoverageGaps,
-  //   boundaryData: sanFranciscoBoundaryData as GeoJSON.FeatureCollection,
-  //   highInjuryNetworkData:
-  //     sanFranciscoHighInjuryNetworkData as GeoJSON.FeatureCollection,
-  // },
 };
 
 type City = keyof typeof CITY_MAP;
