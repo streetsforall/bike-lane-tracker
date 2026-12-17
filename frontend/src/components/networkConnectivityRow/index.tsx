@@ -30,7 +30,7 @@ function NetworkConnectivityRow({
         )}
         {hasGapData && gapsClosed && (
           <ConnectivityStatCell
-            label="Trips connected with critical gaps closed"
+            label="Trips connected if critical gaps are closed"
             stats={gapsClosed}
           />
         )}

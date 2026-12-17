@@ -102,7 +102,7 @@ const MAP_CONFIG: Record<City, MapConfig> = {
 };
 
 const SF_PETITION_URL =
-  'https://actionnetwork.org/petitions/c82673e06cdb46c09bc9fda6f5edc89615b254a4?hash=06177fd74d2c358d85bfa8186d2d22c1';
+  'https://actionnetwork.org/petitions/mayor-lurie-close-the-gaps-in-san-franciscos-bike-network/';
 
 export {
   SF_PETITION_URL,
