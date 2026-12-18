@@ -32,7 +32,7 @@ function AllAgesIntro({
           and calm streets that link together. This website will update
           automatically to help track progress.{' '}
           <a
-            href="https://data.streetsforall.org/blog/bike-tracker"
+            href="https://data.streetsforall.org/blog/bike_tracker"
             className="text-blue-500 hover:underline"
           >
             Read more about this project here.

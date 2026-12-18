@@ -29,7 +29,7 @@ function Home() {
         into the number of lanes completed each year as well as the coverage our
         network provides.{' '}
         <a
-          href="https://data.streetsforall.org/blog/bike-tracker"
+          href="https://data.streetsforall.org/blog/bike_tracker"
           className="text-blue-500 hover:underline"
         >
           Read more about this project here.
