@@ -29,12 +29,26 @@ function SeriesToggle<Key extends string>({
     onChange(next);
   }
 
+  // Phones get 2 columns. Wider screens below lg (landscape phones, portrait
+  // tablets) get up to 3, spread evenly over the rows: 5 options → 3 + 2,
+  // 4 → 2 + 2
+  const wideColumns = Math.ceil(options.length / Math.ceil(options.length / 3));
+  const wideGridClass = wideColumns === 3 ? 'sm:grid-cols-3' : '';
+
+  // grid cells left empty after the last button, which would otherwise show
+  // the divider color
+  const phoneEmptyCells = options.length % 2;
+  const wideEmptyCells =
+    wideColumns === 3 ? (3 - (options.length % 3)) % 3 : phoneEmptyCells;
+
   return (
     <div
       role="group"
       aria-label={label}
-      // the gaps show the background through as divider lines
-      className="grid w-max max-w-full grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-9 bg-gray-9 text-xs sm:flex sm:text-sm"
+      // the gaps show the background through as divider lines. lg screens use
+      // one row, which still wraps if it doesn't fit; buttons grow to fill
+      // each wrapped line so no divider color shows
+      className={`grid w-max max-w-full grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-9 bg-gray-9 text-xs md:text-sm lg:flex lg:flex-wrap ${wideGridClass}`}
     >
       {options.map((option) => {
         const isActive = visibleKeys.has(option.key);
@@ -45,7 +59,7 @@ function SeriesToggle<Key extends string>({
             aria-pressed={isActive}
             onClick={() => toggle(option.key)}
             // matches the map's LayerToggle buttons, plus a color swatch
-            className={`flex cursor-pointer items-center justify-center gap-1.5 px-2 py-2.5 leading-tight sm:py-2 sm:whitespace-nowrap ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 px-2 py-2.5 leading-tight sm:py-2 lg:grow lg:whitespace-nowrap ${
               isActive ? 'bg-gray-light text-gray-dark' : 'bg-white text-gray'
             }`}
           >
@@ -65,10 +79,17 @@ function SeriesToggle<Key extends string>({
           </button>
         );
       })}
-      {/* phones: fills the empty last cell of an odd-length grid, which would
-          otherwise show the divider color */}
-      {options.length % 2 === 1 && (
-        <span aria-hidden="true" className="bg-white sm:hidden" />
+      {Array.from(
+        { length: Math.max(phoneEmptyCells, wideEmptyCells) },
+        (_, index) => (
+          <span
+            key={index}
+            aria-hidden="true"
+            className={`bg-white lg:hidden ${
+              index < phoneEmptyCells ? '' : 'max-sm:hidden'
+            } ${index < wideEmptyCells ? '' : 'sm:hidden'}`}
+          />
+        ),
       )}
     </div>
   );
