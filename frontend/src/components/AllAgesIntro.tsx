@@ -30,7 +30,13 @@ function AllAgesIntro({
           feel comfortable for anyone, from an eight-year-old to an
           eighty-year-old. That means protected bike lanes, off-street paths,
           and calm streets that link together. This website will update
-          automatically to help track progress.
+          automatically to help track progress.{' '}
+          <a
+            href="https://data.streetsforall.org/blog/bike-tracker"
+            className="text-blue-500 hover:underline"
+          >
+            Read more about this project here.
+          </a>
         </p>
         {city === 'San Francisco' && (
           <ButtonPrimary

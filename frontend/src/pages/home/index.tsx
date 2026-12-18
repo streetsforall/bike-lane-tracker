@@ -27,7 +27,13 @@ function Home() {
         Comfortable places to bike are an important way for cyclists to get
         around while staying safe. We built this tracker to give you visibility
         into the number of lanes completed each year as well as the coverage our
-        network provides.
+        network provides.{' '}
+        <a
+          href="https://data.streetsforall.org/blog/bike-tracker"
+          className="text-blue-500 hover:underline"
+        >
+          Read more about this project here.
+        </a>
       </p>
 
       <div className="flex flex-wrap justify-center gap-6">
