@@ -35,15 +35,6 @@ function toTitleCase(streetName: string) {
     .replace(/(?<=^|[\s-]|\bo'|\bmc)\w/g, (char) => char.toUpperCase());
 }
 
-// Formats a year and optional month as "5/2020" or "2020"; null when the year is unknown
-function formatMonthYear(
-  year: number | null | undefined,
-  month: number | null | undefined,
-) {
-  if (!year) return null;
-  return month ? `${month}/${year}` : `${year}`;
-}
-
 // Abbreviates thousands to "K" and millions to "M" (rounded to one decimal)
 function formatNumber(value: number) {
   if (Math.abs(value) >= 1000000) {
@@ -57,10 +48,4 @@ function formatNumber(value: number) {
   return value.toLocaleString();
 }
 
-export {
-  formatDate,
-  formatMonthYear,
-  formatNumber,
-  toTitleCase,
-  pluralizeIsOrAreResolver,
-};
+export { formatDate, formatNumber, toTitleCase, pluralizeIsOrAreResolver };

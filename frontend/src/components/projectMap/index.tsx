@@ -35,7 +35,6 @@ import {
   STATUS_LABELS,
   type PopupInfo,
 } from '../../@types/project';
-import { formatMonthYear } from '../../utils/formatting';
 import { getAreaOutsideBoundary } from '../../utils/geometry';
 import MapLegend from '../shared/MapLegend';
 import LayerToggle from './LayerToggle';
@@ -550,23 +549,6 @@ function ProjectMap({
 
     const isGap = source === 'gap-projects';
 
-    const properties = feature.properties;
-    const upgradedLabel = formatMonthYear(
-      properties?.upgradeYear,
-      properties?.upgradeMonth,
-    );
-    // fall back to the completion date when the source has no separate install
-    // date, except for upgrades, where the completion date is the upgrade date
-    const installedLabel =
-      formatMonthYear(properties?.installYear, properties?.installMonth) ??
-      (upgradedLabel
-        ? null
-        : formatMonthYear(
-            properties?.completionYear,
-            properties?.completionMonth,
-          )) ??
-      'N/A';
-
     setPopupInfo({
       longitude: lngLat.lng,
       latitude: lngLat.lat,
@@ -579,8 +561,9 @@ function ProjectMap({
       status: feature.properties?.status,
       miles: feature.properties?.laneMiles,
       bikewayClass: feature.properties?.bikewayClass ?? null,
-      installedLabel,
-      upgradedLabel,
+      // the year the charts count it under; SF uses 0 for an unknown year
+      completionYear: feature.properties?.completionYear || null,
+      completionType: feature.properties?.completionType ?? null,
       showStatus: source !== 'completed-projects',
       isGap,
     });
@@ -892,24 +875,28 @@ function ProjectMap({
                         {popupInfo.status === 'complete' && (
                           <tr>
                             <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                              Install Date
+                              Completed
                             </th>
                             <td className="text-wrap text-left align-top text-gray-dark">
-                              {popupInfo.installedLabel}
+                              {popupInfo.completionYear ?? 'Unknown'}
+                              {/* new vs. upgrade isn't known without a year */}
+                              {popupInfo.completionYear !== null &&
+                                popupInfo.completionType && (
+                                  <span
+                                    className={`ml-2 inline-block rounded-sm border px-1 text-xs whitespace-nowrap ${
+                                      popupInfo.completionType === 'upgrade'
+                                        ? 'border-blue text-blue'
+                                        : 'border-green text-green-dark'
+                                    }`}
+                                  >
+                                    {popupInfo.completionType === 'upgrade'
+                                      ? 'Upgrade'
+                                      : 'New'}
+                                  </span>
+                                )}
                             </td>
                           </tr>
                         )}
-                        {popupInfo.status === 'complete' &&
-                          popupInfo.upgradedLabel && (
-                            <tr>
-                              <th className="whitespace-nowrap pr-3 text-left align-top font-medium text-gray">
-                                Upgrade Date
-                              </th>
-                              <td className="text-wrap text-left align-top text-gray-dark">
-                                {popupInfo.upgradedLabel}
-                              </td>
-                            </tr>
-                          )}
                       </tbody>
                     </table>
                   )}
