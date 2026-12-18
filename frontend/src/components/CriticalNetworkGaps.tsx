@@ -2,6 +2,7 @@ import { type Project, type ProjectTableColumn } from '../@types/project';
 import MoreInfoLink from './shared/MoreInfoLink';
 import ContentSection from './shared/ContentSection';
 import Table from './shared/Table';
+import { formatEmptyCell } from '../utils/formatting';
 
 function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
   // ids must match keys in table data
@@ -35,11 +36,11 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
 
     return {
       projectName: {
-        content: projectName ?? '-',
-        sortValue: projectName ?? '-',
+        content: formatEmptyCell(projectName),
+        sortValue: formatEmptyCell(projectName),
       },
       projectNotes: {
-        content: projectNotes ?? '-',
+        content: formatEmptyCell(projectNotes),
       },
       miles: {
         // gaps that haven't been drawn on the map yet have no length
@@ -53,7 +54,10 @@ function CriticalNetworkGaps({ gapProjects }: { gapProjects: Project[] }) {
       projectUrl: {
         content: projectUrl ? (
           <MoreInfoLink url={projectUrl} projectName={projectName} />
-        ) : null,
+        ) : (
+          // centered under the header, like the link icons
+          <div className="text-center">{formatEmptyCell(projectUrl)}</div>
+        ),
       },
     };
   });

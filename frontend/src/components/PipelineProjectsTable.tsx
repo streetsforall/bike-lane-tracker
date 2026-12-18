@@ -7,7 +7,11 @@ import {
 import MoreInfoLink from './shared/MoreInfoLink';
 import ContentSection from './shared/ContentSection';
 import Table from './shared/Table';
-import { toTitleCase, pluralizeIsOrAreResolver } from '../utils/formatting';
+import {
+  formatEmptyCell,
+  toTitleCase,
+  pluralizeIsOrAreResolver,
+} from '../utils/formatting';
 
 function PipelineProjectsTable({ projects }: { projects: Project[] }) {
   const renderStatusBadge = (
@@ -83,8 +87,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
     const projectLabel =
       projectName ??
       (streetName ? toTitleCase(streetName) : null) ??
-      projectUrl ??
-      '--';
+      projectUrl;
     const classLabel = bikewayClass
       ? (BIKEWAY_CLASS_SHORT_LABELS[bikewayClass] ?? bikewayClass)
       : null;
@@ -93,7 +96,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
       project: {
         content: (
           <>
-            {projectLabel}
+            {formatEmptyCell(projectLabel)}
             {completionType === 'upgrade' && (
               // upgrades an existing lane rather than adding a new one
               <span className="ml-2 inline-block rounded-sm border border-blue px-1 text-xs whitespace-nowrap text-blue">
@@ -102,7 +105,7 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
             )}
           </>
         ),
-        sortValue: projectLabel,
+        sortValue: formatEmptyCell(projectLabel),
       },
       status: {
         content: renderStatusBadge(status, STATUS_LABELS[status]),
@@ -110,9 +113,11 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
       },
       bikewayClass: {
         content: (
-          <span className="whitespace-nowrap">{classLabel ?? '--'}</span>
+          <span className="whitespace-nowrap">
+            {formatEmptyCell(classLabel)}
+          </span>
         ),
-        sortValue: classLabel ?? '--',
+        sortValue: formatEmptyCell(classLabel),
       },
       miles: {
         content: (
@@ -123,7 +128,10 @@ function PipelineProjectsTable({ projects }: { projects: Project[] }) {
       projectUrl: {
         content: projectUrl ? (
           <MoreInfoLink url={projectUrl} projectName={projectLabel} />
-        ) : null,
+        ) : (
+          // centered under the header, like the link icons
+          <div className="text-center">{formatEmptyCell(projectUrl)}</div>
+        ),
       },
     };
   });
