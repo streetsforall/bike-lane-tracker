@@ -39,3 +39,5 @@ etl/data/final
 
 # virtual environment
 .venv/
+
+/map-exports
