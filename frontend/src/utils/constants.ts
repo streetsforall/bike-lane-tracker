@@ -15,20 +15,21 @@ const CHART_YEAR_RANGE_SHORT = 4; // number of years to show in multi-city bar c
 // Statuses of projects that are in progress: not yet complete, and not a critical gap
 const PIPELINE_STATUSES: Status[] = ['construction', 'planning', 'stalled'];
 
+// Entry order is the order of the city buttons (header and home page)
 const CITY_MAP = {
-  'San Francisco': {
-    id: 'san-francisco',
-    name: 'San Francisco',
-    route: '/sf',
-    clickThroughUrl: 'https://www.streetsforallsf.org',
-    totalLaneMiles: 2142,
-  },
   'Los Angeles': {
     id: 'los-angeles',
     name: 'Los Angeles',
     route: '/la',
     clickThroughUrl: 'https://www.streetsforall.org',
     totalLaneMiles: 28000,
+  },
+  'San Francisco': {
+    id: 'san-francisco',
+    name: 'San Francisco',
+    route: '/sf',
+    clickThroughUrl: 'https://www.streetsforallsf.org',
+    totalLaneMiles: 2142,
   },
 };
 
